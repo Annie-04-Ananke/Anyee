@@ -28,7 +28,7 @@ label{display:block;font-size:12px;color:#77746c;margin-bottom:7px}.field{margin
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.checks{display:flex;flex-wrap:wrap;gap:8px}.check{display:flex;align-items:center;gap:5px;font-size:12px;color:#6d6a63}.check input{accent-color:var(--green)}
 .color-row{display:flex;gap:8px;flex-wrap:wrap}.color{width:28px;height:28px;border-radius:50%;border:2px solid white;box-shadow:0 0 0 1px #ddd;cursor:pointer}.color.active{box-shadow:0 0 0 2px var(--green)}
 .actions{display:flex;gap:9px;margin-top:16px}.primary,.secondary{border-radius:9px;padding:12px 16px;border:1px solid #24231f;font-size:13px}.primary{background:#24231f;color:#fff;flex:1}.secondary{background:white;color:#333}
-.hint{font-size:11px;color:#9a978f;line-height:1.6;margin-top:12px}.hidden{display:none!important}
+.hint{font-size:11px;color:#9a978f;line-height:1.6;margin-top:12px}.custom-field-list{display:grid;gap:8px}.custom-field{border:1px solid #e5dfd5;border-radius:10px;padding:9px;background:#faf8f2}.custom-field-top{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:5px;align-items:center}.custom-field-top input{min-width:0}.custom-field textarea{min-height:52px;margin-top:7px}.mini-btn{border:1px solid #ddd5c9;background:#fff;border-radius:7px;padding:7px 9px;color:#6e675d;font-size:12px}.mini-btn:disabled{opacity:.35}.mini-btn.danger{color:#a35a4c}.custom-empty{font-size:11px;color:#aaa49a;padding:4px 0}.hidden{display:none!important}
 footer{text-align:center;color:#aaa69d;font-size:11px;margin-top:48px;letter-spacing:1px}
 @media(max-width:900px){.series-grid{grid-template-columns:repeat(2,1fr)}.editor{grid-template-columns:1fr}.canvas-wrap{min-height:350px}.hero h1{font-size:39px}}
 @media(max-width:520px){.wrap{padding:28px 16px 50px}.top{padding:0 18px}.topright{display:none}.series-grid{gap:9px}.series{padding:15px;min-height:125px}.series h3{font-size:22px}.hero{display:block}.hero h1{font-size:36px}.canvas-wrap{padding:12px;min-height:300px}.preview-panel,.controls{padding:13px}.actions{flex-direction:column}}
@@ -62,6 +62,7 @@ footer{text-align:center;color:#aaa69d;font-size:11px;margin-top:48px;letter-spa
      <div class="field"><label>日期</label><input id="date" type="date" value="2026-12-09"></div>
     </div>
     <div class="field"><label>自定义补充文字</label><input id="extra" type="text" placeholder="出处、地点、备注等"></div>
+    <div class="field"><label>自由字段 · 可添加、删除和调整顺序</label><div id="customFieldList" class="custom-field-list"></div><button class="secondary" id="addCustomField" type="button" style="margin-top:8px;width:100%">＋ 添加一个自定义字段</button></div>
     <div class="field"><label>展示字段</label><div class="checks" id="fieldChecks"></div></div>
    </div>
    <div class="control-section">
@@ -98,7 +99,8 @@ const palettes=[
  {name:'复古',colors:['#b8a18a','#d7c5a6','#6d7768','#9a6c58','#e7dfcf']},
  {name:'极简',colors:['#f5f1e8','#ffffff','#202020','#a93425','#1d3157']}
 ];
-let kind='book',activeSeries=series[0],variant=0,uploadedImage=null,customFont=null,selectedColor=palettes[0].colors[0];
+let kind='book',activeSeries=series[0],variant=0,uploadedImage=null,customFont=null,selectedColor=palettes[0].colors[0],customFields=[];
+try{customFields=JSON.parse(localStorage.getItem('anyee-custom-fields-v1')||'[]')}catch(e){customFields=[]}
 const $=id=>document.getElementById(id);
 function drawSeries(){
  const list=series.filter(s=>s.kind===kind);
@@ -126,7 +128,7 @@ function wrapText(ctx,text,maxWidth){
  let lines=[],line='';for(const ch of [...text]){if(ctx.measureText(line+ch).width>maxWidth&&line){lines.push(line);line=ch}else line+=ch}if(line)lines.push(line);return lines;
 }
 function roundRect(ctx,x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}}
-function render(){
+function renderCore(){
  const c=$('preview'),ctx=c.getContext('2d'),ratio=$('ratio').value.split(':').map(Number),W=900,H=Math.round(900*ratio[1]/ratio[0]);c.width=W;c.height=H;
  const bg=$('customColor').value||selectedColor;const s=activeSeries.id,v=variant;
  const cat=s==='cat',ticket=s==='ticket',poster=s==='poster',minimal=s==='minimal';
@@ -270,13 +272,84 @@ function render(){
   ctx.font=`${s==='minimal'?42:34}px ${serif}`;
   drawParagraph(ctx,quote,x,y,maxW,s==='minimal'?62:53);
   if(thought){ctx.font=`${s==='journal'?28:24}px ${serif}`;drawParagraph(ctx,thought,x,y+Math.min(quote.length,80)*.7+100,maxW,42)}
-  ctx.font=`22px ${serif}`;ctx.fillStyle=textColor;let meta=[work,creator].filter(Boolean).join('  ·  ');if(meta&&isShown(0))ctx.fillText(meta,105,H-145);
-  ctx.font='17px monospace';if(date&&isShown(2))ctx.fillText(date,105,H-95);
+  ctx.font=`22px ${serif}`;ctx.fillStyle=textColor;let meta=[work,creator].filter(Boolean).join('  ·  ');if(meta)ctx.fillText(meta,105,H-145);
+  ctx.font='17px monospace';if(date)ctx.fillText(date,105,H-95);
   if(extra&&isShown(5)){ctx.font='19px '+serif;ctx.fillText(extra,105,H-55)}
   // series title and small folio
   ctx.fillStyle=textColor;ctx.font='18px sans-serif';ctx.fillText('ANYEE  /  '+activeSeries.name.toUpperCase(),70,70);
  }
 }
+
+function escapeFieldText(value){
+ return String(value||'').replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]});
+}
+function saveCustomFields(){
+ try{localStorage.setItem('anyee-custom-fields-v1',JSON.stringify(customFields))}catch(e){}
+}
+function drawCustomFieldControls(){
+ const host=$('customFieldList');
+ if(!host)return;
+ if(!customFields.length){
+  host.innerHTML='<div class="custom-empty">尚未添加自定义字段。可以添加「译者」「章节」「地点」「情绪」或任何你想保留的信息。</div>';
+  return;
+ }
+ host.innerHTML=customFields.map((field,i)=>'<div class="custom-field">'+
+  '<div class="custom-field-top">'+
+   '<input type="text" data-custom-label="'+i+'" value="'+escapeFieldText(field.label)+'" placeholder="字段名称">'+
+   '<button class="mini-btn" type="button" data-custom-up="'+i+'" '+(i===0?'disabled':'')+'>↑</button>'+
+   '<button class="mini-btn" type="button" data-custom-down="'+i+'" '+(i===customFields.length-1?'disabled':'')+'>↓</button>'+
+   '<button class="mini-btn danger" type="button" data-custom-remove="'+i+'">删除</button>'+
+  '</div>'+
+  '<textarea data-custom-value="'+i+'" rows="2" placeholder="填写内容（选填）">'+escapeFieldText(field.value)+'</textarea>'+
+ '</div>').join('');
+ host.querySelectorAll('[data-custom-label]').forEach(function(el){
+  el.addEventListener('input',function(){customFields[Number(el.dataset.customLabel)].label=el.value;saveCustomFields();render()});
+ });
+ host.querySelectorAll('[data-custom-value]').forEach(function(el){
+  el.addEventListener('input',function(){customFields[Number(el.dataset.customValue)].value=el.value;saveCustomFields();render()});
+ });
+ host.querySelectorAll('[data-custom-up]').forEach(function(el){
+  el.addEventListener('click',function(){const i=Number(el.dataset.customUp);if(i>0){const item=customFields.splice(i,1)[0];customFields.splice(i-1,0,item);saveCustomFields();drawCustomFieldControls();render()}});
+ });
+ host.querySelectorAll('[data-custom-down]').forEach(function(el){
+  el.addEventListener('click',function(){const i=Number(el.dataset.customDown);if(i<customFields.length-1){const item=customFields.splice(i,1)[0];customFields.splice(i+1,0,item);saveCustomFields();drawCustomFieldControls();render()}});
+ });
+ host.querySelectorAll('[data-custom-remove]').forEach(function(el){
+  el.addEventListener('click',function(){customFields.splice(Number(el.dataset.customRemove),1);saveCustomFields();drawCustomFieldControls();render()});
+ });
+}
+function drawCustomFieldOverlay(){
+ const entries=customFields.filter(function(item){return (item.label||'').trim()||(item.value||'').trim()});
+ if(!entries.length)return;
+ const canvas=$('preview'),ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
+ const visible=entries.slice(0,4);
+ const panelH=52+visible.length*66+(entries.length>4?22:0);
+ const panelY=Math.max(H*.60,H-panelH-28);
+ ctx.save();
+ ctx.shadowColor='rgba(30,24,18,.16)';ctx.shadowBlur=20;
+ roundRect(ctx,48,panelY,W-96,panelH,17,'rgba(255,252,246,.94)');
+ ctx.shadowBlur=0;
+ let y=panelY+31;
+ visible.forEach(function(item){
+  const label=(item.label||'补充').trim();
+  const value=(item.value||'').trim();
+  ctx.textAlign='left';ctx.fillStyle='#8b806f';ctx.font='15px Arial,"Microsoft YaHei",sans-serif';
+  ctx.fillText(label,72,y);
+  if(value){
+   ctx.fillStyle='#403a33';ctx.font='20px Georgia,"Songti SC",serif';
+   const lines=wrapText(ctx,value,W-190).slice(0,2);
+   lines.forEach(function(line,index){ctx.fillText(line,205,y+index*25)});
+   y+=Math.max(47,lines.length*25+13);
+  }else{y+=48}
+ });
+ if(entries.length>4){ctx.fillStyle='#a49a8b';ctx.font='13px Arial,sans-serif';ctx.fillText('＋ '+(entries.length-4)+' 个其他字段',72,panelY+panelH-12)}
+ ctx.restore();
+}
+function render(){
+ renderCore();
+ drawCustomFieldOverlay();
+}
+
 function isShown(i){let el=document.querySelector(`[data-field="${i}"]`);return !el||el.checked}
 function drawParagraph(ctx,text,x,y,maxWidth,lineHeight,center=false){let lines=wrapText(ctx,text,maxWidth);lines.forEach((line,i)=>{if(center){ctx.textAlign='center';ctx.fillText(line,x+maxWidth/2,y+i*lineHeight)}else{ctx.textAlign='left';ctx.fillText(line,x,y+i*lineHeight)}});ctx.textAlign='left'}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{kind=b.dataset.kind;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));activeSeries=series.find(s=>s.kind===kind);variant=0;drawSeries();drawTemplates();render()});
@@ -287,6 +360,6 @@ $('imageUpload').onchange=e=>{let f=e.target.files[0];if(!f)return;let im=new Im
 $('fontUpload').onchange=e=>{let f=e.target.files[0];if(!f)return;let u=URL.createObjectURL(f),face=new FontFace('AnyeeCustom',`url(${u})`);face.load().then(ff=>{document.fonts.add(ff);customFont='AnyeeCustom';let opt=document.querySelector('#font option[value=custom]');if(!opt){opt=document.createElement('option');opt.value='custom';opt.textContent='已上传字体';$('font').appendChild(opt)}$('font').value='custom';render();alert('字体已载入并应用。')}).catch(()=>alert('字体载入失败，请尝试 TTF、OTF 或 WOFF 文件。'))};
 $('exportBtn').onclick=()=>{render();const src=$('preview'),out=document.createElement('canvas');out.width=src.width*2;out.height=src.height*2;out.getContext('2d').drawImage(src,0,0,out.width,out.height);let a=document.createElement('a');a.download='Anyee-card-2x.png';a.href=out.toDataURL('image/png');a.click()};
 $('resetBtn').onclick=()=>{['thought','work','creator','role','extra'].forEach(id=>$(id).value='');$('quote').value='如果爱一个人，那就爱整个的他，实事求是地照他本来的面目去爱他，而不是脱离实际希望他变成你想要的样子。';$('date').value='2026-12-09';uploadedImage=null;$('imageUpload').value='';render()};
-drawSeries();drawTemplates();drawColors();render();
+drawSeries();drawTemplates();drawColors();drawCustomFieldControls();$('addCustomField').onclick=()=>{customFields.push({label:'新字段',value:''});saveCustomFields();drawCustomFieldControls();render()};render();
 </script>
 </body></html>
