@@ -2,39 +2,35 @@
 
 Anyee 是一个个人书籍与影视摘录视觉档案工具，包含两个彼此独立的创作入口，以及可嵌入 Notion 的动态摘录小部件。
 
-## 项目结构与产品范围
+## 产品范围
 
 - **BOOK｜书籍摘录**：猫猫（6）、氛围（9）、手帐（6）、杂志（6）、文学（9）、极简（8），共 44 款。
 - **FILM｜影视台词**：影视票根（5）、影视海报台词（2），共 7 款。
-- **总计**：8 个系列、51 个独立模板入口。
-- **Notion 小部件**：读取用户授权的 Notion 数据库，随机展示摘录，可按每次刷新、每小时或每日切换展示频率。
+- **Notion 小部件**：读取用户授权的「台词𝑳𝒊𝒏𝒆𝒔」数据库，随机展示句子、剧名、角色和可选配图。
+- **卡片导出**：浏览器 Canvas 导出 PNG；图片与字体素材在浏览器本地处理。
 
-## 当前原型能力
+## 仓库内容
 
-- 书籍摘录 / 影视台词双入口
-- 8 个系列、51 个版式入口
-- 摘录、感想、作品名称、作者/导演、角色/页码、日期、自定义字段
-- 字段显示开关
-- 配色、比例、字体风格选择
-- 上传背景图片、上传字体文件
-- Canvas PNG 导出
-- 响应式手机与桌面布局
+- `index.html`：书籍 / 影视卡片创作原型。
+- `widget.html`：可嵌入 Notion 的动态摘录小部件前端。
+- `worker/src/index.js`：Cloudflare Worker，只读读取 Notion 数据并返回小部件必要字段。
+- `worker/wrangler.toml`：Worker 配置，预填已确认的 Notion Data Source ID 和字段名称。
+- `docs/PRODUCT_SPEC.md`：确认版产品规格。
+- `docs/NOTION_WIDGET_ARCHITECTURE.md`：Notion 接入、安全和部署步骤。
 
 ## 当前开发状态
 
-现有 index.html 是可运行的第一版原型。它已经建立双入口和 51 个模板选择入口，但并不代表 51 款模板已逐款完成高保真还原。猫咪插画、摄影素材、真实纸张拼贴、票根齿孔/条码、海报蒙版和逐款排版仍需按用户参考图继续实现与校准。
+- 已有可运行的卡片编辑原型和 51 个模板选择入口；**51 个模板尚未全部完成逐款高保真视觉还原**。猫咪插画、摄影素材、真实纸张拼贴、票根齿孔/条码、海报蒙版和逐款排版仍需按参考图校准。
+- Notion 小部件前端和安全 API 源码已加入仓库；**尚未连接 Notion Integration Token，也尚未部署 Cloudflare Worker**。配置前不会读取实际数据库数据。
+- Notion 数据字段已根据当前连接的数据库 schema 确认：`句子`（title）、`剧名`（text）、`角色`（select）、`配图`（files）。
+- Notion token 只能放进 Cloudflare Worker Secret；不要提交到 GitHub，也不要发在聊天中。
 
-Notion 小部件尚未接入。安全架构采用 GitHub Pages 前端 + Cloudflare Worker/Pages Functions API；Notion integration token 必须保存在服务端 secret，绝不写入公开仓库或浏览器代码。数据库属性映射须在用户授权后按真实 schema 配置。
+## GitHub Pages
 
-## 文档
+仓库：`Annie-04-Ananke/Anyee`
 
-- [确认版产品规格](docs/PRODUCT_SPEC.md)
-- [Notion 动态摘录小部件技术方案](docs/NOTION_WIDGET_ARCHITECTURE.md)
+在仓库 Settings → Pages 中选择 Deploy from a branch，Branch 选择 `main`，目录选择 `/(root)`。发布后主站可访问卡片编辑器，`/widget.html` 是可用于 Notion Embed 的独立页面。
 
-## GitHub Pages 部署
+## 本地隐私
 
-本项目仓库为 Annie-04-Ananke/Anyee。在仓库 Settings → Pages 中选择 Deploy from a branch，Branch 选择 main，目录选择 /(root) 并保存。发布后的站点地址会显示在 Pages 设置页。
-
-## 隐私与本地数据
-
-当前原型在浏览器本地处理用户输入、图片和字体，不会自动写入 Notion。未来接入 Notion 时，只有用户明确授权的数据库内容会被读取；token 由服务端安全保存。
+卡片输入、图片和字体在浏览器本地处理。Notion 小部件只读取用户明确授权给 Integration 的数据库，并且 Worker 只返回展示所需字段；当前 Worker 不提供写入 Notion 的能力。
