@@ -10,5 +10,5 @@ WORK_PROPERTY = "剧名"
 ROLE_PROPERTY = "角色"
 IMAGE_PROPERTY = "配图"
 
-# Add NOTION_TOKEN as a Cloudflare Worker Secret.
-# Optional: add WIDGET_ACCESS_KEY as a second secret to require a read-only embed key.
+# Required Cloudflare Worker Secrets: NOTION_TOKEN and WIDGET_ACCESS_KEY.
+# WIDGET_ACCESS_KEY is a separate, read-only embed capability key; never use the Notion token here.
