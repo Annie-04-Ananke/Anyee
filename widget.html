@@ -133,28 +133,24 @@ body{padding:10px}
   }
 
   async function load() {
-    if (!apiBase) {
-      content.innerHTML = '<div class="error">小部件页面已就绪。完成 Cloudflare Worker 配置后，把 API 地址加入链接参数 api，即可读取 Notion「台词𝑳𝒊𝒏𝒆𝒔」数据库。</div>';
-      status.textContent = "等待连接 Notion";
-      nextButton.disabled = true;
-      return;
-    }
     nextButton.disabled = true;
     status.textContent = "正在同步摘录……";
     try {
-      var url = apiBase + "/api/quotes";
-      if (accessKey) url += "?key=" + encodeURIComponent(accessKey);
-      var response = await fetch(url, { method: "GET", cache: "no-store" });
+      var response = await fetch("./data/quotes.json?updated=" + Date.now(), {
+        method: "GET",
+        cache: "no-store"
+      });
       var payload = await response.json();
-      if (!response.ok || !payload.ok) throw new Error(payload.message || payload.error || "连接失败");
+      if (!response.ok || !payload.ok) throw new Error("台词数据尚未同步。请先在 GitHub Actions 中运行 Notion 同步任务。");
       items = payload.items || [];
       show(choose(false));
-      if (payload.truncated) status.textContent += " · 当前最多载入 500 条";
+      status.textContent = "NOTION · " + items.length + " 条摘录 · 更新于 " +
+        (payload.retrievedAt ? new Date(payload.retrievedAt).toLocaleString() : "未知");
     } catch (error) {
-      content.innerHTML = '<div class="error">暂时无法读取 Notion 摘录。请检查 Worker 地址、数据库授权和 Secret 配置。<br><br>' + escapeHtml(error.message) + '</div>';
-      status.textContent = "连接未完成";
+      content.innerHTML = '<div class="error">暂时无法读取台词数据。请确认 GitHub Actions 已成功运行，并且 data/quotes.json 已生成。<br><br>' + escapeHtml(error.message) + '</div>';
+      status.textContent = "等待首次同步";
     } finally {
-      nextButton.disabled = false;
+      nextButton.disabled = !items.length;
     }
   }
 
