@@ -57,9 +57,12 @@ Data Source ID：
 5. 在同一页面添加 Secret：
    - 名称：`NOTION_TOKEN`
    - 值：粘贴刚才从 Notion Integration 复制的 Secret。
-6. 保存并 Deploy。
+6. 再添加一个独立的 Secret：
+   - 名称：`WIDGET_ACCESS_KEY`
+   - 值：自行生成一串足够长的随机访问键（建议至少 32 个随机字符）；它不是 Notion token，也不要在聊天中发送。
+7. 保存并 Deploy。
 
-可选：设置第二个 Secret `WIDGET_ACCESS_KEY`，让 API 只有在请求 URL 带有对应 `key` 参数时才返回数据。它不是 Notion token；仍然不要把 Notion token放到前端。
+`WIDGET_ACCESS_KEY` 是必需的。它与 Notion token 完全分开；小部件链接需要带上 `key` 参数，Worker 才会返回数据。
 
 也可以用 Wrangler CLI 部署：在 `worker/` 目录运行 `npx wrangler deploy`，然后通过 `npx wrangler secret put NOTION_TOKEN` 设置 Secret。不要创建或提交包含真实 token 的 `.env` 文件。
 
@@ -70,7 +73,7 @@ Data Source ID：
 - `https://你的-worker.workers.dev/healthz`：检查是否已配置 token 和 data source。
 - `https://你的-worker.workers.dev/api/quotes`：应返回 `items` 数组，包含 `quote`、`work`、`role`、`image` 和 `notionUrl`。
 
-若设置了 `WIDGET_ACCESS_KEY`，测试数据接口时也需要在 URL 后附加 `?key=你设置的访问键`。
+测试数据接口时需要在 URL 后附加 `?key=你设置的访问键`。如果没有配置访问键，Worker 会返回 503；访问键错误则返回 401。
 
 ### 5. 嵌入 Notion
 
@@ -78,19 +81,20 @@ Data Source ID：
 2. 组合以下 URL（替换 Worker 域名）：
 
 ```text
-https://你的GitHub用户名.github.io/Anyee/widget.html?api=https%3A%2F%2F你的-worker.workers.dev&frequency=daily&slot=main-lines&theme=paper
+https://你的GitHub用户名.github.io/Anyee/widget.html?api=https%3A%2F%2F你的-worker.workers.dev&key=你的访问键&frequency=daily&slot=main-lines&theme=paper
 ```
 
 3. 在 Notion 页面输入 `/embed`，粘贴该 URL。
 4. 小部件支持 `frequency`：`refresh`（每次刷新随机）、`hourly`（每小时固定一条）、`daily`（每日固定一条）；按钮可手动换一条。
 5. `theme` 支持 `paper`、`sage`、`dark`；`slot` 用于区分同一页面里的多个小部件实例。
-6. 若启用 `WIDGET_ACCESS_KEY`，在 URL 中额外添加 `&key=访问键`。
+6. URL 中必须包含 `&key=访问键`。此键与 Notion token 不同，但拥有小部件页面访问权限的人也能看到这条嵌入链接。
 
 频率控制是在小部件浏览器端缓存选择结果，不是后台定时推送。随机算法会尽量避免连续重复。
 
 ## API 行为与限制
 
 - 只开放 `GET /api/quotes` 和 `GET /healthz`；不会写入或修改 Notion。
+- `WIDGET_ACCESS_KEY` 必须配置；缺失时 API fail closed（503），错误时返回 401。
 - 返回经过字段白名单筛选的数据，不会返回整行所有属性。
 - Notion 图片链接可能是短期签名链接；Worker 缓存 60 秒，若图片过期，重新加载即可获取新链接。
 - 当前版本读取最多 500 条，若数据库更多，响应中的 `truncated` 会为 true。
