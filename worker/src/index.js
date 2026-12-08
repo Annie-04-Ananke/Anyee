@@ -96,7 +96,7 @@ async function queryNotion(env) {
         method: "POST",
         headers: {
           "Authorization": "Bearer " + env.NOTION_TOKEN,
-          "Notion-Version": env.NOTION_VERSION || "2025-09-03",
+          "Notion-Version": env.NOTION_VERSION || "2026-12-01",
           "Content-Type": "application/json"
         },
         body: JSON.stringify(body)
