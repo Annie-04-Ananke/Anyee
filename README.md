@@ -11,7 +11,7 @@ Anyee 是一个个人书籍与影视摘录视觉档案工具，包含两个彼�
 
 ## 工作台界面
 
-- 顶部：Anyee 品牌、书籍 / 影视切换、Notion 小部件入口、明暗主题和我的作品。
+- 顶部：Anyee 品牌、书籍 / 影视切换、Notion 摘录入口、明暗主题和我的作品。点击「Notion 摘录」会在主网页内部切换到嵌入式小部件视图；独立 `widget.html` 页面仍保留，可单独打开或嵌入 Notion。
 - 左侧：创作导航与按系列折叠的模板栏，点开系列后可直接选具体模板。
 - 中间：模板、内容、样式、装饰四个编辑页；包含配色、字体、比例、字段开关和自由字段。
 - 右侧：大幅实时预览、下载 PNG、保存作品。
@@ -19,7 +19,7 @@ Anyee 是一个个人书籍与影视摘录视觉档案工具，包含两个彼�
 
 ## 仓库内容
 
-- `index.html`：书籍 / 影视卡片创作原型。
+- `index.html`：书籍 / 影视卡片创作工作台，并内嵌 Notion 摘录小部件视图。
 - `widget.html`：可嵌入 Notion 的动态摘录小部件前端。
 - `worker/src/index.js`：Cloudflare Worker，只读读取 Notion 数据并返回小部件必要字段。
 - `worker/wrangler.toml`：Worker 配置，预填已确认的 Notion Data Source ID 和字段名称。
@@ -33,7 +33,7 @@ Anyee 是一个个人书籍与影视摘录视觉档案工具，包含两个彼�
 - 已将主工作台改为参考图中的四区桌面布局，并提供手机端响应式排列；书籍 / 影视顶部切换、系列折叠模板栏、四个编辑页、实时预览、明暗主题和本地作品收藏已接入。
 - 左侧模板缩略图现在由各模板自己的 Canvas 预览动态生成，不再只显示通用图标；选择系列后会展示该系列每款模板的实际小图。
 - 猫猫系列六款已改为独立场景绘制（花朵文本框、黄色草地、窗边喝茶、野餐格纹、蓝天跃猫、遮阳篷探头猫）。**仍有摄影背景、纸张实拍纹理、贴纸素材与字体细节需要进一步视觉校准；不能称 51 款都已达到像素级还原。**猫咪插画、真实摄影素材、纸张拼贴材质、逐款排版和导出效果仍需继续校准。
-- Notion 小部件前端和安全 API 源码已加入仓库；**尚未连接 Notion Integration Token，也尚未部署 Cloudflare Worker**。Worker 部署时必须在 Cloudflare Secrets 中设置 `NOTION_TOKEN` 与独立的 `WIDGET_ACCESS_KEY`。配置前不会读取实际数据库数据。
+- Notion 小部件前端和安全 API 源码已加入仓库；主站现在可直接切换到内嵌小部件视图，且保留独立页面；**尚未连接 Notion Integration Token，也尚未部署 Cloudflare Worker**。Worker 部署时必须在 Cloudflare Secrets 中设置 `NOTION_TOKEN` 与独立的 `WIDGET_ACCESS_KEY`。配置前不会读取实际数据库数据。
 - Notion 数据字段已根据当前连接的数据库 schema 确认：`句子`（title）、`剧名`（text）、`角色`（select）、`配图`（files）。
 - Notion token 只能放进 Cloudflare Worker Secret；不要提交到 GitHub，也不要发在聊天中。
 
