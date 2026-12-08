@@ -1,0 +1,14 @@
+name = "anyee-notion-widget"
+main = "src/index.js"
+compatibility_date = "2026-12-09"
+
+[vars]
+NOTION_VERSION = "2025-09-03"
+NOTION_DATA_SOURCE_ID = "27f481e6-bf6e-8104-89c7-000b77108455"
+QUOTE_PROPERTY = "句子"
+WORK_PROPERTY = "剧名"
+ROLE_PROPERTY = "角色"
+IMAGE_PROPERTY = "配图"
+
+# Add NOTION_TOKEN as a Cloudflare Worker Secret.
+# Optional: add WIDGET_ACCESS_KEY as a second secret to require a read-only embed key.
