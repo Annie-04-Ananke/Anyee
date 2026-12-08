@@ -145,13 +145,14 @@ function renderCore(){
  if(uploadedImage && s!=='mood'){ctx.save();ctx.globalAlpha=.58;let im=uploadedImage,scale=Math.max(W/im.width,H/im.height);ctx.drawImage(im,(W-im.width*scale)/2,(H-im.height*scale)/2,im.width*scale,im.height*scale);ctx.restore()}
  const serif=$('font').value==='custom'&&customFont?'AnyeeCustom':$('font').value==='serif'?'Georgia,"Songti SC",serif':$('font').value==='hand'?'cursive':$('font').value==='mono'?'monospace':'Arial,"Microsoft YaHei",sans-serif';
  const ink=(s==='cat'&&v===5)||ticket&&v===0||minimal&&v===6||poster?'#fff':(s==='mood'&&[0,2,5,6,7,8].includes(v))?'#fff':'#38352f';
- const quote=$('quote').value||'在这里写下值得收藏的一句话。',work=$('work').value,creator=$('creator').value,thought=$('thought').value,date=$('date').value,extra=$('extra').value;
+ const dateIndex=kind==='book'?2:3,roleIndex=kind==='book'?3:2;
+ const quote=$('quote').value||'在这里写下值得收藏的一句话。',work=isShown(0)?$('work').value:'',creator=isShown(1)?$('creator').value:'',thought=isShown(4)?$('thought').value:'',date=isShown(dateIndex)?$('date').value:'',extra=isShown(5)?$('extra').value:'',role=isShown(roleIndex)?$('role').value:'';
  // 氛围系列：九种独立构图，按参考图的照片比例、留白与文字层级绘制
  if(s==='mood'){
   const cover=(x,y,w,h,alpha=1)=>{if(!uploadedImage)return false;ctx.save();ctx.globalAlpha=alpha;let im=uploadedImage,sc=Math.max(w/im.width,h/im.height),iw=im.width*sc,ih=im.height*sc;ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.drawImage(im,x+(w-iw)/2,y+(h-ih)/2,iw,ih);ctx.restore();return true};
   const grad=(x,y,w,h,a,b)=>{let g=ctx.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,a);g.addColorStop(1,b);ctx.fillStyle=g;ctx.fillRect(x,y,w,h)};
   const treeLine=(y,color='#152b27',alpha=.8)=>{ctx.save();ctx.globalAlpha=alpha;ctx.strokeStyle=color;ctx.lineWidth=8;for(let i=0;i<12;i++){let x=(i*91)%W;ctx.beginPath();ctx.moveTo(x,y+100);ctx.lineTo(x-25,y-40);ctx.moveTo(x-18,y+10);ctx.lineTo(x-75,y-28);ctx.moveTo(x-9,y-12);ctx.lineTo(x+48,y-66);ctx.stroke()}ctx.restore()};
-  const meta=[work,creator].filter(Boolean).join('  ·  ')||'安娜·卡列尼娜';
+  const meta=[work,creator,role].filter(Boolean).join('  ·  ')||'安娜·卡列尼娜';
   if(v===0){ // 暗调森林：上半幅雾林，下方纸白书目栏
    ctx.fillStyle='#e9ece7';ctx.fillRect(0,0,W,H);cover(0,0,W,H*.72,.95);if(!uploadedImage){grad(0,0,W,H*.72,'#84918a','#102b29');for(let i=0;i<8;i++){ctx.fillStyle=`rgba(13,35,31,${.12+i*.035})`;ctx.beginPath();ctx.ellipse(i*130-20,330,180,290,0,0,7);ctx.fill()}}
    grad(0,0,W,H*.72,'rgba(8,25,24,.04)','rgba(4,22,21,.78)');ctx.fillStyle='#f4f4ec';ctx.textAlign='right';ctx.font=`27px ${serif}`;drawParagraph(ctx,quote, W-70,245,W-150,44);ctx.textAlign='left';ctx.fillStyle='#373a34';ctx.font=`27px ${serif}`;ctx.fillText(meta,70,H*.79);ctx.fillStyle='#92988e';ctx.font='18px Georgia';ctx.fillText(creator||'文学摘录',70,H*.84);ctx.textAlign='right';ctx.fillText(date||'2026 / 06 / 18',W-65,H*.88);ctx.textAlign='left';
@@ -246,7 +247,7 @@ function renderCore(){
   if(v===0){ctx.fillStyle='rgba(35,35,35,.58)';ctx.fillRect(70,H*.42,W-140,H*.27)}
   ctx.fillStyle='#fff';ctx.font=`${v===0?38:34}px ${serif}`;drawParagraph(ctx,quote,115,H*.51,W-230,54,true);
   ctx.font='22px Georgia';ctx.fillText(extra||'— 影视台词摘录 —',W/2,H*.76);
-  ctx.font='16px sans-serif';ctx.fillText([creator,$('role').value,date].filter(Boolean).join('  |  ')||'出处 · 角色 · 日期',W/2,H-75);ctx.textAlign='left';
+  ctx.font='16px sans-serif';ctx.fillText([creator,role,date].filter(Boolean).join('  |  ')||'出处 · 角色 · 日期',W/2,H-75);ctx.textAlign='left';
  }else{
   // Series-specific visual motifs
   if(cat){
@@ -272,7 +273,7 @@ function renderCore(){
   ctx.font=`${s==='minimal'?42:34}px ${serif}`;
   drawParagraph(ctx,quote,x,y,maxW,s==='minimal'?62:53);
   if(thought){ctx.font=`${s==='journal'?28:24}px ${serif}`;drawParagraph(ctx,thought,x,y+Math.min(quote.length,80)*.7+100,maxW,42)}
-  ctx.font=`22px ${serif}`;ctx.fillStyle=textColor;let meta=[work,creator].filter(Boolean).join('  ·  ');if(meta)ctx.fillText(meta,105,H-145);
+  ctx.font=`22px ${serif}`;ctx.fillStyle=textColor;let meta=[work,creator,role].filter(Boolean).join('  ·  ');if(meta)ctx.fillText(meta,105,H-145);
   ctx.font='17px monospace';if(date)ctx.fillText(date,105,H-95);
   if(extra&&isShown(5)){ctx.font='19px '+serif;ctx.fillText(extra,105,H-55)}
   // series title and small folio
