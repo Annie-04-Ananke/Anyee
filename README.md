@@ -33,9 +33,9 @@ Anyee 是一个个人书籍与影视摘录视觉档案工具，包含两个彼�
 - 已将主工作台改为参考图中的四区桌面布局，并提供手机端响应式排列；书籍 / 影视顶部切换、系列折叠模板栏、四个编辑页、实时预览、明暗主题和本地作品收藏已接入。
 - 左侧模板缩略图现在由各模板自己的 Canvas 预览动态生成，不再只显示通用图标；选择系列后会展示该系列每款模板的实际小图。
 - 猫猫系列六款已改为独立场景绘制（花朵文本框、黄色草地、窗边喝茶、野餐格纹、蓝天跃猫、遮阳篷探头猫）。**仍有摄影背景、纸张实拍纹理、贴纸素材与字体细节需要进一步视觉校准；不能称 51 款都已达到像素级还原。**猫咪插画、真实摄影素材、纸张拼贴材质、逐款排版和导出效果仍需继续校准。
-- Notion 小部件前端和安全 API 源码已加入仓库；主站现在可直接切换到内嵌小部件视图，且保留独立页面；**尚未连接 Notion Integration Token，也尚未部署 Cloudflare Worker**。Worker 部署时必须在 Cloudflare Secrets 中设置 `NOTION_TOKEN` 与独立的 `WIDGET_ACCESS_KEY`。配置前不会读取实际数据库数据。
+- Notion 小部件已改为读取 GitHub Pages 上的静态数据文件；GitHub Actions 每小时从 Notion 只读同步一次，并支持手动触发。**首次运行前，需在 GitHub 仓库 Settings → Secrets and variables → Actions 中新增 Repository secret：`NOTION_TOKEN`。** Notion Integration 只需要 Read content 权限，并且必须被分享至「台词𝑳𝒊𝒏𝒆𝒔」数据源。
 - Notion 数据字段已根据当前连接的数据库 schema 确认：`句子`（title）、`剧名`（text）、`角色`（select）、`配图`（files）。
-- Notion token 只能放进 Cloudflare Worker Secret；不要提交到 GitHub，也不要发在聊天中。
+- Notion token 只保存在 GitHub Actions 的 Repository Secret `NOTION_TOKEN` 中；不要提交到仓库文件，也不要发在聊天中。
 
 ## GitHub Pages
 
