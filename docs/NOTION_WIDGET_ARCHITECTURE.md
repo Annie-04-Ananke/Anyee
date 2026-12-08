@@ -23,7 +23,7 @@ Data Source ID：
 
 - 前端：GitHub Pages，仓库中的 `widget.html`。
 - API：Cloudflare Worker，源码在 `worker/src/index.js`。
-- Notion API：使用 `POST /v1/data_sources/{data_source_id}/query`，Notion-Version 为 `2025-09-03`。
+- Notion API：使用 `POST /v1/data_sources/{data_source_id}/query`，Notion-Version 为 `2026-12-01`。
 - Secret：Notion Integration Token 只保存在 Cloudflare Worker Secret `NOTION_TOKEN`。
 - Data Source ID 和字段名是非敏感配置，预填在 `worker/wrangler.toml`。
 - Worker 最多读取 5 页、每页 100 条（最多 500 条）；响应缓存 60 秒。超出时在响应中标记 `truncated`。
@@ -49,7 +49,7 @@ Data Source ID：
 3. 打开仓库中的 `worker/src/index.js`，复制完整代码到 Worker 的编辑器。
 4. 在 Worker Settings → Variables and Secrets 中添加以下普通变量：
    - `NOTION_DATA_SOURCE_ID` = `27f481e6-bf6e-8104-89c7-000b77108455`
-   - `NOTION_VERSION` = `2025-09-03`
+   - `NOTION_VERSION` = `2026-12-01`
    - `QUOTE_PROPERTY` = `句子`
    - `WORK_PROPERTY` = `剧名`
    - `ROLE_PROPERTY` = `角色`
@@ -93,6 +93,9 @@ https://你的GitHub用户名.github.io/Anyee/widget.html?api=https%3A%2F%2F你�
 
 ## API 行为与限制
 
+当前版本头使用 Notion API 版本 `2026-12-01`；查询时通过 `filter_properties` 只请求句子、剧名、角色和配图四项，不读取数据库中无关字段。
+
+
 - 只开放 `GET /api/quotes` 和 `GET /healthz`；不会写入或修改 Notion。
 - `WIDGET_ACCESS_KEY` 必须配置；缺失时 API fail closed（503），错误时返回 401。
 - 返回经过字段白名单筛选的数据，不会返回整行所有属性。
@@ -102,5 +105,5 @@ https://你的GitHub用户名.github.io/Anyee/widget.html?api=https%3A%2F%2F你�
 
 ## 参考
 
-- Notion API data source query：`POST /v1/data_sources/{data_source_id}/query`，Notion-Version `2025-09-03`。
+- Notion API data source query：`POST /v1/data_sources/{data_source_id}/query`，Notion-Version `2026-12-01`。
 - Cloudflare Workers Secrets：在 Worker Settings → Variables and Secrets 中以 Secret 保存 API token。
