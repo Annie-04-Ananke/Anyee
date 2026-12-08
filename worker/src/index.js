@@ -140,7 +140,8 @@ export default {
       return json({
         ok: true,
         notionTokenConfigured: Boolean(env.NOTION_TOKEN),
-        dataSourceConfigured: Boolean(env.NOTION_DATA_SOURCE_ID)
+        dataSourceConfigured: Boolean(env.NOTION_DATA_SOURCE_ID),
+        widgetAccessKeyConfigured: Boolean(env.WIDGET_ACCESS_KEY)
       }, 200, cors);
     }
 
@@ -155,11 +156,15 @@ export default {
       }, 503, cors);
     }
 
-    if (env.WIDGET_ACCESS_KEY) {
-      const suppliedKey = url.searchParams.get("key") || "";
-      if (suppliedKey !== env.WIDGET_ACCESS_KEY) {
-        return json({ error: "unauthorized" }, 401, cors);
-      }
+    if (!env.WIDGET_ACCESS_KEY) {
+      return json({
+        error: "widget_access_key_not_configured",
+        message: "请先配置 WIDGET_ACCESS_KEY Secret，再开放小部件读取接口。"
+      }, 503, cors);
+    }
+    const suppliedKey = url.searchParams.get("key") || "";
+    if (suppliedKey !== env.WIDGET_ACCESS_KEY) {
+      return json({ error: "unauthorized" }, 401, cors);
     }
 
     const cacheKey = new Request(url.origin + "/__anyee_quote_cache", { method: "GET" });
