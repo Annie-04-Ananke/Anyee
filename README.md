@@ -21,7 +21,7 @@ Anyee 是一个个人书籍与影视摘录视觉档案工具，包含两个彼�
 ## 当前开发状态
 
 - 已有可运行的卡片编辑原型和 51 个模板选择入口；**51 个模板尚未全部完成逐款高保真视觉还原**。猫咪插画、摄影素材、真实纸张拼贴、票根齿孔/条码、海报蒙版和逐款排版仍需按参考图校准。
-- Notion 小部件前端和安全 API 源码已加入仓库；**尚未连接 Notion Integration Token，也尚未部署 Cloudflare Worker**。配置前不会读取实际数据库数据。
+- Notion 小部件前端和安全 API 源码已加入仓库；**尚未连接 Notion Integration Token，也尚未部署 Cloudflare Worker**。Worker 部署时必须在 Cloudflare Secrets 中设置 `NOTION_TOKEN` 与独立的 `WIDGET_ACCESS_KEY`。配置前不会读取实际数据库数据。
 - Notion 数据字段已根据当前连接的数据库 schema 确认：`句子`（title）、`剧名`（text）、`角色`（select）、`配图`（files）。
 - Notion token 只能放进 Cloudflare Worker Secret；不要提交到 GitHub，也不要发在聊天中。
 
