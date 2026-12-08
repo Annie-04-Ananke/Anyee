@@ -82,7 +82,10 @@ async function queryNotion(env) {
   let hasMore = true;
 
   while (hasMore && pagesRead < 5) {
-    const body = { page_size: 100 };
+    const body = {
+      page_size: 100,
+      filter_properties: [names.quote, names.work, names.role, names.image]
+    };
     if (cursor) body.start_cursor = cursor;
 
     const response = await fetch(
