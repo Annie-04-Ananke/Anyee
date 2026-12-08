@@ -14,7 +14,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}
 .topright{font-size:12px;color:var(--muted)}
 .wrap{max-width:1440px;margin:auto;padding:42px 5vw 70px}
 .eyebrow{font-size:12px;letter-spacing:4px;color:#aaa69d}.hero{display:flex;align-items:end;justify-content:space-between;margin-bottom:34px;gap:20px}.hero h1{font-family:"Songti SC",STSong,Georgia,serif;font-size:48px;font-weight:400;margin:12px 0 5px}.hero p{color:#89877f;margin:0;font-size:14px}.green{color:var(--green)}
-.tabs{display:flex;gap:10px;margin:26px 0 30px}.tab{border:1px solid #d9d5cb;border-radius:30px;padding:11px 24px;background:transparent;color:#6f6c64}.tab.active{background:#24231f;color:white;border-color:#24231f}
+.tabs{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:26px 0 30px}.widget-link{border:1px solid #cfc8bb;border-radius:30px;padding:11px 18px;background:#fffaf1;color:#675c4e;text-decoration:none;font-size:13px}.tab{border:1px solid #d9d5cb;border-radius:30px;padding:11px 24px;background:transparent;color:#6f6c64}.tab.active{background:#24231f;color:white;border-color:#24231f}
 .series-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.series{border:1px solid var(--line);border-radius:15px;background:rgba(255,255,255,.55);padding:21px;text-align:left;transition:.2s;min-height:142px}.series:hover,.series.active{background:#fffefa;box-shadow:0 8px 25px #4b44351a;transform:translateY(-2px);border-color:#b9d7cc}.series .num{font-size:11px;letter-spacing:2px;color:#aaa}.series h3{font-family:"Songti SC",STSong,Georgia,serif;font-size:25px;font-weight:400;margin:12px 0 6px}.series p{margin:0;color:#88857c;font-size:12px}.count{float:right;color:var(--green);font-size:12px}
 .section-head{display:flex;justify-content:space-between;align-items:center;margin:38px 0 16px}.section-head h2{font-size:16px;font-weight:500;margin:0}.section-head span{font-size:12px;color:var(--muted)}
 .editor{display:grid;grid-template-columns:minmax(300px,1fr) minmax(340px,430px);gap:26px;align-items:start}
@@ -38,7 +38,7 @@ footer{text-align:center;color:#aaa69d;font-size:11px;margin-top:48px;letter-spa
 <header class="top"><div class="brand">ANYEE <small>BOOKS · FILMS · WORDS</small></div><div class="topright">私人书影音收藏 · 卡片设计工作台</div></header>
 <main class="wrap">
  <div class="hero"><div><div class="eyebrow">A PERSONAL ARCHIVE OF WORDS</div><h1>Anyee <span class="green">.</span></h1><p>把读过的文字、看过的故事，收藏成自己的卡片。</p></div></div>
- <nav class="tabs"><button class="tab active" data-kind="book">书籍摘录</button><button class="tab" data-kind="film">影视台词</button></nav>
+ <nav class="tabs"><button class="tab active" data-kind="book">书籍摘录</button><button class="tab" data-kind="film">影视台词</button><a class="widget-link" href="./widget.html">Notion 摘录小部件 ↗</a></nav>
  <div id="seriesGrid" class="series-grid"></div>
  <div class="section-head"><h2 id="editorTitle">选择模板，开始创作</h2><span id="templateCount">51 款设计方向</span></div>
  <div class="editor">
