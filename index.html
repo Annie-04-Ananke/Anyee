@@ -117,40 +117,98 @@ let kind='book',activeSeries=series[0],variant=0,uploadedImage=null,customFont=n
 function loadCustomFields(){try{return JSON.parse(localStorage.getItem('anyee-custom-fields-v1-'+kind)||'[]')}catch(e){return []}}
 customFields=loadCustomFields();
 const $=id=>document.getElementById(id);
+let expandedSeriesId='cat';
+let paletteOverride=false;
+function swatchFor(seriesId,index){
+ const sets={
+  cat:['linear-gradient(145deg,#d5e4f6,#bfd0e2)','linear-gradient(145deg,#ffd13c,#f7e2a9)','linear-gradient(145deg,#e9d7c8,#876b58)','linear-gradient(145deg,#fff0e2,#d77f6e)','linear-gradient(145deg,#2767c9,#8ec5ed)','linear-gradient(145deg,#142f5b,#e12722)'],
+  mood:['linear-gradient(145deg,#263f3d,#73827c)','linear-gradient(145deg,#d7dcda,#263d36)','linear-gradient(145deg,#8794bc,#434c72)','linear-gradient(145deg,#cce0ee,#e4b4a0)','linear-gradient(145deg,#e9e9e7,#d65f91)','linear-gradient(145deg,#d4c0a3,#344b54)','linear-gradient(145deg,#256d44,#163e31)','linear-gradient(145deg,#90acc7,#d8e2ed)','linear-gradient(145deg,#0c0e12,#3b3c3b)'],
+  journal:['linear-gradient(145deg,#bfa989,#eee2c8)','linear-gradient(145deg,#e6e2d8,#fffdf5)','linear-gradient(145deg,#aa8358,#6c5037)','linear-gradient(145deg,#d8d0c2,#f5eee3)','linear-gradient(145deg,#faf8f1,#ddd5c8)','linear-gradient(145deg,#7898b0,#cad7e1)'],
+  mag:['linear-gradient(145deg,#d9c4ab,#f4eee2)','linear-gradient(145deg,#f5efe4,#c8c0b3)','linear-gradient(145deg,#fff,#d8d5ce)','linear-gradient(145deg,#e8dfd0,#b7a88e)','linear-gradient(145deg,#fff,#e9e8e2)','linear-gradient(145deg,#f4ead9,#b9b5a9)'],
+  lit:['linear-gradient(145deg,#f0e4d1,#87765f)','linear-gradient(145deg,#b8a991,#eee8dc)','linear-gradient(145deg,#343638,#ddd9cd)','linear-gradient(145deg,#e8d2ad,#f6e9ce)','linear-gradient(145deg,#e7e6e0,#fff)','linear-gradient(145deg,#c3a16d,#564332)','linear-gradient(145deg,#d2d4d0,#6d786e)','linear-gradient(145deg,#111,#cbbfa8)','linear-gradient(145deg,#eee,#c4c2b8)'],
+  minimal:['linear-gradient(145deg,#f5f1e8,#d1c5b4)','linear-gradient(145deg,#fff,#dbd8d1)','linear-gradient(145deg,#e8dfd1,#c9bba4)','linear-gradient(145deg,#fff,#eee)','linear-gradient(145deg,#a83a29,#f5e6d2)','linear-gradient(145deg,#f9f8f3,#d6d2c9)','linear-gradient(145deg,#050505,#303030)','linear-gradient(145deg,#fff,#bcd0ec)'],
+  ticket:['linear-gradient(145deg,#050505,#272727)','linear-gradient(145deg,#95c2d0,#f7f5eb)','linear-gradient(145deg,#dfd1b0,#f8f0de)','linear-gradient(145deg,#050505,#f8f7f0)','linear-gradient(145deg,#303744,#f1e7d2)'],
+  poster:['linear-gradient(145deg,#17212b,#73777b)','linear-gradient(145deg,#151515,#555b61)']
+ };
+ return (sets[seriesId]||[])[index]||'linear-gradient(145deg,#e9e3d8,#fffdf8)';
+}
+function seriesCover(s){
+ const covers={cat:'🐈‍⬛',mood:'🌲',journal:'🦋',mag:'☕',lit:'📖',minimal:'Aa',ticket:'🎟',poster:'▣'};
+ return covers[s.id]||'✦';
+}
 function drawSeries(){
- const list=series.filter(s=>s.kind===kind);
- $('seriesGrid').innerHTML=list.map((s,i)=>`<button class="series ${s.id===activeSeries.id?'active':''}" data-id="${s.id}"><span class="num">SERIES 0${i+1} / 0${list.length}</span><span class="count">${s.count} 种</span><h3>${s.name}</h3><p>${s.desc}</p></button>`).join('');
- $('seriesGrid').querySelectorAll('.series').forEach(b=>b.onclick=()=>{activeSeries=series.find(s=>s.id===b.dataset.id);variant=0;drawSeries();setTemplateRatio();drawTemplates();render()});
+ const list=series.filter(item=>item.kind===kind);
+ const seriesIndex=s=>series.filter(x=>x.kind===kind).findIndex(x=>x.id===s.id)+1;
+ $('seriesGrid').innerHTML=list.map((item)=>{
+  const idx=seriesIndex(item),expanded=item.id===expandedSeriesId;
+  const templates=expanded?'<div class="series-expanded"><div class="template-grid">'+item.variants.map((label,i)=>
+   '<button type="button" class="tpl '+(item.id===activeSeries.id&&i===variant?'active':'')+'" data-series="'+item.id+'" data-variant="'+i+'">'+
+    '<div class="swatch" style="background:'+swatchFor(item.id,i)+'"><span class="tpl-art">'+(item.id==='cat'?'🐈‍⬛':item.id==='mood'?'🌫':item.id==='journal'?'✉':item.id==='mag'?'▤':item.id==='lit'?'📖':item.id==='minimal'?'Aa':item.id==='ticket'?'▥':'❝')+'</span>'+(item.id===activeSeries.id&&i===variant?'<span class="tpl-check">✓</span>':'')+'</div>'+
+    '<span class="tpl-name">'+String(i+1).padStart(2,'0')+' · '+label+'</span></button>'
+   ).join('')+'</div></div>':'';
+  return '<div class="series-block '+(expanded?'expanded':'')+'">'+
+   '<button type="button" class="series-heading" data-expand="'+item.id+'">'+
+    '<span><span class="series-title-row"><span class="series-number">'+String(idx).padStart(2,'0')+'</span><span class="series-name">'+item.name+'</span><span class="series-count">· '+item.count+' 种模板</span></span>'+
+    '<span class="series-description">'+item.desc+'</span></span>'+
+    '<span class="series-right"><span class="series-cover" style="background:'+swatchFor(item.id,0)+'">'+seriesCover(item)+'</span><span class="series-chevron">⌄</span></span>'+
+   '</button>'+templates+'</div>';
+ }).join('');
+ $('seriesGrid').querySelectorAll('[data-expand]').forEach(button=>button.addEventListener('click',()=>{
+  const selected=series.find(item=>item.id===button.dataset.expand);
+  if(!selected)return;
+  if(expandedSeriesId===selected.id&&activeSeries.id===selected.id){expandedSeriesId='';drawSeries();return}
+  activeSeries=selected;variant=0;expandedSeriesId=selected.id;setTemplateRatio();drawSeries();drawTemplates();render();
+ }));
+ $('seriesGrid').querySelectorAll('[data-series][data-variant]').forEach(button=>button.addEventListener('click',()=>{
+  const selected=series.find(item=>item.id===button.dataset.series);
+  if(!selected)return;
+  activeSeries=selected;variant=Number(button.dataset.variant);expandedSeriesId=selected.id;setTemplateRatio();drawSeries();drawTemplates();render();
+ }));
+ $('railKicker').textContent=(kind==='book'?'BOOK':'FILM')+' · SERIES '+String(seriesIndex(activeSeries)).padStart(2,'0');
+ $('railHeading').innerHTML=activeSeries.name+' <span>· '+activeSeries.count+' 种模板</span>';
+ $('railDescription').textContent=activeSeries.desc+' · '+activeSeries.sub;
  $('editorTitle').textContent=activeSeries.name+' · '+activeSeries.sub;
  $('templateCount').textContent=activeSeries.count+' 款版式';
  $('previewMeta').textContent=(kind==='book'?'书籍摘录':'影视台词')+' · '+activeSeries.name+'系列';
+ $('previewTitle').textContent=activeSeries.name;
  $('nameLabel').textContent=kind==='book'?'书籍名称':'影视名称';
  $('creatorLabel').textContent=kind==='book'?'作者':'导演 / 演员';
  $('work').placeholder=kind==='book'?'例如：安娜·卡列尼娜':'例如：好东西';
  $('creator').placeholder=kind==='book'?'例如：列夫·托尔斯泰':'例如：邵艺辉';
- $('fieldChecks').innerHTML=(kind==='book'?['书名','作者','日期','页码','个人感想','补充文字']:['片名','导演 / 演员','角色','日期','个人感想','补充文字']).map((x,i)=>`<label class="check"><input type="checkbox" data-field="${i}" ${i<4?'checked':''}>${x}</label>`).join('');
+ const fields=kind==='book'?['显示书名','显示作者','显示日期','显示页码','显示个人感想','显示补充文字']:['显示影视名称','显示导演 / 演员','显示角色','显示日期','显示个人感想','显示出处'];
+ $('fieldChecks').innerHTML=fields.map((label,i)=>'<label class="field-toggle"><span>'+label+'</span><input type="checkbox" data-field="'+i+'" '+(i<4?'checked':'')+' aria-label="'+label+'"></label>').join('');
 }
 function setTemplateRatio(){
  let next='3:4';
- if(activeSeries.id==='ticket')next=[ '16:9','3:4','16:9','3:4','3:4' ][variant]||'3:4';
+ if(activeSeries.id==='ticket')next=['16:9','3:4','16:9','3:4','3:4'][variant]||'3:4';
  if(activeSeries.id==='poster')next=variant===0?'3:4':'16:9';
  $('ratio').value=next;
+ updateRatioButtons();
+}
+function updateRatioButtons(){
+ document.querySelectorAll('.ratio-chip').forEach(button=>button.classList.toggle('active',button.dataset.ratio===$('ratio').value));
+ $('customSizeFields').classList.toggle('hidden',$('ratio').value!=='custom');
 }
 function drawTemplates(){
- $('templateRow').innerHTML=activeSeries.variants.map((v,i)=>`<button class="tpl ${i===variant?'active':''}" data-i="${i}"><div class="swatch" style="background:${activeSeries.id==='cat'?['#d8e4f2','#f6ca37','#e8d4c2','#f5e6d5','#3168c9','#172d59'][i]:activeSeries.id==='minimal'?['#f4efe6','#ddd8d1','#e8dfd1','#fff','#b63d29','#eee','#080808','#fff'][i%8]:palettes[i%4].colors[i%5]}"></div>${String(i+1).padStart(2,'0')} ${v}</button>`).join('');
- $('templateRow').querySelectorAll('.tpl').forEach(b=>b.onclick=()=>{variant=+b.dataset.i;setTemplateRatio();drawTemplates();render()});
+ const host=$('templateRow');
+ if(host)host.innerHTML=activeSeries.variants.map((v,i)=>'<button class="tpl '+(i===variant?'active':'')+'" data-i="'+i+'">'+v+'</button>').join('');
+ if(host)host.querySelectorAll('.tpl').forEach(button=>button.onclick=()=>{variant=+button.dataset.i;setTemplateRatio();drawSeries();drawTemplates();render()});
  $('variantLabel').textContent=String(variant+1).padStart(2,'0')+' / '+String(activeSeries.count).padStart(2,'0');
 }
 function drawColors(){
- $('colors').innerHTML=palettes.map(p=>`<div style="display:flex;gap:5px;align-items:center;margin-right:8px" title="${p.name}">${p.colors.slice(0,4).map(c=>`<button class="color ${c===selectedColor?'active':''}" style="background:${c}" data-color="${c}"></button>`).join('')}</div>`).join('');
- $('colors').querySelectorAll('.color').forEach(b=>b.onclick=()=>{selectedColor=b.dataset.color;$('customColor').value=selectedColor;drawColors();render()});
+ $('colors').innerHTML=palettes.map(p=>'<div class="color-pack" title="'+p.name+'">'+p.colors.slice(0,5).map(color=>'<button type="button" class="color '+(color===selectedColor?'active':'')+'" style="background:'+color+'" data-color="'+color+'" aria-label="'+p.name+' '+color+'"></button>').join('')+'</div>').join('')+
+ '<button type="button" class="add-color" id="openCustomColor" aria-label="自定义颜色">＋</button>';
+ $('colors').querySelectorAll('[data-color]').forEach(button=>button.onclick=()=>{
+  selectedColor=button.dataset.color;paletteOverride=true;$('customColor').value=selectedColor;drawColors();render();
+ });
+ $('openCustomColor').onclick=()=>{document.querySelector('[data-page="style"]').click();$('customColor').focus()};
 }
 function wrapText(ctx,text,maxWidth){
  let lines=[],line='';for(const ch of [...text]){if(ctx.measureText(line+ch).width>maxWidth&&line){lines.push(line);line=ch}else line+=ch}if(line)lines.push(line);return lines;
 }
 function roundRect(ctx,x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}}
 function renderCore(){
- const c=$('preview'),ctx=c.getContext('2d'),ratio=$('ratio').value.split(':').map(Number),W=900,H=Math.round(900*ratio[1]/ratio[0]);c.width=W;c.height=H;
+ const c=$('preview'),ctx=c.getContext('2d');let W=900,H=1200;const ratioValue=$('ratio').value;if(ratioValue==='custom'){const cw=Math.max(240,Math.min(2400,Number($('customWidth').value)||900));const ch=Math.max(240,Math.min(3200,Number($('customHeight').value)||1200));H=Math.round(900*ch/cw)}else{const ratio=ratioValue.split(':').map(Number);H=Math.round(900*ratio[1]/ratio[0])}c.width=W;c.height=H;
  const bg=$('customColor').value||selectedColor;const s=activeSeries.id,v=variant;
  const cat=s==='cat',ticket=s==='ticket',poster=s==='poster',minimal=s==='minimal';
  let base=cat?['#d8e4f2','#f7ca37','#ead7c8','#f5e7d8','#3168c9','#172d59'][v]:minimal?['#f1eee7','#e7e3dc','#e8dfd1','#fff','#f5e9da','#fff','#080808','#fff'][v]:bg;
@@ -160,6 +218,7 @@ function renderCore(){
  if(s==='lit')base=['#e8dfd0','#d8c7ae','#e7e5df','#e6d7c4','#f2eee7','#b68d5e','#d9d9d4','#151515','#e8e4dc'][v];
  if(ticket)base=['#101010','#fff','#dfcda9','#b9d9e7','#f4e7ce'][v];
  if(poster)base='#242323';
+ if(paletteOverride)base=selectedColor;
  ctx.fillStyle=base;ctx.fillRect(0,0,W,H);
  // gentle paper texture / graphic shapes
  if(['cat','journal','mag','lit','minimal'].includes(s)){ctx.globalAlpha=.10;for(let i=0;i<90;i++){ctx.fillStyle='#ffffff';ctx.fillRect((i*97)%W,(i*151)%H,2,2)}ctx.globalAlpha=1}
@@ -466,14 +525,80 @@ function render(){
 
 function isShown(i){let el=document.querySelector(`[data-field="${i}"]`);return !el||el.checked}
 function drawParagraph(ctx,text,x,y,maxWidth,lineHeight,center=false){let lines=wrapText(ctx,text,maxWidth);lines.forEach((line,i)=>{if(center){ctx.textAlign='center';ctx.fillText(line,x+maxWidth/2,y+i*lineHeight)}else{ctx.textAlign='left';ctx.fillText(line,x,y+i*lineHeight)}});ctx.textAlign='left'}
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{kind=b.dataset.kind;customFields=loadCustomFields();drawCustomFieldControls();document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));activeSeries=series.find(s=>s.kind===kind);variant=0;drawSeries();setTemplateRatio();drawTemplates();render()});
+function showToast(message){
+ const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>el.classList.remove('show'),2200);
+}
+function setEditorPage(name){
+ document.querySelectorAll('.editor-tab').forEach(button=>button.classList.toggle('active',button.dataset.page===name));
+ document.querySelectorAll('.editor-page').forEach(page=>page.classList.toggle('active',page.id==='page-'+name));
+}
+function readSavedWorks(){
+ try{return JSON.parse(localStorage.getItem('anyee-saved-works-v1')||'[]')}catch(e){return []}
+}
+function renderSavedWorks(){
+ const list=readSavedWorks();
+ $('savedWorksList').innerHTML=list.length?list.map((work,index)=>
+  '<button type="button" class="saved-work" data-work-index="'+index+'"><img src="'+work.image+'" alt=""><strong>'+escapeFieldText(work.title||'未命名作品')+'</strong><small>'+(work.kind==='book'?'书籍':'影视')+' · '+escapeFieldText(work.seriesName)+' · '+escapeFieldText(work.createdAt)+'</small></button>'
+ ).join(''):'<p class="custom-empty">这里还没有作品。点击预览下方的「保存作品」，把喜欢的卡片留在 Anyee。</p>';
+ $('savedWorksList').querySelectorAll('[data-work-index]').forEach(button=>button.addEventListener('click',()=>{
+  const item=readSavedWorks()[Number(button.dataset.workIndex)];if(!item)return;
+  kind=item.kind;activeSeries=series.find(x=>x.id===item.seriesId)||series.find(x=>x.kind===kind);variant=item.variant||0;expandedSeriesId=activeSeries.id;
+  $('quote').value=item.quote||'';$('work').value=item.work||'';$('creator').value=item.creator||'';$('role').value=item.role||'';$('date').value=item.date||'';$('thought').value=item.thought||'';$('extra').value=item.extra||'';
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.kind===kind));
+  drawSeries();setTemplateRatio();if(item.ratio){$('ratio').value=item.ratio;updateRatioButtons()}drawTemplates();render();
+  $('worksDialog').classList.add('hidden');showToast('作品已载入编辑器');
+ }));
+}
+function saveCurrentWork(){
+ render();
+ const canvas=$('preview');
+ const item={
+  title:$('work').value||$('quote').value.slice(0,24)||'Anyee 卡片',
+  kind:kind,seriesId:activeSeries.id,seriesName:activeSeries.name,variant:variant,
+  quote:$('quote').value,work:$('work').value,creator:$('creator').value,role:$('role').value,date:$('date').value,thought:$('thought').value,extra:$('extra').value,ratio:$('ratio').value,
+  image:canvas.toDataURL('image/jpeg',.84),createdAt:new Date().toLocaleDateString()
+ };
+ try{
+  const items=readSavedWorks();items.unshift(item);localStorage.setItem('anyee-saved-works-v1',JSON.stringify(items.slice(0,12)));
+  $('saveStatus').textContent='已保存在此浏览器的「我的作品」中';showToast('已保存到我的作品');
+ }catch(error){showToast('本地空间不足，请先删除一些旧作品');}
+}
+document.querySelectorAll('.tab').forEach(button=>button.onclick=()=>{
+ kind=button.dataset.kind;customFields=loadCustomFields();drawCustomFieldControls();
+ document.querySelectorAll('.tab').forEach(tab=>tab.classList.toggle('active',tab===button));
+ activeSeries=series.find(item=>item.kind===kind);variant=0;expandedSeriesId=activeSeries.id;
+ drawSeries();setTemplateRatio();drawTemplates();render();
+});
+document.querySelectorAll('.editor-tab').forEach(button=>button.addEventListener('click',()=>setEditorPage(button.dataset.page)));
+$('fontManageShortcut').onclick=()=>setEditorPage('style');
+$('fontUploadShortcut').onclick=()=>$('fontUpload').click();
+$('ratioOptions').querySelectorAll('.ratio-chip').forEach(button=>button.addEventListener('click',()=>{
+ const value=button.dataset.ratio;
+ $('ratio').value=value==='custom'?'custom':value;
+ updateRatioButtons();render();
+}));
+['customWidth','customHeight'].forEach(id=>$(id).addEventListener('input',()=>{if($('ratio').value!=='custom'){$('ratio').value='custom';updateRatioButtons()}render()}));
 ['quote','thought','work','creator','role','date','extra','ratio','font','customColor'].forEach(id=>$(id).addEventListener('input',render));
-$('customColor').oninput=()=>{selectedColor=$('customColor').value;render()};
+$('customColor').oninput=()=>{selectedColor=$('customColor').value;paletteOverride=true;render()};
 $('fieldChecks').addEventListener('change',render);
-$('imageUpload').onchange=e=>{let f=e.target.files[0];if(!f)return;let im=new Image();im.onload=()=>{uploadedImage=im;render()};im.src=URL.createObjectURL(f)};
-$('fontUpload').onchange=e=>{let f=e.target.files[0];if(!f)return;let u=URL.createObjectURL(f),face=new FontFace('AnyeeCustom',`url(${u})`);face.load().then(ff=>{document.fonts.add(ff);customFont='AnyeeCustom';let opt=document.querySelector('#font option[value=custom]');if(!opt){opt=document.createElement('option');opt.value='custom';opt.textContent='已上传字体';$('font').appendChild(opt)}$('font').value='custom';render();alert('字体已载入并应用。')}).catch(()=>alert('字体载入失败，请尝试 TTF、OTF 或 WOFF 文件。'))};
-$('exportBtn').onclick=()=>{render();const src=$('preview'),out=document.createElement('canvas');out.width=src.width*2;out.height=src.height*2;out.getContext('2d').drawImage(src,0,0,out.width,out.height);let a=document.createElement('a');a.download='Anyee-card-2x.png';a.href=out.toDataURL('image/png');a.click()};
-$('resetBtn').onclick=()=>{['thought','work','creator','role','extra'].forEach(id=>$(id).value='');$('quote').value='如果爱一个人，那就爱整个的他，实事求是地照他本来的面目去爱他，而不是脱离实际希望他变成你想要的样子。';$('date').value='2026-12-09';uploadedImage=null;$('imageUpload').value='';render()};
-drawSeries();drawTemplates();drawColors();drawCustomFieldControls();$('addCustomField').onclick=()=>{customFields.push({label:'新字段',value:''});saveCustomFields();drawCustomFieldControls();render()};render();
+$('imageUpload').onchange=e=>{const file=e.target.files[0];if(!file)return;const image=new Image();image.onload=()=>{uploadedImage=image;render();showToast('图片已载入')};image.src=URL.createObjectURL(file)};
+$('fontUpload').onchange=e=>{const file=e.target.files[0];if(!file)return;const url=URL.createObjectURL(file),face=new FontFace('AnyeeCustom','url('+url+')');face.load().then(fontFace=>{document.fonts.add(fontFace);customFont='AnyeeCustom';let option=document.querySelector('#font option[value=custom]');if(!option){option=document.createElement('option');option.value='custom';option.textContent='已上传字体';$('font').appendChild(option)}$('font').value='custom';render();showToast('字体已载入并应用')}).catch(()=>showToast('字体载入失败，请尝试 TTF、OTF 或 WOFF'))};
+$('exportBtn').onclick=()=>{render();const src=$('preview'),out=document.createElement('canvas');out.width=src.width*2;out.height=src.height*2;out.getContext('2d').drawImage(src,0,0,out.width,out.height);const link=document.createElement('a');link.download='Anyee-card-2x.png';link.href=out.toDataURL('image/png');link.click();showToast('高清图片已生成')};
+$('generateBtn').onclick=()=>{render();showToast('卡片已更新')};
+$('saveBtn').onclick=saveCurrentWork;
+$('worksToggle').onclick=()=>{$('worksDialog').classList.remove('hidden');renderSavedWorks()};
+$('sidebarWorks').onclick=()=>{$('worksDialog').classList.remove('hidden');renderSavedWorks()};
+$('closeWorks').onclick=()=>$('worksDialog').classList.add('hidden');
+$('worksDialog').addEventListener('click',event=>{if(event.target===$('worksDialog'))$('worksDialog').classList.add('hidden')});
+$('sidebarCreate').onclick=()=>{setEditorPage('template');showToast('返回创作工作台')};
+$('sidebarAssets').onclick=()=>setEditorPage('decor');
+$('sidebarFonts').onclick=()=>setEditorPage('style');
+$('sidebarSettings').onclick=()=>{setEditorPage('style');showToast('在样式页管理颜色与字体')};
+$('themeToggle').onclick=()=>{document.body.classList.toggle('theme-dark');localStorage.setItem('anyee-theme',document.body.classList.contains('theme-dark')?'dark':'light');$('themeToggle').textContent=document.body.classList.contains('theme-dark')?'☀':'☾'};
+if(localStorage.getItem('anyee-theme')==='dark'){document.body.classList.add('theme-dark');$('themeToggle').textContent='☀'}
+$('resetBtn').onclick=()=>{['thought','work','creator','role','extra'].forEach(id=>$(id).value='');$('quote').value='如果爱一个人，那就爱整个的他，实事求是地照他本来的面目去爱他，而不是脱离实际希望他变成你想要的样子。';$('date').value='2026-12-09';uploadedImage=null;$('imageUpload').value='';paletteOverride=false;selectedColor=palettes[0].colors[0];$('customColor').value=selectedColor;render();showToast('已恢复当前模板默认内容')};
+drawSeries();drawTemplates();drawColors();drawCustomFieldControls();
+$('addCustomField').onclick=()=>{customFields.push({label:'新字段',value:''});saveCustomFields();drawCustomFieldControls();render()};
+updateRatioButtons();render();
 </script>
 </body></html>
