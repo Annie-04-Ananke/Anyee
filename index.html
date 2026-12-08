@@ -631,14 +631,16 @@ function renderSavedWorks(){
 function saveCurrentWork(){
  render();
  const canvas=$('preview');
+ let savedUpload=null;
+ if(uploadedImage){const thumb=document.createElement('canvas');const scale=Math.min(1,1400/Math.max(uploadedImage.width,uploadedImage.height));thumb.width=Math.max(1,Math.round(uploadedImage.width*scale));thumb.height=Math.max(1,Math.round(uploadedImage.height*scale));thumb.getContext('2d').drawImage(uploadedImage,0,0,thumb.width,thumb.height);savedUpload=thumb.toDataURL('image/jpeg',.78)}
  const item={
   title:$('work').value||$('quote').value.slice(0,24)||'Anyee 卡片',
   kind:kind,seriesId:activeSeries.id,seriesName:activeSeries.name,variant:variant,
   quote:$('quote').value,work:$('work').value,creator:$('creator').value,role:$('role').value,date:$('date').value,thought:$('thought').value,extra:$('extra').value,ratio:$('ratio').value,
-  image:canvas.toDataURL('image/jpeg',.84),uploadedImage:uploadedImageDataUrl,customFields:customFields,visibleFields:[...document.querySelectorAll('#fieldChecks input')].map(input=>input.checked),paletteOverride:paletteOverride,selectedColor:selectedColor,customColor:$('customColor').value,font:$('font').value,createdAt:new Date().toLocaleDateString()
+  image:canvas.toDataURL('image/jpeg',.72),uploadedImage:savedUpload,customFields:customFields,visibleFields:[...document.querySelectorAll('#fieldChecks input')].map(input=>input.checked),paletteOverride:paletteOverride,selectedColor:selectedColor,customColor:$('customColor').value,font:$('font').value,createdAt:new Date().toLocaleDateString()
  };
  try{
-  const items=readSavedWorks();items.unshift(item);localStorage.setItem('anyee-saved-works-v1',JSON.stringify(items.slice(0,12)));
+  const items=readSavedWorks();items.unshift(item);localStorage.setItem('anyee-saved-works-v1',JSON.stringify(items.slice(0,8)));
   $('saveStatus').textContent='已保存在此浏览器的「我的作品」中';showToast('已保存到我的作品');
  }catch(error){showToast('本地空间不足，请先删除一些旧作品');}
 }
