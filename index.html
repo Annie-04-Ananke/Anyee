@@ -100,7 +100,8 @@ const palettes=[
  {name:'极简',colors:['#f5f1e8','#ffffff','#202020','#a93425','#1d3157']}
 ];
 let kind='book',activeSeries=series[0],variant=0,uploadedImage=null,customFont=null,selectedColor=palettes[0].colors[0],customFields=[];
-try{customFields=JSON.parse(localStorage.getItem('anyee-custom-fields-v1')||'[]')}catch(e){customFields=[]}
+function loadCustomFields(){try{return JSON.parse(localStorage.getItem('anyee-custom-fields-v1-'+kind)||'[]')}catch(e){return []}}
+customFields=loadCustomFields();
 const $=id=>document.getElementById(id);
 function drawSeries(){
  const list=series.filter(s=>s.kind===kind);
@@ -285,7 +286,7 @@ function escapeFieldText(value){
  return String(value||'').replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]});
 }
 function saveCustomFields(){
- try{localStorage.setItem('anyee-custom-fields-v1',JSON.stringify(customFields))}catch(e){}
+ try{localStorage.setItem('anyee-custom-fields-v1-'+kind,JSON.stringify(customFields))}catch(e){}
 }
 function drawCustomFieldControls(){
  const host=$('customFieldList');
@@ -325,7 +326,7 @@ function drawCustomFieldOverlay(){
  const canvas=$('preview'),ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
  const visible=entries.slice(0,4);
  const panelH=52+visible.length*66+(entries.length>4?22:0);
- const panelY=Math.max(H*.60,H-panelH-28);
+ const panelY=Math.max(24,H-panelH-28);
  ctx.save();
  ctx.shadowColor='rgba(30,24,18,.16)';ctx.shadowBlur=20;
  roundRect(ctx,48,panelY,W-96,panelH,17,'rgba(255,252,246,.94)');
@@ -353,7 +354,7 @@ function render(){
 
 function isShown(i){let el=document.querySelector(`[data-field="${i}"]`);return !el||el.checked}
 function drawParagraph(ctx,text,x,y,maxWidth,lineHeight,center=false){let lines=wrapText(ctx,text,maxWidth);lines.forEach((line,i)=>{if(center){ctx.textAlign='center';ctx.fillText(line,x+maxWidth/2,y+i*lineHeight)}else{ctx.textAlign='left';ctx.fillText(line,x,y+i*lineHeight)}});ctx.textAlign='left'}
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{kind=b.dataset.kind;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));activeSeries=series.find(s=>s.kind===kind);variant=0;drawSeries();drawTemplates();render()});
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{kind=b.dataset.kind;customFields=loadCustomFields();drawCustomFieldControls();document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));activeSeries=series.find(s=>s.kind===kind);variant=0;drawSeries();drawTemplates();render()});
 ['quote','thought','work','creator','role','date','extra','ratio','font','customColor'].forEach(id=>$(id).addEventListener('input',render));
 $('customColor').oninput=()=>{selectedColor=$('customColor').value;render()};
 $('fieldChecks').addEventListener('change',render);
