@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f4f1e9">
+<title>Anyee · Notion 摘录</title>
+<style>
+:root{--paper:#f5f1e9;--ink:#302d29;--muted:#8f8a80;--accent:#6e8878;--line:#ded8ce;--panel:#fffdf8}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:transparent;color:var(--ink);font-family:Georgia,"Songti SC","Noto Serif SC",serif}
+body{padding:10px}
+.widget{width:100%;max-width:760px;margin:auto;border:1px solid var(--line);border-radius:18px;background:var(--paper);padding:18px 20px 14px;box-shadow:0 8px 28px rgba(42,35,26,.08);overflow:hidden}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.brand{font:11px/1.2 Arial,sans-serif;letter-spacing:2px;color:var(--muted)}
+.frequency{border:1px solid var(--line);background:rgba(255,255,255,.5);border-radius:18px;padding:6px 9px;font:11px Arial,sans-serif;color:#68645d;max-width:125px}
+.card{position:relative;min-height:190px;border-radius:12px;background:#e9e2d5;padding:25px 23px 18px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.card:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 90% 8%,rgba(255,255,255,.55),transparent 34%);pointer-events:none}
+.quote{position:relative;font-size:clamp(19px,3.4vw,27px);line-height:1.75;letter-spacing:.03em;white-space:pre-wrap;overflow-wrap:anywhere}
+.meta{position:relative;margin-top:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;font:11px/1.5 Arial,"Noto Sans SC",sans-serif;color:#746d61}
+.meta-main{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.source{color:inherit;text-decoration:none;border-bottom:1px solid rgba(116,109,97,.35);white-space:nowrap}
+.photo{width:100%;max-height:210px;object-fit:cover;border-radius:8px;margin:0 0 15px;position:relative}
+.photo[hidden]{display:none}
+.bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:13px}
+.status{font:10px Arial,sans-serif;color:var(--muted);min-height:14px}
+.next{border:1px solid #b9b0a3;background:#fffdf8;color:#4f4a42;border-radius:18px;padding:8px 13px;font-size:12px}
+.next:disabled{opacity:.5;cursor:wait}
+.error{color:#936b5b;font:12px/1.6 Arial,sans-serif;padding:24px 5px}
+.widget.dark{--paper:#202632;--ink:#f1eee8;--muted:#b1b3bb;--line:#434957;--panel:#2b3340}
+.widget.dark .card{background:#303c50}
+.widget.dark .meta{color:#d4d0c7}
+.widget.dark .frequency,.widget.dark .next{background:#303744;color:#f0ece5;border-color:#596170}
+.widget.sage{--paper:#e6e9e0;--ink:#34453b;--muted:#778174;--line:#cdd4c8}
+.widget.sage .card{background:#d4ddd0}
+@media(max-width:420px){body{padding:6px}.widget{padding:14px;border-radius:14px}.card{padding:20px 17px;min-height:170px}.quote{font-size:19px}.meta{font-size:10px}}
+</style>
+</head>
+<body>
+<div class="widget" id="widget">
+  <div class="top">
+    <div class="brand">ANYEE · A LINE TO REMEMBER</div>
+    <select class="frequency" id="frequency" aria-label="展示频率">
+      <option value="refresh">每次刷新随机</option>
+      <option value="hourly">每小时更换</option>
+      <option value="daily">每日更换</option>
+    </select>
+  </div>
+  <div id="content" class="card">
+    <div class="error">正在读取你的摘录……</div>
+  </div>
+  <div class="bottom">
+    <div id="status" class="status">NOTION · 台词 Lines</div>
+    <button id="next" class="next" type="button">换一条 ↗</button>
+  </div>
+</div>
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var apiBase = (params.get("api") || "").replace(/\/+$/, "");
+  var accessKey = params.get("key") || "";
+  var slot = params.get("slot") || "default";
+  var initialFrequency = params.get("frequency") || "daily";
+  var theme = params.get("theme") || "paper";
+  var root = document.getElementById("widget");
+  var content = document.getElementById("content");
+  var status = document.getElementById("status");
+  var nextButton = document.getElementById("next");
+  var frequencySelect = document.getElementById("frequency");
+  var items = [];
+  var current = null;
+
+  if (theme === "dark") root.classList.add("dark");
+  if (theme === "sage") root.classList.add("sage");
+  if (["refresh","hourly","daily"].indexOf(initialFrequency) < 0) initialFrequency = "daily";
+  frequencySelect.value = initialFrequency;
+
+  function periodKey() {
+    if (frequencySelect.value === "refresh") return "refresh-" + Date.now();
+    var d = new Date();
+    var prefix = d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate();
+    return frequencySelect.value === "hourly" ? prefix + "-" + d.getHours() : prefix;
+  }
+
+  function storeKey() {
+    return "anyee-widget-" + slot + "-" + frequencySelect.value + "-" + periodKey();
+  }
+
+  function recentKey() {
+    return "anyee-widget-recent-" + slot;
+  }
+
+  function choose(forceNew) {
+    if (!items.length) return null;
+    var key = storeKey();
+    if (!forceNew && frequencySelect.value !== "refresh") {
+      var savedId = localStorage.getItem(key);
+      if (savedId) {
+        var found = items.find(function (item) { return item.id === savedId; });
+        if (found) return found;
+      }
+    }
+    var recent = [];
+    try { recent = JSON.parse(localStorage.getItem(recentKey()) || "[]"); } catch (e) {}
+    var pool = items.filter(function (item) { return recent.indexOf(item.id) < 0; });
+    if (!pool.length) pool = items;
+    var chosen = pool[Math.floor(Math.random() * pool.length)];
+    localStorage.setItem(key, chosen.id);
+    recent = [chosen.id].concat(recent.filter(function (id) { return id !== chosen.id; })).slice(0, Math.min(5, items.length - 1));
+    localStorage.setItem(recentKey(), JSON.stringify(recent));
+    return chosen;
+  }
+
+  function show(item) {
+    current = item;
+    if (!item) {
+      content.innerHTML = '<div class="error">当前数据库中没有可展示的台词。</div>';
+      return;
+    }
+    var photo = item.image ? '<img class="photo" src="' + escapeHtml(item.image) + '" alt="" loading="lazy">' : "";
+    var workRole = [item.work, item.role].filter(Boolean).join("  ·  ");
+    var link = item.notionUrl ? '<a class="source" href="' + escapeHtml(item.notionUrl) + '" target="_blank" rel="noopener">查看原摘录 ↗</a>' : "";
+    content.innerHTML = photo +
+      '<div class="quote">' + escapeHtml(item.quote) + '</div>' +
+      '<div class="meta"><span class="meta-main">' + escapeHtml(workRole || "来自你的 Notion 收藏") + '</span>' + link + '</div>';
+    status.textContent = "NOTION · " + items.length + " 条摘录";
+  }
+
+  function escapeHtml(value) {
+    return String(value || "").replace(/[&<>"']/g, function (char) {
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char];
+    });
+  }
+
+  async function load() {
+    if (!apiBase) {
+      content.innerHTML = '<div class="error">小部件页面已就绪。完成 Cloudflare Worker 配置后，把 API 地址加入链接参数 api，即可读取 Notion「台词𝑳𝒊𝒏𝒆𝒔」数据库。</div>';
+      status.textContent = "等待连接 Notion";
+      nextButton.disabled = true;
+      return;
+    }
+    nextButton.disabled = true;
+    status.textContent = "正在同步摘录……";
+    try {
+      var url = apiBase + "/api/quotes";
+      if (accessKey) url += "?key=" + encodeURIComponent(accessKey);
+      var response = await fetch(url, { method: "GET", cache: "no-store" });
+      var payload = await response.json();
+      if (!response.ok || !payload.ok) throw new Error(payload.message || payload.error || "连接失败");
+      items = payload.items || [];
+      show(choose(false));
+      if (payload.truncated) status.textContent += " · 当前最多载入 500 条";
+    } catch (error) {
+      content.innerHTML = '<div class="error">暂时无法读取 Notion 摘录。请检查 Worker 地址、数据库授权和 Secret 配置。<br><br>' + escapeHtml(error.message) + '</div>';
+      status.textContent = "连接未完成";
+    } finally {
+      nextButton.disabled = false;
+    }
+  }
+
+  nextButton.addEventListener("click", function () { show(choose(true)); });
+  frequencySelect.addEventListener("change", function () {
+    var nextUrl = new URL(location.href);
+    nextUrl.searchParams.set("frequency", frequencySelect.value);
+    history.replaceState(null, "", nextUrl.toString());
+    show(choose(false));
+  });
+  load();
+})();
+</script>
+</body>
+</html>
