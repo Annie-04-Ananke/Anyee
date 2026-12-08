@@ -113,7 +113,7 @@ const palettes=[
  {name:'复古',colors:['#b8a18a','#d7c5a6','#6d7768','#9a6c58','#e7dfcf']},
  {name:'极简',colors:['#f5f1e8','#ffffff','#202020','#a93425','#1d3157']}
 ];
-let kind='book',activeSeries=series[0],variant=0,uploadedImage=null,customFont=null,selectedColor=palettes[0].colors[0],customFields=[];
+let kind='book',activeSeries=series[0],variant=0,uploadedImage=null,uploadedImageDataUrl=null,customFont=null,selectedColor=palettes[0].colors[0],customFields=[];
 function loadCustomFields(){try{return JSON.parse(localStorage.getItem('anyee-custom-fields-v1-'+kind)||'[]')}catch(e){return []}}
 customFields=loadCustomFields();
 const $=id=>document.getElementById(id);
@@ -618,8 +618,13 @@ function renderSavedWorks(){
   const item=readSavedWorks()[Number(button.dataset.workIndex)];if(!item)return;
   kind=item.kind;activeSeries=series.find(x=>x.id===item.seriesId)||series.find(x=>x.kind===kind);variant=item.variant||0;expandedSeriesId=activeSeries.id;
   $('quote').value=item.quote||'';$('work').value=item.work||'';$('creator').value=item.creator||'';$('role').value=item.role||'';$('date').value=item.date||'';$('thought').value=item.thought||'';$('extra').value=item.extra||'';
+  if(Array.isArray(item.customFields)){customFields=item.customFields;saveCustomFields();drawCustomFieldControls()}
+  if(item.selectedColor){selectedColor=item.selectedColor;$('customColor').value=item.customColor||item.selectedColor;paletteOverride=!!item.paletteOverride;drawColors()}
+  if(item.font&&document.querySelector('#font option[value="'+item.font+'"]'))$('font').value=item.font;
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.kind===kind));
-  drawSeries();setTemplateRatio();if(item.ratio){$('ratio').value=item.ratio;updateRatioButtons()}drawTemplates();render();
+  drawSeries();setTemplateRatio();if(item.ratio){$('ratio').value=item.ratio;updateRatioButtons()}drawTemplates();
+  if(Array.isArray(item.visibleFields))document.querySelectorAll('#fieldChecks input').forEach((input,i)=>input.checked=item.visibleFields[i]!==false);
+  if(item.uploadedImage){const image=new Image();image.onload=()=>{uploadedImage=image;uploadedImageDataUrl=item.uploadedImage;render()};image.src=item.uploadedImage}else{uploadedImage=null;uploadedImageDataUrl=null;render()}
   $('worksDialog').classList.add('hidden');showToast('作品已载入编辑器');
  }));
 }
@@ -630,7 +635,7 @@ function saveCurrentWork(){
   title:$('work').value||$('quote').value.slice(0,24)||'Anyee 卡片',
   kind:kind,seriesId:activeSeries.id,seriesName:activeSeries.name,variant:variant,
   quote:$('quote').value,work:$('work').value,creator:$('creator').value,role:$('role').value,date:$('date').value,thought:$('thought').value,extra:$('extra').value,ratio:$('ratio').value,
-  image:canvas.toDataURL('image/jpeg',.84),createdAt:new Date().toLocaleDateString()
+  image:canvas.toDataURL('image/jpeg',.84),uploadedImage:uploadedImageDataUrl,customFields:customFields,visibleFields:[...document.querySelectorAll('#fieldChecks input')].map(input=>input.checked),paletteOverride:paletteOverride,selectedColor:selectedColor,customColor:$('customColor').value,font:$('font').value,createdAt:new Date().toLocaleDateString()
  };
  try{
   const items=readSavedWorks();items.unshift(item);localStorage.setItem('anyee-saved-works-v1',JSON.stringify(items.slice(0,12)));
@@ -655,7 +660,7 @@ $('ratioOptions').querySelectorAll('.ratio-chip').forEach(button=>button.addEven
 ['quote','thought','work','creator','role','date','extra','ratio','font','customColor'].forEach(id=>$(id).addEventListener('input',render));
 $('customColor').oninput=()=>{selectedColor=$('customColor').value;paletteOverride=true;render()};
 $('fieldChecks').addEventListener('change',render);
-$('imageUpload').onchange=e=>{const file=e.target.files[0];if(!file)return;const image=new Image();image.onload=()=>{uploadedImage=image;render();showToast('图片已载入')};image.src=URL.createObjectURL(file)};
+$('imageUpload').onchange=e=>{const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{uploadedImageDataUrl=String(reader.result||'');const image=new Image();image.onload=()=>{uploadedImage=image;render();showToast('图片已载入')};image.src=uploadedImageDataUrl};reader.readAsDataURL(file)};
 $('fontUpload').onchange=e=>{const file=e.target.files[0];if(!file)return;const url=URL.createObjectURL(file),face=new FontFace('AnyeeCustom','url('+url+')');face.load().then(fontFace=>{document.fonts.add(fontFace);customFont='AnyeeCustom';let option=document.querySelector('#font option[value=custom]');if(!option){option=document.createElement('option');option.value='custom';option.textContent='已上传字体';$('font').appendChild(option)}$('font').value='custom';render();showToast('字体已载入并应用')}).catch(()=>showToast('字体载入失败，请尝试 TTF、OTF 或 WOFF'))};
 $('exportBtn').onclick=()=>{render();const src=$('preview'),out=document.createElement('canvas');out.width=src.width*2;out.height=src.height*2;out.getContext('2d').drawImage(src,0,0,out.width,out.height);const link=document.createElement('a');link.download='Anyee-card-2x.png';link.href=out.toDataURL('image/png');link.click();showToast('高清图片已生成')};
 $('generateBtn').onclick=()=>{render();showToast('卡片已更新')};
@@ -670,7 +675,7 @@ $('sidebarFonts').onclick=()=>setEditorPage('style');
 $('sidebarSettings').onclick=()=>{setEditorPage('style');showToast('在样式页管理颜色与字体')};
 $('themeToggle').onclick=()=>{document.body.classList.toggle('theme-dark');localStorage.setItem('anyee-theme',document.body.classList.contains('theme-dark')?'dark':'light');$('themeToggle').textContent=document.body.classList.contains('theme-dark')?'☀':'☾'};
 if(localStorage.getItem('anyee-theme')==='dark'){document.body.classList.add('theme-dark');$('themeToggle').textContent='☀'}
-$('resetBtn').onclick=()=>{['thought','work','creator','role','extra'].forEach(id=>$(id).value='');$('quote').value='如果爱一个人，那就爱整个的他，实事求是地照他本来的面目去爱他，而不是脱离实际希望他变成你想要的样子。';$('date').value='2026-12-09';uploadedImage=null;$('imageUpload').value='';paletteOverride=false;selectedColor=palettes[0].colors[0];$('customColor').value=selectedColor;render();showToast('已恢复当前模板默认内容')};
+$('resetBtn').onclick=()=>{['thought','work','creator','role','extra'].forEach(id=>$(id).value='');$('quote').value='如果爱一个人，那就爱整个的他，实事求是地照他本来的面目去爱他，而不是脱离实际希望他变成你想要的样子。';$('date').value='2026-12-09';uploadedImage=null;$('imageUpload').value='';uploadedImageDataUrl=null;paletteOverride=false;selectedColor=palettes[0].colors[0];$('customColor').value=selectedColor;render();showToast('已恢复当前模板默认内容')};
 drawSeries();drawTemplates();drawColors();drawCustomFieldControls();
 $('addCustomField').onclick=()=>{customFields.push({label:'新字段',value:''});saveCustomFields();drawCustomFieldControls();render()};
 updateRatioButtons();render();
