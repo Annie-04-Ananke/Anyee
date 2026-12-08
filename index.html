@@ -90,7 +90,7 @@ const series=[
  {id:'mag',kind:'book',name:'杂志',count:6,desc:'像杂志内页那样排',sub:'现代编辑设计与图文穿插',variants:['咖啡遮罩','活页手记','杂志专栏','档案书页','READO版式','倾斜便签']},
  {id:'lit',kind:'book',name:'文学',count:9,desc:'纸和铅字的味道',sub:'书页实景与暖调光影',variants:['书页特写','咖啡书页','手写信纸','暖光书页','白玫瑰书页','牛皮纸条','灰纸印字','暗调开卷','床品书封']},
  {id:'minimal',kind:'book',name:'极简',count:8,desc:'只留最重要的那几句',sub:'留白、色块与强对比',variants:['光影引号','红字纸纹','竖排水印','档案留白','红白色块','信笺排版','黑底红字','蓝字水印']},
- {id:'ticket',kind:'film',name:'影视票根',count:5,desc:'把一场故事留作纪念',sub:'票券、齿孔与观影档案',variants:['黑色场记板','极简借书卡','复古电影票','横版现代票','收藏票根']},
+ {id:'ticket',kind:'film',name:'影视票根',count:5,desc:'把一场故事留作纪念',sub:'票券、齿孔与观影档案',variants:['黑色场记板长票','竖版影院票','横版复古电影票','黑底收藏票','可撕双联票']},
  {id:'poster',kind:'film',name:'影视海报台词',count:2,desc:'让喜欢的台词成为海报',sub:'剧照、蒙版与中英文字',variants:['半透明色块','暗部留白']}
 ];
 const palettes=[
@@ -106,7 +106,7 @@ const $=id=>document.getElementById(id);
 function drawSeries(){
  const list=series.filter(s=>s.kind===kind);
  $('seriesGrid').innerHTML=list.map((s,i)=>`<button class="series ${s.id===activeSeries.id?'active':''}" data-id="${s.id}"><span class="num">SERIES 0${i+1} / 0${list.length}</span><span class="count">${s.count} 种</span><h3>${s.name}</h3><p>${s.desc}</p></button>`).join('');
- $('seriesGrid').querySelectorAll('.series').forEach(b=>b.onclick=()=>{activeSeries=series.find(s=>s.id===b.dataset.id);variant=0;drawSeries();drawTemplates();render()});
+ $('seriesGrid').querySelectorAll('.series').forEach(b=>b.onclick=()=>{activeSeries=series.find(s=>s.id===b.dataset.id);variant=0;drawSeries();setTemplateRatio();drawTemplates();render()});
  $('editorTitle').textContent=activeSeries.name+' · '+activeSeries.sub;
  $('templateCount').textContent=activeSeries.count+' 款版式';
  $('previewMeta').textContent=(kind==='book'?'书籍摘录':'影视台词')+' · '+activeSeries.name+'系列';
@@ -116,9 +116,15 @@ function drawSeries(){
  $('creator').placeholder=kind==='book'?'例如：列夫·托尔斯泰':'例如：邵艺辉';
  $('fieldChecks').innerHTML=(kind==='book'?['书名','作者','日期','页码','个人感想','补充文字']:['片名','导演 / 演员','角色','日期','个人感想','补充文字']).map((x,i)=>`<label class="check"><input type="checkbox" data-field="${i}" ${i<4?'checked':''}>${x}</label>`).join('');
 }
+function setTemplateRatio(){
+ let next='3:4';
+ if(activeSeries.id==='ticket')next=[ '16:9','3:4','16:9','3:4','3:4' ][variant]||'3:4';
+ if(activeSeries.id==='poster')next=variant===0?'3:4':'16:9';
+ $('ratio').value=next;
+}
 function drawTemplates(){
  $('templateRow').innerHTML=activeSeries.variants.map((v,i)=>`<button class="tpl ${i===variant?'active':''}" data-i="${i}"><div class="swatch" style="background:${activeSeries.id==='cat'?['#d8e4f2','#f6ca37','#e8d4c2','#f5e6d5','#3168c9','#172d59'][i]:activeSeries.id==='minimal'?['#f4efe6','#ddd8d1','#e8dfd1','#fff','#b63d29','#eee','#080808','#fff'][i%8]:palettes[i%4].colors[i%5]}"></div>${String(i+1).padStart(2,'0')} ${v}</button>`).join('');
- $('templateRow').querySelectorAll('.tpl').forEach(b=>b.onclick=()=>{variant=+b.dataset.i;drawTemplates();render()});
+ $('templateRow').querySelectorAll('.tpl').forEach(b=>b.onclick=()=>{variant=+b.dataset.i;setTemplateRatio();drawTemplates();render()});
  $('variantLabel').textContent=String(variant+1).padStart(2,'0')+' / '+String(activeSeries.count).padStart(2,'0');
 }
 function drawColors(){
@@ -446,7 +452,7 @@ function render(){
 
 function isShown(i){let el=document.querySelector(`[data-field="${i}"]`);return !el||el.checked}
 function drawParagraph(ctx,text,x,y,maxWidth,lineHeight,center=false){let lines=wrapText(ctx,text,maxWidth);lines.forEach((line,i)=>{if(center){ctx.textAlign='center';ctx.fillText(line,x+maxWidth/2,y+i*lineHeight)}else{ctx.textAlign='left';ctx.fillText(line,x,y+i*lineHeight)}});ctx.textAlign='left'}
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{kind=b.dataset.kind;customFields=loadCustomFields();drawCustomFieldControls();document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));activeSeries=series.find(s=>s.kind===kind);variant=0;drawSeries();drawTemplates();render()});
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{kind=b.dataset.kind;customFields=loadCustomFields();drawCustomFieldControls();document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));activeSeries=series.find(s=>s.kind===kind);variant=0;drawSeries();setTemplateRatio();drawTemplates();render()});
 ['quote','thought','work','creator','role','date','extra','ratio','font','customColor'].forEach(id=>$(id).addEventListener('input',render));
 $('customColor').oninput=()=>{selectedColor=$('customColor').value;render()};
 $('fieldChecks').addEventListener('change',render);
