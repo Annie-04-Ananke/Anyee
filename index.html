@@ -136,6 +136,27 @@ function seriesCover(s){
  const covers={cat:'🐈‍⬛',mood:'🌲',journal:'🦋',mag:'☕',lit:'📖',minimal:'Aa',ticket:'🎟',poster:'▣'};
  return covers[s.id]||'✦';
 }
+function renderTemplateThumbnails(){
+ const buttons=[...document.querySelectorAll('#seriesGrid .tpl[data-series][data-variant]')];
+ if(!buttons.length)return;
+ const originalSeries=activeSeries,originalVariant=variant,originalRatio=$('ratio').value;
+ const thumb=document.createElement('canvas');thumb.width=82;thumb.height=108;
+ const thumbCtx=thumb.getContext('2d');
+ buttons.forEach(button=>{
+  const item=series.find(entry=>entry.id===button.dataset.series);if(!item)return;
+  activeSeries=item;variant=Number(button.dataset.variant);setTemplateRatio();renderCore();
+  thumbCtx.clearRect(0,0,thumb.width,thumb.height);
+  thumbCtx.drawImage($('preview'),0,0,thumb.width,thumb.height);
+  const data=thumb.toDataURL('image/jpeg',.62);
+  const swatch=button.querySelector('.swatch');
+  if(swatch){swatch.style.backgroundImage='url('+data+')';swatch.style.backgroundSize='cover';swatch.style.backgroundPosition='center';const art=swatch.querySelector('.tpl-art');if(art)art.style.display='none'}
+  if(Number(button.dataset.variant)===0){
+   const cover=button.closest('.series-block')?.querySelector('.series-cover');
+   if(cover){cover.style.backgroundImage='url('+data+')';cover.style.backgroundSize='cover';cover.style.backgroundPosition='center';cover.textContent=''}
+  }
+ });
+ activeSeries=originalSeries;variant=originalVariant;$('ratio').value=originalRatio;updateRatioButtons();render();
+}
 function drawSeries(){
  const list=series.filter(item=>item.kind===kind);
  const seriesIndex=s=>series.filter(x=>x.kind===kind).findIndex(x=>x.id===s.id)+1;
@@ -164,6 +185,7 @@ function drawSeries(){
   if(!selected)return;
   activeSeries=selected;variant=Number(button.dataset.variant);expandedSeriesId=selected.id;setTemplateRatio();drawSeries();drawTemplates();render();
  }));
+ renderTemplateThumbnails();
  $('railKicker').textContent=(kind==='book'?'BOOK':'FILM')+' · SERIES '+String(seriesIndex(activeSeries)).padStart(2,'0');
  $('railHeading').innerHTML=activeSeries.name+' <span>· '+activeSeries.count+' 种模板</span>';
  $('railDescription').textContent=activeSeries.desc+' · '+activeSeries.sub;
