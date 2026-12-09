@@ -49,12 +49,25 @@ function readImage(property) {
   return file.external?.url || file.file?.url || file.url || "";
 }
 
+async function findCachedImage(pageId) {
+  const directory = path.join(process.cwd(), "assets", "quotes");
+  let names = [];
+  try { names = await fs.readdir(directory); } catch (error) {
+    if (error.code === "ENOENT") return "";
+    throw error;
+  }
+  const match = names.find(name => name.startsWith(`${pageId}.`) && /\.(jpg|png|webp|gif|avif)$/i.test(name));
+  return match ? `./assets/quotes/${match}` : "";
+}
+
 async function cacheNotionImage(pageId, imageUrl) {
   if (!imageUrl) return "";
   // Notion-hosted file URLs are signed and expire quickly. Download them
   // during the sync and serve a stable same-origin copy from GitHub Pages.
+  // If a refresh fails, retain the previously cached copy rather than
+  // dropping a working image because of a temporary network problem.
   let parsed;
-  try { parsed = new URL(imageUrl); } catch { return ""; }
+  try { parsed = new URL(imageUrl); } catch { return await findCachedImage(pageId); }
   const isNotionFile = parsed.hostname === "prod-files-secure.s3.us-west-2.amazonaws.com" ||
     parsed.hostname.endsWith(".amazonaws.com") && parsed.searchParams.has("X-Amz-Expires");
   if (!isNotionFile) return imageUrl;
@@ -62,7 +75,7 @@ async function cacheNotionImage(pageId, imageUrl) {
   const response = await fetch(imageUrl);
   if (!response.ok) {
     console.warn(`Image download failed for ${pageId}: HTTP ${response.status}`);
-    return "";
+    return await findCachedImage(pageId);
   }
   const contentType = (response.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
   const extensions = {
@@ -75,18 +88,40 @@ async function cacheNotionImage(pageId, imageUrl) {
   const extension = extensions[contentType];
   if (!extension) {
     console.warn(`Skipping unsupported image type for ${pageId}: ${contentType || "unknown"}`);
-    return "";
+    return await findCachedImage(pageId);
   }
   const bytes = Buffer.from(await response.arrayBuffer());
   if (!bytes.length || bytes.length > 12 * 1024 * 1024) {
     console.warn(`Skipping empty or oversized image for ${pageId}`);
-    return "";
+    return await findCachedImage(pageId);
   }
   const relativePath = `assets/quotes/${pageId}.${extension}`;
   const targetPath = path.join(process.cwd(), relativePath);
   await fs.mkdir(path.dirname(targetPath), { recursive: true });
   await fs.writeFile(targetPath, bytes);
   return `./${relativePath}`;
+}
+
+async function removeOrphanedCachedImages(usedImagePaths) {
+  const directory = path.join(process.cwd(), "assets", "quotes");
+  let entries = [];
+  try { entries = await fs.readdir(directory, { withFileTypes: true }); } catch (error) {
+    if (error.code === "ENOENT") return 0;
+    throw error;
+  }
+
+  // Only remove files created by this sync script (Notion page UUID + image extension).
+  const ownedImageName = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png|webp|gif|avif)$/i;
+  let removed = 0;
+  for (const entry of entries) {
+    if (!entry.isFile() || !ownedImageName.test(entry.name)) continue;
+    const relativePath = `assets/quotes/${entry.name}`;
+    if (usedImagePaths.has(relativePath)) continue;
+    await fs.unlink(path.join(directory, entry.name));
+    removed++;
+    console.log(`Removed orphaned cached image: ${relativePath}`);
+  }
+  return removed;
 }
 
 async function retrievePage(pageId) {
@@ -156,6 +191,16 @@ async function main() {
     }
     cursor = payload.has_more ? payload.next_cursor : null;
   } while (cursor);
+
+  // Cleanup runs only after every Notion query page and full page retrieval
+  // completed successfully. Failed image refreshes retain the prior cache.
+  const usedImagePaths = new Set(
+    items
+      .filter(item => item.image.startsWith("./assets/quotes/"))
+      .map(item => item.image.replace(/^\.\//, ""))
+  );
+  const removedImages = await removeOrphanedCachedImages(usedImagePaths);
+  console.log(`Removed ${removedImages} orphaned cached image(s).`);
 
   const output = {
     ok: true,
