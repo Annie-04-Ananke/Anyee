@@ -123,8 +123,13 @@ body{padding:7px}
     if(!data.ok)throw new Error("照片同步尚未完成");
     items=data.items||[];
     if(!items.length){render();return}
-    const daily=hash(slot+"|"+dayKey())%items.length;
-    index=daily;render();
+    let activeDay=dayKey();
+    index=hash(slot+"|"+activeDay)%items.length;render();
+    // If the embed stays open overnight, rotate to the new day's photo automatically.
+    setInterval(()=>{
+      const today=dayKey();
+      if(today!==activeDay){activeDay=today;index=hash(slot+"|"+activeDay)%items.length;render();}
+    },60000);
   }).catch(err=>{stage.innerHTML='<div class="error">'+safe(err.message)+'。请确认照片同步任务已经成功运行。</div>';toolbar.hidden=true});
 })();
 </script>
