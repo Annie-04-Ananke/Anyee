@@ -227,6 +227,7 @@ async function main() {
   const withRole = items.filter(item => item.role).length;
   const withImage = items.filter(item => item.image).length;
   console.log(`Synced ${items.length} quotes (work: ${withWork}, role: ${withRole}, image: ${withImage}) to data/quotes.json`);
+  console.log("Image cleanup completed only after the full Notion query succeeded.");
 }
 
 main().catch(error => { console.error(error); process.exit(1); });
