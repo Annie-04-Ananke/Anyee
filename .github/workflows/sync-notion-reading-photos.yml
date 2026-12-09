@@ -28,7 +28,7 @@ jobs:
           node-version: "22"
       - name: Sync reading-note photos from Notion
         env:
-          NOTION_TOKEN: \${{ secrets.NOTION_TOKEN }}
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
         run: node scripts/sync-notion-reading-photos.js
       - name: Publish photo data and images
         run: |
