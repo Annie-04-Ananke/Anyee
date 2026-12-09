@@ -26,7 +26,7 @@ async function main() {
   const items = [];
   let cursor;
   do {
-    const body = { page_size: 100, filter_properties: Object.values(PROPERTIES) };
+    const body = { page_size: 100 };
     if (cursor) body.start_cursor = cursor;
     const response = await fetch(`https://api.notion.com/v1/data_sources/${DATA_SOURCE_ID}/query`, {
       method: "POST",
