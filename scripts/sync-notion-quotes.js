@@ -49,6 +49,46 @@ function readImage(property) {
   return file.external?.url || file.file?.url || file.url || "";
 }
 
+async function cacheNotionImage(pageId, imageUrl) {
+  if (!imageUrl) return "";
+  // Notion-hosted file URLs are signed and expire quickly. Download them
+  // during the sync and serve a stable same-origin copy from GitHub Pages.
+  let parsed;
+  try { parsed = new URL(imageUrl); } catch { return ""; }
+  const isNotionFile = parsed.hostname === "prod-files-secure.s3.us-west-2.amazonaws.com" ||
+    parsed.hostname.endsWith(".amazonaws.com") && parsed.searchParams.has("X-Amz-Expires");
+  if (!isNotionFile) return imageUrl;
+
+  const response = await fetch(imageUrl);
+  if (!response.ok) {
+    console.warn(`Image download failed for ${pageId}: HTTP ${response.status}`);
+    return "";
+  }
+  const contentType = (response.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+  const extensions = {
+    "image/jpeg":"jpg",
+    "image/png":"png",
+    "image/webp":"webp",
+    "image/gif":"gif",
+    "image/avif":"avif"
+  };
+  const extension = extensions[contentType];
+  if (!extension) {
+    console.warn(`Skipping unsupported image type for ${pageId}: ${contentType || "unknown"}`);
+    return "";
+  }
+  const bytes = Buffer.from(await response.arrayBuffer());
+  if (!bytes.length || bytes.length > 12 * 1024 * 1024) {
+    console.warn(`Skipping empty or oversized image for ${pageId}`);
+    return "";
+  }
+  const relativePath = `assets/quotes/${pageId}.${extension}`;
+  const targetPath = path.join(process.cwd(), relativePath);
+  await fs.mkdir(path.dirname(targetPath), { recursive: true });
+  await fs.writeFile(targetPath, bytes);
+  return `./${relativePath}`;
+}
+
 async function retrievePage(pageId) {
   const response = await fetch(`https://api.notion.com/v1/pages/${pageId}`, {
     headers: {
@@ -102,12 +142,14 @@ async function main() {
       }
       const quote = readText(props[PROPERTIES.quote]).trim();
       if (!quote) continue;
+      const sourceImage = readImage(props[PROPERTIES.image]);
+      const image = await cacheNotionImage(page.id, sourceImage);
       items.push({
         id: page.id,
         quote,
         work: readText(props[PROPERTIES.work]).trim(),
         role: readRole(props[PROPERTIES.role]).trim(),
-        image: readImage(props[PROPERTIES.image]),
+        image,
         notionUrl: page.url || "",
         createdTime: page.created_time || ""
       });
