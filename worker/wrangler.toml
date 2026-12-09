@@ -10,5 +10,5 @@ WORK_PROPERTY = "剧名"
 ROLE_PROPERTY = "角色"
 IMAGE_PROPERTY = "配图"
 
-# Required Cloudflare Worker Secrets: NOTION_TOKEN and WIDGET_ACCESS_KEY.
-# WIDGET_ACCESS_KEY is a separate, read-only embed capability key; never use the Notion token here.
+# Required Cloudflare Worker Secret: NOTION_TOKEN.
+# Keep this token in Cloudflare Secrets only; never place it in widget.html or GitHub.
