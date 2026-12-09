@@ -19,7 +19,7 @@ html,body{margin:0;min-height:100%;background:transparent;color:var(--ink);font-
 body{padding:8px}
 .widget{position:relative;width:100%;max-width:var(--display-width,980px);margin:0 auto;padding:12px 13px 10px;border:1px solid color-mix(in srgb,var(--surface-color),var(--ink) 18%);border-radius:14px;background-color:var(--surface-color);background-image:var(--texture-image);background-size:cover;background-position:center;background-repeat:no-repeat;box-shadow:0 4px 16px rgba(42,35,26,.045);overflow:visible}
 .widget.layout-poster{max-width:var(--display-width,1100px)}
-.top{position:relative;display:flex;align-items:center;justify-content:flex-end;min-height:25px;margin-bottom:8px;z-index:30}
+.top{position:relative;display:flex;align-items:center;justify-content:flex-end!important;width:100%;min-height:25px;margin-bottom:8px;z-index:30}.settings-menu{margin-left:auto}
 .settings-menu{position:relative}
 .brand-mark{display:flex;align-items:center;gap:5px;cursor:pointer;list-style:none;font:italic 16px/1 Georgia,serif;letter-spacing:.6px;color:var(--muted);padding:4px 7px;border-radius:14px;user-select:none}
 .brand-mark::-webkit-details-marker{display:none}
@@ -606,6 +606,22 @@ body{padding:8px}
       return url.protocol === "https:" || url.protocol === "http:" ? url.href : "";
     } catch (e) { return ""; }
   }
+  function attachImageFallback(image) {
+    if (!image) return;
+    image.addEventListener("error", function () {
+      var fallback = image.getAttribute("data-fallback-src");
+      if (fallback && image.dataset.fallbackTried !== "1") {
+        image.dataset.fallbackTried = "1";
+        image.src = fallback;
+        return;
+      }
+      image.remove();
+    }, {once:false});
+  }
+  function rawImageFallback(value) {
+    if (!value || !/^\.\/?assets\/quotes\//.test(value)) return "";
+    return "https://raw.githubusercontent.com/Annie-04-Ananke/Anyee/main/" + value.replace(/^\.\//, "");
+  }
   function show(item) {
     current = item;
     if (!item) {
@@ -620,7 +636,8 @@ body{padding:8px}
     var nextControl = '<button class="next-icon" type="button" aria-label="换一条" title="换一条">↻</button>';
     if (layout === "poster") {
       content.className = "stage poster-mode " + (imageUrl ? "has-photo" : "no-photo");
-      var image = imageUrl ? '<img class="poster-photo" src="' + escapeHtml(imageUrl) + '" alt="" loading="lazy">' : "";
+      var fallbackImage = rawImageFallback(item.image);
+      var image = imageUrl ? '<img class="poster-photo" src="' + escapeHtml(imageUrl) + '" data-fallback-src="' + escapeHtml(fallbackImage) + '" alt="" loading="eager">' : "";
       content.innerHTML = image + '<div class="poster-shade"></div>' +
         '<div class="poster-copy"><div class="poster-kicker">ANYEE · A LINE TO REMEMBER</div>' +
         '<h1 class="poster-title">' + escapeHtml(work) + '</h1>' +
@@ -628,18 +645,22 @@ body{padding:8px}
         '<div class="poster-footer">' + (role ? '<span class="poster-role">' + escapeHtml(role) + '</span>' : '') +
         '<span class="poster-actions">' + notionLink + nextControl + '</span></div>';
       var posterImage = content.querySelector(".poster-photo");
+      attachImageFallback(posterImage);
       if (posterImage) posterImage.addEventListener("error", function () {
-        posterImage.remove();
-        content.classList.remove("has-photo");
-        content.classList.add("no-photo");
-      }, {once:true});
+        if (!posterImage.isConnected) {
+          content.classList.remove("has-photo");
+          content.classList.add("no-photo");
+        }
+      });
     } else {
       content.className = "stage card-mode";
-      var photo = imageUrl ? '<img class="photo" src="' + escapeHtml(imageUrl) + '" alt="" loading="lazy">' : "";
+      var fallbackImage = rawImageFallback(item.image);
+      var photo = imageUrl ? '<img class="photo" src="' + escapeHtml(imageUrl) + '" data-fallback-src="' + escapeHtml(fallbackImage) + '" alt="" loading="eager">' : "";
       var workRole = [item.work, item.role].filter(Boolean).join("  ·  ");
       content.innerHTML = photo + '<div class="quote">' + escapeHtml(item.quote) + '</div>' +
         '<div class="meta"><span class="meta-main">' + escapeHtml(workRole || "来自你的 Notion 收藏") + '</span>' +
         '<span class="meta-actions">' + notionLink + nextControl + '</span></div>';
+      attachImageFallback(content.querySelector(".photo"));
     }
     status.textContent = "NOTION · " + items.length + " 条摘录";
   }
