@@ -668,20 +668,23 @@ body{padding:8px}
     status.textContent = "正在读取摘录……";
     try {
       var payload = null;
-      // 优先从 Cloudflare Worker 只读接口读取 Notion 最新内容。
+      // 恢复原来的稳定数据源：先读取 GitHub Actions 同步生成的摘录数据。
+      // 这样剧名、角色和原有配图映射保持不变；Cloudflare 仅作为临时备用来源。
       try {
-        var liveResponse = await fetch("https://anyee-notion-widget.2070482654.workers.dev/public/api/quotes", {method:"GET",cache:"no-store"});
-        if (liveResponse.ok) {
-          var livePayload = await liveResponse.json();
-          if (livePayload && livePayload.ok && Array.isArray(livePayload.items)) payload = livePayload;
-        }
-      } catch (liveError) {}
-      // Worker 公开接口尚未启用或暂时不可用时，保留原 GitHub 数据作为安全回退。
-      if (!payload) {
         var response = await fetch("./data/quotes.json?updated=" + Date.now(), {method:"GET",cache:"no-store"});
-        var fallbackPayload = await response.json();
-        if (!response.ok || !fallbackPayload.ok) throw new Error("台词数据暂时无法读取。");
-        payload = fallbackPayload;
+        var staticPayload = await response.json();
+        if (response.ok && staticPayload && staticPayload.ok && Array.isArray(staticPayload.items)) {
+          payload = staticPayload;
+        }
+      } catch (staticError) {}
+      // 静态同步数据不可用时，才尝试 Cloudflare Worker。
+      if (!payload) {
+        var liveResponse = await fetch("https://anyee-notion-widget.2070482654.workers.dev/public/api/quotes", {method:"GET",cache:"no-store"});
+        var livePayload = await liveResponse.json();
+        if (!liveResponse.ok || !livePayload || !livePayload.ok || !Array.isArray(livePayload.items)) {
+          throw new Error("台词数据暂时无法读取。");
+        }
+        payload = livePayload;
       }
       items = payload.items || [];
       show(choose(false));
