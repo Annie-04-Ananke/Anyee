@@ -53,12 +53,17 @@ body{padding:8px}
 .poster-mode.no-photo{color:var(--ink)}
 .poster-mode.no-photo .poster-shade{background:linear-gradient(120deg,rgba(255,255,255,.14),transparent 72%)}
 .poster-mode.no-photo:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(30,26,22,.14),transparent 75%);pointer-events:none}
-.poster-copy{position:relative;width:min(58%,650px);padding:clamp(25px,5.5vw,66px) clamp(22px,5vw,64px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.poster-copy{position:relative;width:min(58%,650px);padding:clamp(25px,5.5vw,66px) clamp(22px,5vw,64px) clamp(82px,9vw,104px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
 .poster-kicker{font:10px/1.4 Arial,sans-serif;letter-spacing:3px;text-transform:uppercase;opacity:.72;margin-bottom:15px}
 .poster-title{font-family:var(--quote-font);font-size:clamp(25px,4.1vw,48px);font-weight:600;line-height:1.2;letter-spacing:.1em;margin:0 0 clamp(15px,2.2vw,26px);text-shadow:0 1px 9px rgba(0,0,0,.12);overflow-wrap:anywhere}
 .poster-quote{font-family:var(--quote-font);font-size:clamp(14px,1.8vw,21px);line-height:2;letter-spacing:.12em;white-space:pre-wrap;overflow-wrap:anywhere;text-shadow:0 1px 8px rgba(0,0,0,.22)}
-.poster-meta{margin-top:clamp(17px,3vw,32px);font:10px/1.8 Arial,"Noto Sans SC",sans-serif;letter-spacing:.08em;opacity:.78;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
-.poster-actions{display:inline-flex;align-items:center;gap:9px}
+.poster-footer{position:absolute;right:clamp(15px,3vw,30px);bottom:clamp(13px,2.5vw,23px);display:flex;align-items:center;justify-content:flex-end;gap:12px;max-width:calc(100% - 30px);font:10px/1.6 Arial,"Noto Sans SC",sans-serif;letter-spacing:.08em;opacity:.88;text-align:right;z-index:2}
+.poster-role{max-width:min(38vw,240px);overflow-wrap:anywhere}
+.poster-actions{display:inline-flex;align-items:center;gap:9px;white-space:nowrap}
+.poster-actions .source{color:inherit}
+.poster-actions .next-icon{color:inherit}
+.poster-mode.has-photo .poster-footer{color:var(--poster-ink,#fffaf0);text-shadow:0 1px 6px rgba(0,0,0,.25)}
+.poster-mode.no-photo .poster-footer{color:var(--ink)}
 .status{display:none!important}
 .error{color:#936b5b;font:12px/1.6 Arial,sans-serif;padding:24px 5px}
 .widget.layout-poster{max-width:var(--display-width,1100px);padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
@@ -74,11 +79,12 @@ body{padding:8px}
   .card-mode{padding:18px 15px;height:var(--display-height,210px);min-height:145px}
   .quote{font-size:19px}
   .poster-mode{height:var(--display-height,360px);min-height:180px}
-  .poster-copy{width:78%;padding:20px 17px}
+  .poster-copy{width:78%;padding:20px 17px 76px}
   .poster-kicker{font-size:8px;letter-spacing:2px;margin-bottom:10px}
   .poster-title{font-size:clamp(22px,7vw,32px);margin-bottom:12px}
   .poster-quote{font-size:14px;line-height:1.85;letter-spacing:.07em}
-  .poster-meta{font-size:9px;margin-top:13px}
+  .poster-footer{right:12px;bottom:10px;gap:8px;font-size:9px}
+  .poster-role{max-width:34vw}
   .settings-panel{right:-2px}
 }
 </style>
@@ -102,6 +108,16 @@ body{padding:8px}
           </label>
           <label class="setting">展示高度（px）
             <input id="displayHeight" class="size-input" type="number" inputmode="numeric" min="150" max="900" step="10" value="230">
+          </label>
+          <label class="setting wide">尺寸快捷选择
+            <select id="sizePreset">
+              <option value="custom">自定义尺寸</option>
+              <option value="compact">紧凑摘录 · 560 × 220</option>
+              <option value="standard">标准横版 · 760 × 300</option>
+              <option value="wide">宽幅横版 · 980 × 420</option>
+              <option value="poster">海报横版 · 1100 × 500</option>
+              <option value="portrait">竖版海报 · 760 × 620</option>
+            </select>
           </label>
           <label class="setting">背景材质
             <select id="textureSelect">
@@ -210,6 +226,7 @@ body{padding:8px}
   var removeCustomFont = document.getElementById("removeCustomFont");
   var widgetWidthInput = document.getElementById("widgetWidth");
   var displayHeightInput = document.getElementById("displayHeight");
+  var sizePresetSelect = document.getElementById("sizePreset");
   var customTextureUrl = "";
   var items = [];
   var layout = "card";
@@ -218,6 +235,13 @@ body{padding:8px}
   var current = null;
   var widgetWidth = 980;
   var displayHeight = 230;
+  var sizePresets = {
+    compact:{width:560,height:220},
+    standard:{width:760,height:300},
+    wide:{width:980,height:420},
+    poster:{width:1100,height:500},
+    portrait:{width:760,height:620}
+  };
   var customFontData = "";
   var assetDbPromise = null;
   var palettePresets = {
@@ -361,6 +385,12 @@ body{padding:8px}
   widgetWidth = Math.max(260, Math.min(1400, parseInt(saved("widget-width", "980"), 10) || 980));
   displayHeight = Math.max(150, Math.min(900, parseInt(saved("display-height", "230"), 10) || 230));
   widgetWidthInput.value = widgetWidth; displayHeightInput.value = displayHeight;
+  function matchingSizePreset() {
+    return Object.keys(sizePresets).find(function(key) {
+      return sizePresets[key].width === widgetWidth && sizePresets[key].height === displayHeight;
+    }) || "custom";
+  }
+  sizePresetSelect.value = matchingSizePreset();
   customTextureUrl = saved("custom-texture", "");
   if (customTextureUrl) texture = "custom";
   if (["refresh","hourly","daily"].indexOf(initialFrequency) < 0) initialFrequency = "daily";
@@ -390,19 +420,41 @@ body{padding:8px}
     applyPalette(paletteSelect.value);
   });
 
+  function updateSizePresetState() {
+    sizePresetSelect.value = matchingSizePreset();
+    remember("size-preset", sizePresetSelect.value);
+  }
+  function applySizePreset(key) {
+    var preset = sizePresets[key];
+    if (!preset) return;
+    widgetWidth = preset.width;
+    displayHeight = preset.height;
+    widgetWidthInput.value = widgetWidth;
+    displayHeightInput.value = displayHeight;
+    remember("widget-width", widgetWidth);
+    remember("display-height", displayHeight);
+    remember("size-preset", key);
+    sizePresetSelect.value = key;
+    applyAppearance();
+  }
   layoutSelect.addEventListener("change", function () {
     layout = layoutSelect.value; remember("layout", layout);
-    displayHeight = layout === "poster" ? Math.max(displayHeight, 300) : displayHeight;
-    displayHeightInput.value = displayHeight; remember("display-height", displayHeight);
     applyAppearance(); if (current) show(current);
+  });
+  sizePresetSelect.addEventListener("change", function () {
+    if (sizePresetSelect.value === "custom") {
+      remember("size-preset", "custom");
+      return;
+    }
+    applySizePreset(sizePresetSelect.value);
   });
   widgetWidthInput.addEventListener("change", function () {
     widgetWidth = Math.max(260, Math.min(1400, parseInt(widgetWidthInput.value, 10) || 980));
-    widgetWidthInput.value = widgetWidth; remember("widget-width", widgetWidth); applyAppearance();
+    widgetWidthInput.value = widgetWidth; remember("widget-width", widgetWidth); updateSizePresetState(); applyAppearance();
   });
   displayHeightInput.addEventListener("change", function () {
     displayHeight = Math.max(150, Math.min(900, parseInt(displayHeightInput.value, 10) || 230));
-    displayHeightInput.value = displayHeight; remember("display-height", displayHeight); applyAppearance();
+    displayHeightInput.value = displayHeight; remember("display-height", displayHeight); updateSizePresetState(); applyAppearance();
   });
   textureSelect.addEventListener("change", function () {
     texture = textureSelect.value; customTextureUrl = ""; remember("custom-texture", ""); remember("texture", texture); applyAppearance();
@@ -572,9 +624,9 @@ body{padding:8px}
       content.innerHTML = image + '<div class="poster-shade"></div>' +
         '<div class="poster-copy"><div class="poster-kicker">ANYEE · A LINE TO REMEMBER</div>' +
         '<h1 class="poster-title">' + escapeHtml(work) + '</h1>' +
-        '<div class="poster-quote">“' + escapeHtml(item.quote) + '”</div>' +
-        '<div class="poster-meta">' + (role ? '<span>' + escapeHtml(role) + '</span>' : '') +
-        '<span class="poster-actions">' + notionLink + nextControl + '</span></div></div>';
+        '<div class="poster-quote">“' + escapeHtml(item.quote) + '”</div></div>' +
+        '<div class="poster-footer">' + (role ? '<span class="poster-role">' + escapeHtml(role) + '</span>' : '') +
+        '<span class="poster-actions">' + notionLink + nextControl + '</span></div>';
       var posterImage = content.querySelector(".poster-photo");
       if (posterImage) posterImage.addEventListener("error", function () {
         posterImage.remove();
