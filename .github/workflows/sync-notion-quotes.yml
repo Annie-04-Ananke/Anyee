@@ -7,12 +7,11 @@ on:
       - 'scripts/sync-notion-quotes.js'
   workflow_dispatch:
   schedule:
-    # Check daily; the guard below performs a real sync only once every 30 days.
+    # Check daily; run the actual Notion sync only when 30 days have elapsed.
     - cron: "17 0 * * *"
 
 permissions:
   contents: write
-  actions: read
 
 concurrency:
   group: notion-quotes-sync
@@ -22,41 +21,38 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
       - name: Check 30-day sync interval
         id: interval
         env:
-          GH_TOKEN: ${{ github.token }}
           EVENT_NAME: ${{ github.event_name }}
-          RUN_ID: ${{ github.run_id }}
         run: |
           if [ "$EVENT_NAME" != "schedule" ]; then
             echo "should_sync=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
-          previous=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/sync-notion-quotes.yml/runs?status=completed&per_page=100" \
-            --jq '.workflow_runs | map(select((.id | tostring) != env.RUN_ID and .conclusion == "success")) | first | .created_at // empty')
-
-          if [ -z "$previous" ]; then
-            echo "No previous successful sync found; running now."
+          marker=".github/last-notion-quotes-sync.txt"
+          if [ ! -f "$marker" ]; then
+            echo "No previous sync marker found; running the first sync."
             echo "should_sync=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
+          previous=$(cat "$marker")
           previous_epoch=$(date -u -d "$previous" +%s)
           now_epoch=$(date -u +%s)
           elapsed=$((now_epoch - previous_epoch))
+
           if [ "$elapsed" -ge 2592000 ]; then
             echo "30 days have elapsed; running sync."
             echo "should_sync=true" >> "$GITHUB_OUTPUT"
           else
-            echo "Only $((elapsed / 86400)) days since the last successful run; skipping."
+            echo "Only $((elapsed / 86400)) days since the last actual sync; skipping."
             echo "should_sync=false" >> "$GITHUB_OUTPUT"
           fi
-
-      - name: Check out repository
-        if: steps.interval.outputs.should_sync == 'true'
-        uses: actions/checkout@v4
 
       - name: Set up Node.js
         if: steps.interval.outputs.should_sync == 'true'
@@ -70,15 +66,16 @@ jobs:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
         run: node scripts/sync-notion-quotes.js
 
-      - name: Publish updated quote data
+      - name: Publish updated quote data and sync date
         if: steps.interval.outputs.should_sync == 'true'
         run: |
-          if git diff --quiet -- data/quotes.json; then
-            echo "No quote data changes."
+          date -u +"%Y-%m-%dT%H:%M:%SZ" > .github/last-notion-quotes-sync.txt
+          if git diff --quiet -- data/quotes.json .github/last-notion-quotes-sync.txt; then
+            echo "No changes to publish."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/quotes.json
+          git add data/quotes.json .github/last-notion-quotes-sync.txt
           git commit -m "chore: sync Notion quotes"
           git push
