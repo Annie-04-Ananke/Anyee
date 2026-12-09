@@ -70,7 +70,7 @@ jobs:
         if: steps.interval.outputs.should_sync == 'true'
         run: |
           date -u +"%Y-%m-%dT%H:%M:%SZ" > .github/last-notion-quotes-sync.txt
-          git add -A data/quotes.json assets/quotes .github/last-notion-quotes-sync.txt
+          git add -A
           if git diff --cached --quiet; then
             echo "No changes to publish."
             exit 0
