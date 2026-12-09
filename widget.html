@@ -26,8 +26,8 @@ body{padding:8px}
 .close-settings{border:0;background:transparent;color:#7d756a;font-size:18px;line-height:1;padding:2px 5px;cursor:pointer}
 .settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px 10px}
 .setting{display:flex;flex-direction:column;gap:5px;min-width:0;color:#81796e;font-size:11px}
-.setting select,.setting input[type=color]{width:100%;height:32px;border:1px solid #d9d2c7;border-radius:8px;background:#fffdf8;color:#484239;padding:5px 8px;font-size:11px}
-.setting input[type=color]{padding:3px;cursor:pointer}
+.setting select,.setting input[type=color],.setting input[type=text],.setting input[type=file]{width:100%;height:32px;border:1px solid #d9d2c7;border-radius:8px;background:#fffdf8;color:#484239;padding:5px 8px;font-size:11px}
+.setting input[type=color]{padding:3px;cursor:pointer}.setting input[type=text]{font:12px ui-monospace,monospace;letter-spacing:.04em}.setting input[type=file]{height:auto;padding:6px;font-size:10px}
 .setting.wide{grid-column:1/-1}
 .panel-note{margin-top:11px;color:#a0978b;font-size:10px}
 .stage{position:relative;isolation:isolate;overflow:hidden;background-color:var(--surface-color);background-image:var(--texture-image);color:var(--ink);border:1px solid rgba(120,108,91,.13)}
@@ -57,8 +57,8 @@ body{padding:8px}
 .widget.layout-poster{max-width:1100px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
 .widget.layout-poster .top{margin-bottom:5px}
 .widget.layout-poster .brand-mark{color:#8c857b}
-.widget.texture-paper{--texture-image:radial-gradient(ellipse at 12% 18%,rgba(255,255,255,.5),transparent 38%),radial-gradient(ellipse at 82% 73%,rgba(95,76,53,.10),transparent 44%),linear-gradient(112deg,transparent 0 29%,rgba(255,255,255,.25) 29.2%,transparent 30% 65%,rgba(91,73,51,.08) 65.2%,transparent 66%),linear-gradient(171deg,transparent 0 48%,rgba(255,255,255,.19) 48.2%,transparent 49%)}
-.widget.texture-kraft{--texture-image:radial-gradient(ellipse at 20% 25%,rgba(255,255,255,.2),transparent 40%),radial-gradient(ellipse at 75% 70%,rgba(65,43,20,.17),transparent 46%),repeating-linear-gradient(8deg,rgba(89,61,33,.035) 0 1px,transparent 1px 5px),repeating-linear-gradient(93deg,rgba(255,255,255,.07) 0 1px,transparent 1px 7px)}
+.widget.texture-paper{--texture-image:url("./assets/texture-wrinkled-paper.webp") center/cover fixed}
+.widget.texture-kraft{--texture-image:url("./assets/texture-vintage-parchment.webp") center/cover fixed}
 .widget.texture-linen{--texture-image:repeating-linear-gradient(0deg,rgba(70,65,57,.09) 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,rgba(255,255,255,.3) 0 1px,transparent 1px 4px),linear-gradient(135deg,rgba(255,255,255,.18),rgba(50,45,40,.05))}
 .widget.texture-plain{--texture-image:linear-gradient(135deg,rgba(255,255,255,.28),transparent 55%)}
 @media(max-width:600px){
@@ -105,6 +105,7 @@ body{padding:8px}
               <option value="sans">黑体 / 无衬线</option>
               <option value="rounded">圆润字体</option>
               <option value="elegant">优雅衬线</option>
+              <option value="hand">手写体</option>
             </select>
           </label>
           <label class="setting">随机更换频率
@@ -114,14 +115,21 @@ body{padding:8px}
               <option value="daily">每日更换</option>
             </select>
           </label>
-          <label class="setting">背景颜色
+          <label class="setting">背景颜色 · 色卡编号
+            <input id="backgroundHex" class="hex-input" type="text" value="#e9e2d5" maxlength="7" placeholder="#E9E2D5">
             <input id="backgroundColor" type="color" value="#e9e2d5">
           </label>
-          <label class="setting">文字颜色
+          <label class="setting">文字颜色 · 色卡编号
+            <input id="textHex" class="hex-input" type="text" value="#39352f" maxlength="7" placeholder="#39352F">
             <input id="textColor" type="color" value="#39352f">
           </label>
           <label class="setting wide">海报式 · 文字颜色（有配图时）
+            <input id="posterHex" class="hex-input" type="text" value="#fffaf0" maxlength="7" placeholder="#FFFAF0">
             <input id="posterTextColor" type="color" value="#fffaf0">
+          </label>
+          <label class="setting wide">自定义背景材质 · 上传图片
+            <input id="customTexture" type="file" accept="image/*">
+            <button id="removeCustomTexture" type="button" class="next" style="align-self:flex-start;padding:5px 10px">移除自定义背景</button>
           </label>
         </div>
         <div class="panel-note">外观偏好会保存在当前浏览器中。点击 Anyee 或 × 收起设置。</div>
@@ -154,6 +162,12 @@ body{padding:8px}
   var backgroundColor = document.getElementById("backgroundColor");
   var textColor = document.getElementById("textColor");
   var posterTextColor = document.getElementById("posterTextColor");
+  var backgroundHex = document.getElementById("backgroundHex");
+  var textHex = document.getElementById("textHex");
+  var posterHex = document.getElementById("posterHex");
+  var customTexture = document.getElementById("customTexture");
+  var removeCustomTexture = document.getElementById("removeCustomTexture");
+  var customTextureUrl = "";
   var items = [];
   var layout = "card";
   var texture = "paper";
@@ -182,9 +196,12 @@ body{padding:8px}
       kai:'"Kaiti SC","STKaiti","KaiTi",serif',
       sans:'Arial,"Noto Sans SC","Microsoft YaHei",sans-serif',
       rounded:'"Arial Rounded MT Bold","YouYuan","幼圆",sans-serif',
-      elegant:'"Baskerville","Times New Roman","Songti SC",serif'
+      elegant:'"Baskerville","Times New Roman","Songti SC",serif',
+      hand:'"Ma Shan Zheng","Zhi Mang Xing","STXingkai","KaiTi",cursive'
     };
     root.style.setProperty("--quote-font", fontMap[font] || fontMap.serif);
+    if (texture === "custom" && customTextureUrl) root.style.setProperty("--texture-image", "url(" + customTextureUrl + ") center/cover fixed");
+    else root.style.removeProperty("--texture-image");
   }
 
   layout = saved("layout", "card");
@@ -192,15 +209,18 @@ body{padding:8px}
   texture = saved("texture", "paper");
   if (["paper","kraft","linen","plain"].indexOf(texture) < 0) texture = "paper";
   font = saved("font", "serif");
-  if (["serif","kai","sans","rounded","elegant"].indexOf(font) < 0) font = "serif";
+  if (["serif","kai","sans","rounded","elegant","hand"].indexOf(font) < 0) font = "serif";
   backgroundColor.value = validColor(saved("background-color", "#e9e2d5"), "#e9e2d5");
   textColor.value = validColor(saved("text-color", "#39352f"), "#39352f");
   posterTextColor.value = validColor(saved("poster-text-color", "#fffaf0"), "#fffaf0");
+  backgroundHex.value = backgroundColor.value; textHex.value = textColor.value; posterHex.value = posterTextColor.value;
+  customTextureUrl = saved("custom-texture", "");
+  if (customTextureUrl) texture = "custom";
   if (["refresh","hourly","daily"].indexOf(initialFrequency) < 0) initialFrequency = "daily";
   frequencySelect.value = saved("frequency", initialFrequency);
   if (["refresh","hourly","daily"].indexOf(frequencySelect.value) < 0) frequencySelect.value = "daily";
   layoutSelect.value = layout;
-  textureSelect.value = texture;
+  textureSelect.value = texture === "custom" ? "paper" : texture;
   fontSelect.value = font;
   applyAppearance();
 
@@ -208,7 +228,7 @@ body{padding:8px}
     layout = layoutSelect.value; remember("layout", layout); applyAppearance(); if (current) show(current);
   });
   textureSelect.addEventListener("change", function () {
-    texture = textureSelect.value; remember("texture", texture); applyAppearance();
+    texture = textureSelect.value; customTextureUrl = ""; remember("custom-texture", ""); remember("texture", texture); applyAppearance();
   });
   fontSelect.addEventListener("change", function () {
     font = fontSelect.value; remember("font", font); applyAppearance();
@@ -221,14 +241,35 @@ body{padding:8px}
     show(choose(false));
   });
   backgroundColor.addEventListener("input", function () {
-    remember("background-color", backgroundColor.value); applyAppearance();
+    backgroundHex.value = backgroundColor.value; remember("background-color", backgroundColor.value); applyAppearance();
   });
+  function bindHex(input, picker, key) {
+    input.addEventListener("change", function () { var v = input.value.trim(); if (!v.startsWith("#")) v = "#" + v; if (/^#[0-9a-fA-F]{6}$/.test(v)) { picker.value = v; input.value = v.toLowerCase(); remember(key, v); applyAppearance(); } else { input.value = picker.value; } });
+  }
+  bindHex(backgroundHex, backgroundColor, "background-color");
+  bindHex(textHex, textColor, "text-color");
+  bindHex(posterHex, posterTextColor, "poster-text-color");
   textColor.addEventListener("input", function () {
-    remember("text-color", textColor.value); applyAppearance();
+    textHex.value = textColor.value; remember("text-color", textColor.value); applyAppearance();
   });
   posterTextColor.addEventListener("input", function () {
-    remember("poster-text-color", posterTextColor.value); applyAppearance();
+    posterHex.value = posterTextColor.value; remember("poster-text-color", posterTextColor.value); applyAppearance();
   });
+  customTexture.addEventListener("change", function () {
+    var file = customTexture.files && customTexture.files[0]; if (!file) return;
+    if (!file.type.startsWith("image/")) { status.textContent = "请选择图片文件"; return; }
+    var reader = new FileReader(); reader.onload = function () {
+      var img = new Image(); img.onload = function () {
+        var scale = Math.min(1, 1200 / Math.max(img.width, img.height));
+        var canvas = document.createElement("canvas"); canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        customTextureUrl = canvas.toDataURL("image/webp", 0.78);
+        try { localStorage.setItem("anyee-widget-custom-texture", customTextureUrl); } catch (e) { try { localStorage.setItem("anyee-widget-custom-texture", canvas.toDataURL("image/jpeg", 0.68)); customTextureUrl = localStorage.getItem("anyee-widget-custom-texture"); } catch (err) { status.textContent = "图片太大，浏览器无法保存，请换一张较小的图片"; return; } }
+        texture = "custom"; remember("texture", "custom"); applyAppearance(); status.textContent = "自定义背景已应用";
+      }; img.src = reader.result;
+    }; reader.readAsDataURL(file);
+  });
+  removeCustomTexture.addEventListener("click", function () { customTextureUrl = ""; remember("custom-texture", ""); texture = "paper"; remember("texture", "paper"); textureSelect.value = "paper"; customTexture.value = ""; applyAppearance(); });
   closeSettings.addEventListener("click", function () { menu.open = false; });
   menu.addEventListener("click", function (event) { event.stopPropagation(); });
   document.addEventListener("click", function (event) {
