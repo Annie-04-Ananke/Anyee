@@ -85,14 +85,24 @@ async function cacheNotionImage(pageId, imageUrl) {
     "image/gif":"gif",
     "image/avif":"avif"
   };
-  const extension = extensions[contentType];
-  if (!extension) {
-    console.warn(`Skipping unsupported image type for ${pageId}: ${contentType || "unknown"}`);
-    return await findCachedImage(pageId);
-  }
   const bytes = Buffer.from(await response.arrayBuffer());
   if (!bytes.length || bytes.length > 12 * 1024 * 1024) {
     console.warn(`Skipping empty or oversized image for ${pageId}`);
+    return await findCachedImage(pageId);
+  }
+
+  // Some Notion file responses return a generic "image" content type.
+  // Detect the actual format from the file signature in that case.
+  let extension = extensions[contentType];
+  if (!extension) {
+    if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) extension = "jpg";
+    else if (bytes.length >= 8 && bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) extension = "png";
+    else if (bytes.length >= 6 && /^GIF8[79]a$/.test(bytes.subarray(0, 6).toString("ascii"))) extension = "gif";
+    else if (bytes.length >= 12 && bytes.subarray(0, 4).toString("ascii") === "RIFF" && bytes.subarray(8, 12).toString("ascii") === "WEBP") extension = "webp";
+    else if (bytes.length >= 12 && bytes.subarray(4, 8).toString("ascii") === "ftyp" && /^(avif|avis)$/.test(bytes.subarray(8, 12).toString("ascii"))) extension = "avif";
+  }
+  if (!extension) {
+    console.warn(`Skipping unsupported image type for ${pageId}: ${contentType || "unknown"}`);
     return await findCachedImage(pageId);
   }
   const relativePath = `assets/quotes/${pageId}.${extension}`;
