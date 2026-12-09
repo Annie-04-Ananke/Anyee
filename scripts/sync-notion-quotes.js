@@ -9,17 +9,44 @@ const PROPERTIES = { quote: "句子", work: "剧名", role: "角色", image: "�
 if (!TOKEN) throw new Error("Missing NOTION_TOKEN environment secret.");
 
 function readText(property) {
-  if (!property) return "";
+  if (property == null) return "";
+  if (typeof property === "string") return property;
+  if (Array.isArray(property)) {
+    return property.map(part => typeof part === "string" ? part : (part.plain_text || part.text?.content || "")).join("");
+  }
+  // Notion API text properties are normally rich_text; the connected data source
+  // may also expose simple text values depending on its property representation.
   const parts = property.type === "title" ? property.title :
-    property.type === "rich_text" ? property.rich_text : [];
-  return Array.isArray(parts) ? parts.map(part => part.plain_text || part.text?.content || "").join("") : "";
+    property.type === "rich_text" ? property.rich_text :
+    property.type === "text" ? property.text : null;
+  if (typeof parts === "string") return parts;
+  if (Array.isArray(parts)) {
+    return parts.map(part => typeof part === "string" ? part : (part.plain_text || part.text?.content || "")).join("");
+  }
+  if (typeof property.name === "string") return property.name;
+  return "";
+}
+
+function readRole(property) {
+  if (property == null) return "";
+  if (typeof property === "string") return property;
+  if (property.type === "select") return property.select?.name || "";
+  if (property.select?.name) return property.select.name;
+  return readText(property);
 }
 
 function readImage(property) {
-  if (!property || property.type !== "files" || !Array.isArray(property.files)) return "";
-  const file = property.files.find(item => item.type === "external" || item.type === "file");
+  if (property == null) return "";
+  let files = property.files || property.file || property.images || [];
+  if (typeof files === "string") {
+    try { files = JSON.parse(files); } catch { files = []; }
+  }
+  if (!Array.isArray(files)) files = [files];
+  const file = files.find(item => item && (item.type === "external" || item.type === "file" || item.external?.url || item.file?.url || item.url));
   if (!file) return "";
-  return file.type === "external" ? (file.external?.url || "") : (file.file?.url || "");
+  if (file.type === "external") return file.external?.url || "";
+  if (file.type === "file") return file.file?.url || "";
+  return file.external?.url || file.file?.url || file.url || "";
 }
 
 async function main() {
@@ -48,8 +75,8 @@ async function main() {
       items.push({
         id: page.id,
         quote,
-        work: readText(props[PROPERTIES.work]),
-        role: props[PROPERTIES.role]?.type === "select" ? (props[PROPERTIES.role].select?.name || "") : "",
+        work: readText(props[PROPERTIES.work]).trim(),
+        role: readRole(props[PROPERTIES.role]).trim(),
         image: readImage(props[PROPERTIES.image]),
         notionUrl: page.url || "",
         createdTime: page.created_time || ""
@@ -69,7 +96,10 @@ async function main() {
   const target = path.join(process.cwd(), "data", "quotes.json");
   await fs.mkdir(path.dirname(target), { recursive: true });
   await fs.writeFile(target, JSON.stringify(output, null, 2) + "\n", "utf8");
-  console.log(`Synced ${items.length} Notion quotes to data/quotes.json`);
+  const withWork = items.filter(item => item.work).length;
+  const withRole = items.filter(item => item.role).length;
+  const withImage = items.filter(item => item.image).length;
+  console.log(`Synced ${items.length} quotes (work: ${withWork}, role: ${withRole}, image: ${withImage}) to data/quotes.json`);
 }
 
 main().catch(error => { console.error(error); process.exit(1); });
