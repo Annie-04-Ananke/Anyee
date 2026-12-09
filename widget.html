@@ -57,6 +57,7 @@ body{padding:8px}
 .poster-kicker{font:10px/1.4 Arial,sans-serif;letter-spacing:3px;text-transform:uppercase;opacity:.72;margin-bottom:15px}
 .poster-title{font-family:var(--quote-font);font-size:clamp(25px,4.1vw,48px);font-weight:600;line-height:1.2;letter-spacing:.1em;margin:0 0 clamp(15px,2.2vw,26px);text-shadow:0 1px 9px rgba(0,0,0,.12);overflow-wrap:anywhere}
 .poster-quote{font-family:var(--quote-font);font-size:clamp(14px,1.8vw,21px);line-height:2;letter-spacing:.12em;white-space:pre-wrap;overflow-wrap:anywhere;text-shadow:0 1px 8px rgba(0,0,0,.22)}
+.poster-meta{position:relative;margin-top:16px;font:11px/1.7 Arial,"Noto Sans SC",sans-serif;letter-spacing:.08em;opacity:.88;overflow-wrap:anywhere}
 .poster-footer{position:absolute;right:clamp(15px,3vw,30px);bottom:clamp(13px,2.5vw,23px);display:flex;align-items:center;justify-content:flex-end;gap:12px;max-width:calc(100% - 30px);font:10px/1.6 Arial,"Noto Sans SC",sans-serif;letter-spacing:.08em;opacity:.88;text-align:right;z-index:2}
 .poster-role{max-width:min(38vw,240px);overflow-wrap:anywhere}
 .poster-actions{display:inline-flex;align-items:center;gap:9px;white-space:nowrap}
@@ -639,11 +640,10 @@ body{padding:8px}
       var fallbackImage = rawImageFallback(item.image);
       var image = imageUrl ? '<img class="poster-photo" src="' + escapeHtml(imageUrl) + '" data-fallback-src="' + escapeHtml(fallbackImage) + '" alt="" loading="eager">' : "";
       content.innerHTML = image + '<div class="poster-shade"></div>' +
-        '<div class="poster-copy"><div class="poster-kicker">ANYEE · A LINE TO REMEMBER</div>' +
-        (work ? '<h1 class="poster-title">' + escapeHtml(work) + '</h1>' : '') +
-        '<div class="poster-quote">“' + escapeHtml(item.quote) + '”</div></div>' +
-        '<div class="poster-footer">' + (role ? '<span class="poster-role">' + escapeHtml(role) + '</span>' : '') +
-        '<span class="poster-actions">' + notionLink + nextControl + '</span></div>';
+        '<div class="poster-copy">' +
+        '<div class="poster-quote">“' + escapeHtml(item.quote) + '”</div>' +
+        '<div class="poster-meta">' + [work, role].filter(Boolean).map(escapeHtml).join('  ·  ') + '</div></div>' +
+        '<div class="poster-footer"><span class="poster-actions">' + notionLink + nextControl + '</span></div>';
       var posterImage = content.querySelector(".poster-photo");
       attachImageFallback(posterImage);
       if (posterImage) posterImage.addEventListener("error", function () {
@@ -656,9 +656,9 @@ body{padding:8px}
       content.className = "stage card-mode";
       var fallbackImage = rawImageFallback(item.image);
       var photo = imageUrl ? '<img class="photo" src="' + escapeHtml(imageUrl) + '" data-fallback-src="' + escapeHtml(fallbackImage) + '" alt="" loading="eager">' : "";
-      var workRole = [item.work, item.role].filter(Boolean).join("  ·  ");
+      var workRole = [work, role].filter(Boolean).join("  ·  ");
       content.innerHTML = photo + '<div class="quote">' + escapeHtml(item.quote) + '</div>' +
-        '<div class="meta"><span class="meta-main">' + escapeHtml(workRole || "来自你的 Notion 收藏") + '</span>' +
+        '<div class="meta"><span class="meta-main">' + escapeHtml(workRole) + '</span>' +
         '<span class="meta-actions">' + notionLink + nextControl + '</span></div>';
       attachImageFallback(content.querySelector(".photo"));
     }
