@@ -38,9 +38,9 @@ body{padding:8px}
 .stage{position:relative;isolation:isolate;overflow:hidden;background-color:var(--surface-color);background-image:var(--texture-image);background-size:cover;background-position:center;background-repeat:no-repeat;color:var(--ink);border:1px solid color-mix(in srgb,var(--surface-color),var(--ink) 18%)}
 .card-mode{height:var(--display-height,230px);min-height:150px;border-radius:10px;padding:22px 21px 16px;display:flex;flex-direction:column;justify-content:center}
 .card-mode:after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 90% 8%,rgba(255,255,255,.43),transparent 36%);pointer-events:none}
-.quote{position:relative;font-family:var(--quote-font);font-size:clamp(19px,3.4vw,27px);line-height:1.75;letter-spacing:.03em;white-space:pre-wrap;overflow-wrap:anywhere}
+.quote{position:relative;font-family:var(--quote-font);font-size:clamp(19px,3.4vw,27px);font-weight:400;line-height:1.75;letter-spacing:.03em;white-space:pre-wrap;overflow-wrap:anywhere}
 .photo{width:100%;max-height:210px;object-fit:cover;border-radius:8px;margin:0 0 15px;position:relative}
-.meta{position:relative;margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;font:11px/1.5 Arial,"Noto Sans SC",sans-serif;color:var(--muted)}
+.meta{position:relative;margin-top:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;font:400 11px/1.6 Arial,"Noto Sans SC",sans-serif;color:var(--muted)}
 .meta-actions{display:inline-flex;align-items:center;gap:9px;flex:0 0 auto}
 .next-icon{display:inline-flex;align-items:center;justify-content:center;width:23px;height:23px;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;font:18px/1 Georgia,serif;cursor:pointer;opacity:.72}
 .next-icon:hover{background:rgba(120,110,95,.12);opacity:1}
@@ -56,8 +56,8 @@ body{padding:8px}
 .poster-copy{position:relative;width:min(58%,650px);padding:clamp(25px,5.5vw,66px) clamp(22px,5vw,64px) clamp(82px,9vw,104px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
 .poster-kicker{font:10px/1.4 Arial,sans-serif;letter-spacing:3px;text-transform:uppercase;opacity:.72;margin-bottom:15px}
 .poster-title{font-family:var(--quote-font);font-size:clamp(25px,4.1vw,48px);font-weight:600;line-height:1.2;letter-spacing:.1em;margin:0 0 clamp(15px,2.2vw,26px);text-shadow:0 1px 9px rgba(0,0,0,.12);overflow-wrap:anywhere}
-.poster-quote{font-family:var(--quote-font);font-size:clamp(14px,1.8vw,21px);line-height:2;letter-spacing:.12em;white-space:pre-wrap;overflow-wrap:anywhere;text-shadow:0 1px 8px rgba(0,0,0,.22)}
-.poster-meta{position:relative;margin-top:16px;font:11px/1.7 Arial,"Noto Sans SC",sans-serif;letter-spacing:.08em;opacity:.88;overflow-wrap:anywhere}
+.poster-quote{font-family:var(--quote-font);font-size:clamp(14px,1.8vw,21px);font-weight:400;line-height:2;letter-spacing:.12em;white-space:pre-wrap;overflow-wrap:anywhere;text-shadow:0 1px 8px rgba(0,0,0,.22)}
+.poster-meta{position:relative;margin-top:19px;font:400 11px/1.7 Arial,"Noto Sans SC",sans-serif;letter-spacing:.08em;opacity:.88;overflow-wrap:anywhere}
 .poster-footer{position:absolute;right:clamp(15px,3vw,30px);bottom:clamp(13px,2.5vw,23px);display:flex;align-items:center;justify-content:flex-end;gap:12px;max-width:calc(100% - 30px);font:10px/1.6 Arial,"Noto Sans SC",sans-serif;letter-spacing:.08em;opacity:.88;text-align:right;z-index:2}
 .poster-role{max-width:min(38vw,240px);overflow-wrap:anywhere}
 .poster-actions{display:inline-flex;align-items:center;gap:9px;white-space:nowrap}
