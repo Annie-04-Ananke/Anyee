@@ -280,14 +280,15 @@ body{padding:8px}
     });
   }
   function customFontKey() { return "custom-font-" + slot; }
-  function registerCustomFont(dataUrl) {
+  function registerCustomFont(dataUrl, format) {
     var style = document.getElementById("anyeeCustomFontStyle");
     if (!style) {
       style = document.createElement("style");
       style.id = "anyeeCustomFontStyle";
       document.head.appendChild(style);
     }
-    style.textContent = '@font-face{font-family:"AnyeeCustomFont";src:url("' + dataUrl + '");font-display:swap;}';
+    var formatHint = format ? ' format("' + format + '")' : "";
+    style.textContent = '@font-face{font-family:"AnyeeCustomFont";src:url("' + dataUrl + '")' + formatHint + ';font-display:swap;}';
     customFontData = dataUrl;
   }
 
@@ -369,9 +370,11 @@ body{padding:8px}
   textureSelect.value = texture;
   fontSelect.value = font;
   applyAppearance();
-  assetGet(customFontKey()).then(function(dataUrl) {
-    if (dataUrl) {
-      registerCustomFont(dataUrl);
+  assetGet(customFontKey()).then(function(savedFont) {
+    if (savedFont) {
+      var dataUrl = typeof savedFont === "string" ? savedFont : savedFont.dataUrl;
+      var savedFormat = typeof savedFont === "string" ? "" : savedFont.format;
+      registerCustomFont(dataUrl, savedFormat);
       customFontStatus.textContent = "已载入自定义字体。选择「我的自定义字体」即可应用。";
       if (font === "custom") applyAppearance();
     }
@@ -432,8 +435,8 @@ body{padding:8px}
     reader.onerror = function() { customFontStatus.textContent = "读取字体文件失败，请重试。"; };
     reader.onload = function() {
       var dataUrl = String(reader.result || "");
-      assetSet(customFontKey(), dataUrl).then(function() {
-        registerCustomFont(dataUrl);
+      assetSet(customFontKey(), {dataUrl:dataUrl,format:formats[extension]}).then(function() {
+        registerCustomFont(dataUrl, formats[extension]);
         font = "custom";
         fontSelect.value = "custom";
         remember("font", "custom");
