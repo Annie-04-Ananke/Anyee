@@ -34,7 +34,7 @@ body{padding:8px}
 .setting select,.setting input[type=color],.setting input[type=text],.setting input[type=file]{width:100%;height:32px;border:1px solid #d9d2c7;border-radius:8px;background:#fffdf8;color:#484239;padding:5px 8px;font-size:11px}
 .setting input[type=color]{padding:3px;cursor:pointer}.setting input[type=text]{font:12px ui-monospace,monospace;letter-spacing:.04em}.setting input[type=file]{height:auto;padding:6px;font-size:10px}
 .setting.wide{grid-column:1/-1}
-.panel-note{margin-top:11px;color:#a0978b;font-size:10px}
+.panel-note{margin-top:11px;color:#a0978b;font-size:10px}.field-note{color:#9b9185;font-size:10px;line-height:1.5}.setting button{border:1px solid #ded7cc;border-radius:8px;background:#f7f3ec;color:#665d52;font-size:10px;cursor:pointer}
 .stage{position:relative;isolation:isolate;overflow:hidden;background-color:var(--surface-color);background-image:var(--texture-image);background-size:cover;background-position:center;background-repeat:no-repeat;color:var(--ink);border:1px solid color-mix(in srgb,var(--surface-color),var(--ink) 18%)}
 .card-mode{height:var(--display-height,230px);min-height:150px;border-radius:10px;padding:22px 21px 16px;display:flex;flex-direction:column;justify-content:center}
 .card-mode:after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 90% 8%,rgba(255,255,255,.43),transparent 36%);pointer-events:none}
@@ -46,7 +46,7 @@ body{padding:8px}
 .next-icon:hover{background:rgba(120,110,95,.12);opacity:1}
 .next-icon:focus-visible{outline:1px solid currentColor;outline-offset:2px}
 .meta-main{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.source{color:inherit;text-decoration:none;border-bottom:1px solid currentColor;white-space:nowrap;opacity:.8}
+.source{color:inherit;text-decoration:none;border:0;border-bottom:0;white-space:nowrap;opacity:.8}
 .poster-mode{width:100%;height:var(--display-height,440px);aspect-ratio:auto;min-height:180px;max-height:none;border:0;border-radius:9px;padding:0;display:flex;align-items:stretch;justify-content:flex-start;color:var(--poster-ink,#fffaf0)}
 .poster-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
 .poster-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(10,12,15,.86) 0%,rgba(13,15,18,.68) 38%,rgba(13,15,18,.18) 76%,rgba(13,15,18,.05) 100%),linear-gradient(0deg,rgba(8,9,12,.28),transparent 45%)}
@@ -120,6 +120,7 @@ body{padding:8px}
               <option value="rounded">圆润字体</option>
               <option value="elegant">优雅衬线</option>
               <option value="hand">手写体</option>
+              <option value="custom">我的自定义字体</option>
             </select>
           </label>
           <label class="setting">随机更换频率
@@ -127,6 +128,27 @@ body{padding:8px}
               <option value="refresh">每次刷新随机</option>
               <option value="hourly">每小时更换</option>
               <option value="daily">每日更换</option>
+            </select>
+          </label>
+          <label class="setting wide">配色方案 · 一键套用
+            <select id="paletteSelect">
+              <option value="custom">自定义色彩（手动调整）</option>
+              <optgroup label="莫兰迪色系">
+                <option value="morandi-sage">雾松灰绿</option>
+                <option value="morandi-rose">灰调豆沙</option>
+                <option value="morandi-oat">燕麦奶茶</option>
+                <option value="morandi-blue">雾霾蓝</option>
+                <option value="morandi-lilac">藕粉灰紫</option>
+                <option value="morandi-stone">岩灰米褐</option>
+              </optgroup>
+              <optgroup label="洛可可色系">
+                <option value="rococo-pearl">珍珠粉晶</option>
+                <option value="rococo-champagne">香槟奶油</option>
+                <option value="rococo-lavender">薰衣草雾</option>
+                <option value="rococo-mint">薄荷青瓷</option>
+                <option value="rococo-rose">蔷薇玫瑰</option>
+                <option value="rococo-sky">天青贝母</option>
+              </optgroup>
             </select>
           </label>
           <label class="setting">背景颜色 · 色卡编号
@@ -145,8 +167,13 @@ body{padding:8px}
             <input id="customTexture" type="file" accept="image/*">
             <button id="removeCustomTexture" type="button" class="next" style="align-self:flex-start;padding:5px 10px">移除自定义背景</button>
           </label>
+          <label class="setting wide">自定义字体 · 上传字体文件
+            <input id="customFontFile" type="file" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2">
+            <span class="field-note" id="customFontStatus">支持 TTF、OTF、WOFF、WOFF2。上传后选择「我的自定义字体」即可使用。</span>
+            <button id="removeCustomFont" type="button" style="align-self:flex-start;padding:5px 10px">移除自定义字体</button>
+          </label>
         </div>
-        <div class="panel-note">外观偏好会保存在当前浏览器中。点击 Anyee 或 × 收起设置。</div>
+        <div class="panel-note">外观偏好保存在当前浏览器。自定义字体文件也仅保存在此浏览器，不会上传到 Notion 或 GitHub。</div>
       </div>
     </details>
   </div>
@@ -168,6 +195,7 @@ body{padding:8px}
   var layoutSelect = document.getElementById("layoutSelect");
   var textureSelect = document.getElementById("textureSelect");
   var fontSelect = document.getElementById("fontSelect");
+  var paletteSelect = document.getElementById("paletteSelect");
   var frequencySelect = document.getElementById("frequency");
   var backgroundColor = document.getElementById("backgroundColor");
   var textColor = document.getElementById("textColor");
@@ -177,6 +205,9 @@ body{padding:8px}
   var posterHex = document.getElementById("posterHex");
   var customTexture = document.getElementById("customTexture");
   var removeCustomTexture = document.getElementById("removeCustomTexture");
+  var customFontFile = document.getElementById("customFontFile");
+  var customFontStatus = document.getElementById("customFontStatus");
+  var removeCustomFont = document.getElementById("removeCustomFont");
   var widgetWidthInput = document.getElementById("widgetWidth");
   var displayHeightInput = document.getElementById("displayHeight");
   var customTextureUrl = "";
@@ -187,6 +218,78 @@ body{padding:8px}
   var current = null;
   var widgetWidth = 980;
   var displayHeight = 230;
+  var customFontData = "";
+  var assetDbPromise = null;
+  var palettePresets = {
+    "morandi-sage": {background:"#AEB8AA",text:"#414A40",poster:"#FFF9EE"},
+    "morandi-rose": {background:"#C9B0AE",text:"#51413F",poster:"#FFF7F4"},
+    "morandi-oat": {background:"#D5C9B8",text:"#51483D",poster:"#FFF8EC"},
+    "morandi-blue": {background:"#B7C5CD",text:"#3D4C56",poster:"#F7FCFE"},
+    "morandi-lilac": {background:"#C7B8C5",text:"#514653",poster:"#FFF8FF"},
+    "morandi-stone": {background:"#C6BCAE",text:"#48443C",poster:"#F8F5ED"},
+    "rococo-pearl": {background:"#F3DDE2",text:"#765463",poster:"#FFF9F4"},
+    "rococo-champagne": {background:"#F0E2C8",text:"#755F40",poster:"#FFF9E9"},
+    "rococo-lavender": {background:"#E3D8EF",text:"#635574",poster:"#FCF8FF"},
+    "rococo-mint": {background:"#D5E9E2",text:"#4C6D66",poster:"#F7FFFB"},
+    "rococo-rose": {background:"#EBC8D2",text:"#805466",poster:"#FFF7F9"},
+    "rococo-sky": {background:"#D7E7EF",text:"#4A6578",poster:"#F7FCFF"}
+  };
+
+  function openAssetDb() {
+    if (assetDbPromise) return assetDbPromise;
+    assetDbPromise = new Promise(function(resolve,reject) {
+      if (!window.indexedDB) { reject(new Error("当前浏览器不支持本地字体存储")); return; }
+      var request = indexedDB.open("anyee-widget-assets-v1", 1);
+      request.onupgradeneeded = function() {
+        var db = request.result;
+        if (!db.objectStoreNames.contains("assets")) db.createObjectStore("assets");
+      };
+      request.onsuccess = function() { resolve(request.result); };
+      request.onerror = function() { reject(request.error || new Error("无法打开字体存储")); };
+    });
+    return assetDbPromise;
+  }
+  function assetGet(key) {
+    return openAssetDb().then(function(db) {
+      return new Promise(function(resolve,reject) {
+        var request = db.transaction("assets","readonly").objectStore("assets").get(key);
+        request.onsuccess = function() { resolve(request.result || ""); };
+        request.onerror = function() { reject(request.error); };
+      });
+    });
+  }
+  function assetSet(key,value) {
+    return openAssetDb().then(function(db) {
+      return new Promise(function(resolve,reject) {
+        var tx = db.transaction("assets","readwrite");
+        tx.objectStore("assets").put(value,key);
+        tx.oncomplete = function() { resolve(); };
+        tx.onerror = function() { reject(tx.error || new Error("字体保存失败")); };
+        tx.onabort = function() { reject(tx.error || new Error("字体保存失败")); };
+      });
+    });
+  }
+  function assetDelete(key) {
+    return openAssetDb().then(function(db) {
+      return new Promise(function(resolve,reject) {
+        var tx = db.transaction("assets","readwrite");
+        tx.objectStore("assets").delete(key);
+        tx.oncomplete = function() { resolve(); };
+        tx.onerror = function() { reject(tx.error || new Error("字体移除失败")); };
+      });
+    });
+  }
+  function customFontKey() { return "custom-font-" + slot; }
+  function registerCustomFont(dataUrl) {
+    var style = document.getElementById("anyeeCustomFontStyle");
+    if (!style) {
+      style = document.createElement("style");
+      style.id = "anyeeCustomFontStyle";
+      document.head.appendChild(style);
+    }
+    style.textContent = '@font-face{font-family:"AnyeeCustomFont";src:url("' + dataUrl + '");font-display:swap;}';
+    customFontData = dataUrl;
+  }
 
   function saved(key, fallback) {
     try { return localStorage.getItem("anyee-widget-" + key) || fallback; }
@@ -213,11 +316,32 @@ body{padding:8px}
       sans:'Arial,"Noto Sans SC","Microsoft YaHei",sans-serif',
       rounded:'"Arial Rounded MT Bold","YouYuan","幼圆",sans-serif',
       elegant:'"Baskerville","Times New Roman","Songti SC",serif',
-      hand:'"Ma Shan Zheng","Zhi Mang Xing","STXingkai","KaiTi",cursive'
+      hand:'"Ma Shan Zheng","Zhi Mang Xing","STXingkai","KaiTi",cursive',
+      custom:'"AnyeeCustomFont",Georgia,"Songti SC",serif'
     };
     root.style.setProperty("--quote-font", fontMap[font] || fontMap.serif);
     if (texture === "custom" && customTextureUrl) root.style.setProperty("--texture-image", "url(" + customTextureUrl + ")");
     else root.style.removeProperty("--texture-image");
+  }
+  function applyPalette(id) {
+    var palette = palettePresets[id];
+    if (!palette) return;
+    backgroundColor.value = palette.background.toLowerCase();
+    textColor.value = palette.text.toLowerCase();
+    posterTextColor.value = palette.poster.toLowerCase();
+    backgroundHex.value = backgroundColor.value;
+    textHex.value = textColor.value;
+    posterHex.value = posterTextColor.value;
+    remember("background-color", backgroundColor.value);
+    remember("text-color", textColor.value);
+    remember("poster-text-color", posterTextColor.value);
+    remember("palette", id);
+    paletteSelect.value = id;
+    applyAppearance();
+  }
+  function markPaletteCustom() {
+    paletteSelect.value = "custom";
+    remember("palette", "custom");
   }
 
   layout = saved("layout", "card");
@@ -225,11 +349,14 @@ body{padding:8px}
   texture = saved("texture", "paper");
   if (["paper","kraft","linen","plain"].indexOf(texture) < 0) texture = "paper";
   font = saved("font", "serif");
-  if (["serif","kai","sans","rounded","elegant","hand"].indexOf(font) < 0) font = "serif";
+  if (["serif","kai","sans","rounded","elegant","hand","custom"].indexOf(font) < 0) font = "serif";
   backgroundColor.value = validColor(saved("background-color", "#e9e2d5"), "#e9e2d5");
   textColor.value = validColor(saved("text-color", "#39352f"), "#39352f");
   posterTextColor.value = validColor(saved("poster-text-color", "#fffaf0"), "#fffaf0");
   backgroundHex.value = backgroundColor.value; textHex.value = textColor.value; posterHex.value = posterTextColor.value;
+  var savedPalette = saved("palette", "custom");
+  if (!palettePresets[savedPalette] && savedPalette !== "custom") savedPalette = "custom";
+  paletteSelect.value = savedPalette;
   widgetWidth = Math.max(260, Math.min(1400, parseInt(saved("widget-width", "980"), 10) || 980));
   displayHeight = Math.max(150, Math.min(900, parseInt(saved("display-height", "230"), 10) || 230));
   widgetWidthInput.value = widgetWidth; displayHeightInput.value = displayHeight;
@@ -242,6 +369,23 @@ body{padding:8px}
   textureSelect.value = texture;
   fontSelect.value = font;
   applyAppearance();
+  assetGet(customFontKey()).then(function(dataUrl) {
+    if (dataUrl) {
+      registerCustomFont(dataUrl);
+      customFontStatus.textContent = "已载入自定义字体。选择「我的自定义字体」即可应用。";
+      if (font === "custom") applyAppearance();
+    }
+  }).catch(function(error) {
+    customFontStatus.textContent = "自定义字体尚未载入：" + error.message;
+  });
+
+  paletteSelect.addEventListener("change", function() {
+    if (paletteSelect.value === "custom") {
+      remember("palette", "custom");
+      return;
+    }
+    applyPalette(paletteSelect.value);
+  });
 
   layoutSelect.addEventListener("change", function () {
     layout = layoutSelect.value; remember("layout", layout);
@@ -261,8 +405,64 @@ body{padding:8px}
     texture = textureSelect.value; customTextureUrl = ""; remember("custom-texture", ""); remember("texture", texture); applyAppearance();
   });
   fontSelect.addEventListener("change", function () {
-    font = fontSelect.value; remember("font", font); applyAppearance();
+    font = fontSelect.value;
+    remember("font", font);
+    if (font === "custom" && !customFontData) {
+      customFontStatus.textContent = "请先上传字体文件；如果之前已上传，稍等片刻让浏览器载入。";
+    }
+    applyAppearance();
   });
+  customFontFile.addEventListener("change", function() {
+    var file = customFontFile.files && customFontFile.files[0];
+    if (!file) return;
+    var extension = (file.name.split(".").pop() || "").toLowerCase();
+    var formats = {ttf:"truetype",otf:"opentype",woff:"woff",woff2:"woff2"};
+    if (!formats[extension]) {
+      customFontStatus.textContent = "文件格式不支持，请选择 TTF、OTF、WOFF 或 WOFF2。";
+      customFontFile.value = "";
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      customFontStatus.textContent = "字体文件超过 8 MB，请选择更小的文件。";
+      customFontFile.value = "";
+      return;
+    }
+    customFontStatus.textContent = "正在载入字体……";
+    var reader = new FileReader();
+    reader.onerror = function() { customFontStatus.textContent = "读取字体文件失败，请重试。"; };
+    reader.onload = function() {
+      var dataUrl = String(reader.result || "");
+      assetSet(customFontKey(), dataUrl).then(function() {
+        registerCustomFont(dataUrl);
+        font = "custom";
+        fontSelect.value = "custom";
+        remember("font", "custom");
+        applyAppearance();
+        customFontStatus.textContent = "已应用「" + file.name + "」，并保存在此浏览器。";
+      }).catch(function(error) {
+        customFontStatus.textContent = "字体已读取，但无法保存到浏览器：" + error.message;
+      });
+    };
+    reader.readAsDataURL(file);
+  });
+  removeCustomFont.addEventListener("click", function() {
+    assetDelete(customFontKey()).then(function() {
+      customFontData = "";
+      var style = document.getElementById("anyeeCustomFontStyle");
+      if (style) style.remove();
+      if (font === "custom") {
+        font = "serif";
+        fontSelect.value = "serif";
+        remember("font", "serif");
+        applyAppearance();
+      }
+      customFontFile.value = "";
+      customFontStatus.textContent = "自定义字体已移除。";
+    }).catch(function(error) {
+      customFontStatus.textContent = "移除失败：" + error.message;
+    });
+  });
+
   frequencySelect.addEventListener("change", function () {
     remember("frequency", frequencySelect.value);
     var nextUrl = new URL(location.href);
@@ -271,19 +471,19 @@ body{padding:8px}
     show(choose(false));
   });
   backgroundColor.addEventListener("input", function () {
-    backgroundHex.value = backgroundColor.value; remember("background-color", backgroundColor.value); applyAppearance();
+    backgroundHex.value = backgroundColor.value; remember("background-color", backgroundColor.value); markPaletteCustom(); applyAppearance();
   });
   function bindHex(input, picker, key) {
-    input.addEventListener("change", function () { var v = input.value.trim(); if (!v.startsWith("#")) v = "#" + v; if (/^#[0-9a-fA-F]{6}$/.test(v)) { picker.value = v; input.value = v.toLowerCase(); remember(key, v); applyAppearance(); } else { input.value = picker.value; } });
+    input.addEventListener("change", function () { var v = input.value.trim(); if (!v.startsWith("#")) v = "#" + v; if (/^#[0-9a-fA-F]{6}$/.test(v)) { picker.value = v; input.value = v.toLowerCase(); remember(key, v); markPaletteCustom(); applyAppearance(); } else { input.value = picker.value; } });
   }
   bindHex(backgroundHex, backgroundColor, "background-color");
   bindHex(textHex, textColor, "text-color");
   bindHex(posterHex, posterTextColor, "poster-text-color");
   textColor.addEventListener("input", function () {
-    textHex.value = textColor.value; remember("text-color", textColor.value); applyAppearance();
+    textHex.value = textColor.value; remember("text-color", textColor.value); markPaletteCustom(); applyAppearance();
   });
   posterTextColor.addEventListener("input", function () {
-    posterHex.value = posterTextColor.value; remember("poster-text-color", posterTextColor.value); applyAppearance();
+    posterHex.value = posterTextColor.value; remember("poster-text-color", posterTextColor.value); markPaletteCustom(); applyAppearance();
   });
   customTexture.addEventListener("change", function () {
     var file = customTexture.files && customTexture.files[0]; if (!file) return;
