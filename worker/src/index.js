@@ -54,15 +54,32 @@ function readTextProperty(property) {
   return "";
 }
 
-function readSelectProperty(property) {
+function readPropertyValue(property) {
   if (!property) return "";
-  if (property.type === "select" || property.select) {
-    return property.select?.name || "";
+  if (Array.isArray(property.title)) return plainText(property.title);
+  if (Array.isArray(property.rich_text)) return plainText(property.rich_text);
+  if (property.select?.name) return property.select.name;
+  if (Array.isArray(property.multi_select)) {
+    return property.multi_select.map((item) => item?.name || "").filter(Boolean).join("、");
   }
-  if (property.type === "multi_select" || property.multi_select) {
-    return (property.multi_select || []).map((item) => item.name).filter(Boolean).join("、");
+  if (property.status?.name) return property.status.name;
+  if (property.checkbox === true) return "是";
+  if (property.checkbox === false) return "否";
+  if (typeof property.number === "number") return String(property.number);
+  if (typeof property.url === "string") return property.url;
+  if (typeof property.email === "string") return property.email;
+  if (typeof property.phone_number === "string") return property.phone_number;
+  if (property.formula) {
+    const formula = property.formula;
+    if (typeof formula.string === "string") return formula.string;
+    if (typeof formula.number === "number") return String(formula.number);
+    if (typeof formula.boolean === "boolean") return formula.boolean ? "是" : "否";
+    if (formula.date?.start) return formula.date.start;
   }
-  return "";
+  if (property.type === "files" && Array.isArray(property.files)) {
+    return property.files.map((file) => file?.name || "").filter(Boolean).join("、");
+  }
+  return readTextProperty(property);
 }
 
 function extractFileUrl(value) {
@@ -127,33 +144,10 @@ async function notionFetch(url, env, init = {}) {
 }
 
 async function getPageImageUrl(page, env) {
+  // Only use the image explicitly assigned to this record's own "配图" property.
+  // Never infer a poster from images embedded in the page body.
   const names = propertyNames(env);
-  const fromProperty = imageFromProperty(page.properties?.[names.image]);
-  if (fromProperty) return fromProperty;
-
-  // Some entries store the picture as an image block in the page body,
-  // rather than in the "配图" file property. Check those blocks as a fallback.
-  let cursor = null;
-  let rounds = 0;
-  while (rounds < 3) {
-    const endpoint = new URL(
-      "https://api.notion.com/v1/blocks/" + encodeURIComponent(page.id) + "/children"
-    );
-    endpoint.searchParams.set("page_size", "100");
-    if (cursor) endpoint.searchParams.set("start_cursor", cursor);
-
-    const payload = await notionFetch(endpoint.toString(), env);
-    for (const block of payload.results || []) {
-      if (block.type === "image") {
-        const imageUrl = extractFileUrl(block.image);
-        if (imageUrl) return imageUrl;
-      }
-    }
-    rounds += 1;
-    if (!payload.has_more || !payload.next_cursor) break;
-    cursor = payload.next_cursor;
-  }
-  return "";
+  return imageFromProperty(page.properties?.[names.image]);
 }
 
 function isAllowedNotionImageUrl(rawUrl) {
@@ -200,7 +194,7 @@ async function queryNotion(env, origin) {
         id: page.id,
         quote,
         work: readTextProperty(props[names.work]),
-        role: readSelectProperty(props[names.role]),
+        role: readPropertyValue(props[names.role]),
         // Never expose expiring Notion S3 URLs in the public JSON.
         image: originalImageUrl
           ? origin + "/public/image/" + encodeURIComponent(page.id)
@@ -227,12 +221,21 @@ async function handleImage(request, env, pageId) {
   }
 
   const cache = caches.default;
-  const cacheKey = new Request(new URL("/__image_cache/" + pageId, request.url));
+  const cacheKey = new Request(new URL("/__image_cache_v2/" + pageId, request.url));
   const cached = await cache.match(cacheKey);
   if (cached) return cached;
 
   try {
     const page = await notionFetch(notionPageUrl(pageId), env);
+    const parent = page.parent || {};
+    const expectedDataSource = env.NOTION_DATA_SOURCE_ID;
+    if (parent.data_source_id && parent.data_source_id !== expectedDataSource) {
+      return json({ error: "image_not_found" }, 404);
+    }
+    if (parent.database_id && parent.database_id !== expectedDataSource && !parent.data_source_id) {
+      // Legacy database parent responses are allowed; the image still comes
+      // exclusively from this exact page's own 配图 property.
+    }
     const imageUrl = await getPageImageUrl(page, env);
     if (!imageUrl || !isAllowedNotionImageUrl(imageUrl)) {
       return json({ error: "image_not_found", message: "Notion 页面中没有可用的配图文件。" }, 404);
@@ -305,7 +308,7 @@ export default {
           message: "请在 Cloudflare Worker 中配置 NOTION_TOKEN 和 NOTION_DATA_SOURCE_ID。"
         }, 503);
       }
-      const cacheKey = new Request(new URL("/__quotes_cache", url.origin));
+      const cacheKey = new Request(new URL("/__quotes_cache_v2", url.origin));
       const cached = await caches.default.match(cacheKey);
       if (cached) return cached;
 
