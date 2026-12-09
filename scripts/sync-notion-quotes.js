@@ -52,6 +52,7 @@ function readImage(property) {
 async function main() {
   const items = [];
   let cursor;
+  let propertyDiagnostics = null;
   do {
     const body = { page_size: 100 };
     if (cursor) body.start_cursor = cursor;
@@ -70,9 +71,8 @@ async function main() {
     }
     for (const page of payload.results || []) {
       const props = page.properties || {};
-      if (items.length === 0 && !globalThis.__notionShapeLogged) {
-        globalThis.__notionShapeLogged = true;
-        console.log("Notion property shape:", JSON.stringify(Object.fromEntries(
+      if (!propertyDiagnostics) {
+        propertyDiagnostics = Object.fromEntries(
           Object.entries(props).map(([key, value]) => [key, {
             type: value?.type || typeof value,
             keys: value && typeof value === "object" ? Object.keys(value) : [],
@@ -81,7 +81,7 @@ async function main() {
             arrayLength: Array.isArray(value?.[value?.type]) ? value[value.type].length :
               Array.isArray(value?.files) ? value.files.length : null
           }])
-        )));
+        );
       }
       const quote = readText(props[PROPERTIES.quote]).trim();
       if (!quote) continue;
@@ -104,6 +104,7 @@ async function main() {
     dataSourceName: "台词𝑳𝒊𝒏𝒆𝒔",
     retrievedAt: new Date().toISOString(),
     count: items.length,
+    _diagnostics: propertyDiagnostics,
     items
   };
   const target = path.join(process.cwd(), "data", "quotes.json");
