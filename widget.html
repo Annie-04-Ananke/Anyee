@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f4f1e9">
 <title>Anyee · Notion 摘录</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
 <style>
 :root{
   --surface-color:#e9e2d5;--ink:#39352f;--muted:#898176;--line:#ded8ce;
@@ -30,7 +33,7 @@ body{padding:8px}
 .setting input[type=color]{padding:3px;cursor:pointer}.setting input[type=text]{font:12px ui-monospace,monospace;letter-spacing:.04em}.setting input[type=file]{height:auto;padding:6px;font-size:10px}
 .setting.wide{grid-column:1/-1}
 .panel-note{margin-top:11px;color:#a0978b;font-size:10px}
-.stage{position:relative;isolation:isolate;overflow:hidden;background-color:var(--surface-color);background-image:var(--texture-image);color:var(--ink);border:1px solid rgba(120,108,91,.13)}
+.stage{position:relative;isolation:isolate;overflow:hidden;background-color:var(--surface-color);background-image:var(--texture-image);background-size:cover;background-position:center;background-repeat:no-repeat;color:var(--ink);border:1px solid rgba(120,108,91,.13)}
 .card-mode{min-height:190px;border-radius:12px;padding:25px 23px 18px;display:flex;flex-direction:column;justify-content:center}
 .card-mode:after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 90% 8%,rgba(255,255,255,.43),transparent 36%);pointer-events:none}
 .quote{position:relative;font-family:var(--quote-font);font-size:clamp(19px,3.4vw,27px);line-height:1.75;letter-spacing:.03em;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -57,8 +60,8 @@ body{padding:8px}
 .widget.layout-poster{max-width:1100px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
 .widget.layout-poster .top{margin-bottom:5px}
 .widget.layout-poster .brand-mark{color:#8c857b}
-.widget.texture-paper{--texture-image:url("./assets/texture-wrinkled-paper.webp") center/cover fixed}
-.widget.texture-kraft{--texture-image:url("./assets/texture-vintage-parchment.webp") center/cover fixed}
+.widget.texture-paper{--texture-image:url("./assets/texture-wrinkled-paper.webp")}
+.widget.texture-kraft{--texture-image:url("./assets/texture-vintage-parchment.webp")}
 .widget.texture-linen{--texture-image:repeating-linear-gradient(0deg,rgba(70,65,57,.09) 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,rgba(255,255,255,.3) 0 1px,transparent 1px 4px),linear-gradient(135deg,rgba(255,255,255,.18),rgba(50,45,40,.05))}
 .widget.texture-plain{--texture-image:linear-gradient(135deg,rgba(255,255,255,.28),transparent 55%)}
 @media(max-width:600px){
@@ -96,6 +99,7 @@ body{padding:8px}
               <option value="kraft">复古牛皮纸</option>
               <option value="linen">织布纹理</option>
               <option value="plain">柔和纯色</option>
+              <option value="custom">我的自定义图片</option>
             </select>
           </label>
           <label class="setting">字体
@@ -200,7 +204,7 @@ body{padding:8px}
       hand:'"Ma Shan Zheng","Zhi Mang Xing","STXingkai","KaiTi",cursive'
     };
     root.style.setProperty("--quote-font", fontMap[font] || fontMap.serif);
-    if (texture === "custom" && customTextureUrl) root.style.setProperty("--texture-image", "url(" + customTextureUrl + ") center/cover fixed");
+    if (texture === "custom" && customTextureUrl) root.style.setProperty("--texture-image", "url(" + customTextureUrl + ")");
     else root.style.removeProperty("--texture-image");
   }
 
@@ -220,7 +224,7 @@ body{padding:8px}
   frequencySelect.value = saved("frequency", initialFrequency);
   if (["refresh","hourly","daily"].indexOf(frequencySelect.value) < 0) frequencySelect.value = "daily";
   layoutSelect.value = layout;
-  textureSelect.value = texture === "custom" ? "paper" : texture;
+  textureSelect.value = texture;
   fontSelect.value = font;
   applyAppearance();
 
@@ -265,7 +269,7 @@ body{padding:8px}
         canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
         customTextureUrl = canvas.toDataURL("image/webp", 0.78);
         try { localStorage.setItem("anyee-widget-custom-texture", customTextureUrl); } catch (e) { try { localStorage.setItem("anyee-widget-custom-texture", canvas.toDataURL("image/jpeg", 0.68)); customTextureUrl = localStorage.getItem("anyee-widget-custom-texture"); } catch (err) { status.textContent = "图片太大，浏览器无法保存，请换一张较小的图片"; return; } }
-        texture = "custom"; remember("texture", "custom"); applyAppearance(); status.textContent = "自定义背景已应用";
+        texture = "custom"; textureSelect.value = "custom"; remember("texture", "custom"); applyAppearance(); status.textContent = "自定义背景已应用";
       }; img.src = reader.result;
     }; reader.readAsDataURL(file);
   });
