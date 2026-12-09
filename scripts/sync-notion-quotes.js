@@ -70,6 +70,19 @@ async function main() {
     }
     for (const page of payload.results || []) {
       const props = page.properties || {};
+      if (items.length === 0 && !globalThis.__notionShapeLogged) {
+        globalThis.__notionShapeLogged = true;
+        console.log("Notion property shape:", JSON.stringify(Object.fromEntries(
+          Object.entries(props).map(([key, value]) => [key, {
+            type: value?.type || typeof value,
+            keys: value && typeof value === "object" ? Object.keys(value) : [],
+            innerKeys: value && typeof value === "object" && value[value.type] && typeof value[value.type] === "object"
+              ? Object.keys(value[value.type]) : [],
+            arrayLength: Array.isArray(value?.[value?.type]) ? value[value.type].length :
+              Array.isArray(value?.files) ? value.files.length : null
+          }])
+        )));
+      }
       const quote = readText(props[PROPERTIES.quote]).trim();
       if (!quote) continue;
       items.push({
