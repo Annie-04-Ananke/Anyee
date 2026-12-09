@@ -630,7 +630,7 @@ body{padding:8px}
       return;
     }
     var imageUrl = safeImageUrl(item.image);
-    var work = item.work || "一段值得记住的话";
+    var work = item.work || "";
     var role = item.role || "";
     var notionLink = item.notionUrl ? '<a class="source" href="' + escapeHtml(item.notionUrl) + '" target="_blank" rel="noopener">查看原摘录 ↗</a>' : "";
     var nextControl = '<button class="next-icon" type="button" aria-label="换一条" title="换一条">↻</button>';
@@ -640,7 +640,7 @@ body{padding:8px}
       var image = imageUrl ? '<img class="poster-photo" src="' + escapeHtml(imageUrl) + '" data-fallback-src="' + escapeHtml(fallbackImage) + '" alt="" loading="eager">' : "";
       content.innerHTML = image + '<div class="poster-shade"></div>' +
         '<div class="poster-copy"><div class="poster-kicker">ANYEE · A LINE TO REMEMBER</div>' +
-        '<h1 class="poster-title">' + escapeHtml(work) + '</h1>' +
+        (work ? '<h1 class="poster-title">' + escapeHtml(work) + '</h1>' : '') +
         '<div class="poster-quote">“' + escapeHtml(item.quote) + '”</div></div>' +
         '<div class="poster-footer">' + (role ? '<span class="poster-role">' + escapeHtml(role) + '</span>' : '') +
         '<span class="poster-actions">' + notionLink + nextControl + '</span></div>';
