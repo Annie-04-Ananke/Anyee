@@ -2,8 +2,22 @@
   "ok": true,
   "source": "notion",
   "dataSourceName": "台词𝑳𝒊𝒏𝒆𝒔",
-  "retrievedAt": "2026-12-09T00:18:39.816Z",
+  "retrievedAt": "2026-12-09T00:19:08.096Z",
   "count": 20,
+  "_diagnostics": {
+    "句子": {
+      "type": "title",
+      "keys": [
+        "id",
+        "type",
+        "title"
+      ],
+      "innerKeys": [
+        "0"
+      ],
+      "arrayLength": 1
+    }
+  },
   "items": [
     {
       "id": "35b481e6-bf6e-8027-a73b-fcbbef52940b",
