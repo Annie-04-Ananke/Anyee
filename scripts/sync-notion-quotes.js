@@ -60,80 +60,6 @@ async function findCachedImage(pageId) {
   return match ? `./assets/quotes/${match}` : "";
 }
 
-async function cacheNotionImage(pageId, imageUrl) {
-  if (!imageUrl) return "";
-  // Notion-hosted file URLs are signed and expire quickly. Download them
-  // during the sync and serve a stable same-origin copy from GitHub Pages.
-  // If a refresh fails, retain the previously cached copy rather than
-  // dropping a working image because of a temporary network problem.
-  let parsed;
-  try { parsed = new URL(imageUrl); } catch { return await findCachedImage(pageId); }
-  const isNotionFile = parsed.hostname === "prod-files-secure.s3.us-west-2.amazonaws.com" ||
-    parsed.hostname.endsWith(".amazonaws.com") && parsed.searchParams.has("X-Amz-Expires");
-  if (!isNotionFile) return imageUrl;
-
-  const response = await fetch(imageUrl);
-  if (!response.ok) {
-    console.warn(`Image download failed for ${pageId}: HTTP ${response.status}`);
-    return await findCachedImage(pageId);
-  }
-  const contentType = (response.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
-  const extensions = {
-    "image/jpeg":"jpg",
-    "image/png":"png",
-    "image/webp":"webp",
-    "image/gif":"gif",
-    "image/avif":"avif"
-  };
-  const bytes = Buffer.from(await response.arrayBuffer());
-  if (!bytes.length || bytes.length > 12 * 1024 * 1024) {
-    console.warn(`Skipping empty or oversized image for ${pageId}`);
-    return await findCachedImage(pageId);
-  }
-
-  // Some Notion file responses return a generic "image" content type.
-  // Detect the actual format from the file signature in that case.
-  let extension = extensions[contentType];
-  if (!extension) {
-    if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) extension = "jpg";
-    else if (bytes.length >= 8 && bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) extension = "png";
-    else if (bytes.length >= 6 && /^GIF8[79]a$/.test(bytes.subarray(0, 6).toString("ascii"))) extension = "gif";
-    else if (bytes.length >= 12 && bytes.subarray(0, 4).toString("ascii") === "RIFF" && bytes.subarray(8, 12).toString("ascii") === "WEBP") extension = "webp";
-    else if (bytes.length >= 12 && bytes.subarray(4, 8).toString("ascii") === "ftyp" && /^(avif|avis)$/.test(bytes.subarray(8, 12).toString("ascii"))) extension = "avif";
-  }
-  if (!extension) {
-    console.warn(`Skipping unsupported image type for ${pageId}: ${contentType || "unknown"}`);
-    return await findCachedImage(pageId);
-  }
-  const relativePath = `assets/quotes/${pageId}.${extension}`;
-  const targetPath = path.join(process.cwd(), relativePath);
-  await fs.mkdir(path.dirname(targetPath), { recursive: true });
-  await fs.writeFile(targetPath, bytes);
-  return `./${relativePath}`;
-}
-
-async function removeOrphanedCachedImages(usedImagePaths) {
-  const directory = path.join(process.cwd(), "assets", "quotes");
-  let entries = [];
-  try { entries = await fs.readdir(directory, { withFileTypes: true }); } catch (error) {
-    if (error.code === "ENOENT") return 0;
-    throw error;
-  }
-
-  // Only remove files created by this sync script (Notion page UUID + image extension).
-  const ownedImageName = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png|webp|gif|avif)$/i;
-  let removed = 0;
-  for (const entry of entries) {
-    if (!entry.isFile() || !ownedImageName.test(entry.name)) continue;
-    const relativePath = `assets/quotes/${entry.name}`;
-    if (usedImagePaths.has(relativePath)) continue;
-    await fs.unlink(path.join(directory, entry.name));
-    removed++;
-    console.log(`Removed orphaned cached image: ${relativePath}`);
-  }
-  return removed;
-}
-
 async function retrievePage(pageId) {
   const response = await fetch(`https://api.notion.com/v1/pages/${pageId}`, {
     headers: {
@@ -187,8 +113,10 @@ async function main() {
       }
       const quote = readText(props[PROPERTIES.quote]).trim();
       if (!quote) continue;
-      const sourceImage = readImage(props[PROPERTIES.image]);
-      const image = await cacheNotionImage(page.id, sourceImage);
+      // Cloudflare Worker serves Notion images dynamically.
+      // Keep an already-existing local copy only as a temporary fallback.
+      // Never download new photos into GitHub during synchronization.
+      const image = await findCachedImage(page.id);
       items.push({
         id: page.id,
         quote,
@@ -202,15 +130,8 @@ async function main() {
     cursor = payload.has_more ? payload.next_cursor : null;
   } while (cursor);
 
-  // Cleanup runs only after every Notion query page and full page retrieval
-  // completed successfully. Failed image refreshes retain the prior cache.
-  const usedImagePaths = new Set(
-    items
-      .filter(item => item.image.startsWith("./assets/quotes/"))
-      .map(item => item.image.replace(/^\.\//, ""))
-  );
-  const removedImages = await removeOrphanedCachedImages(usedImagePaths);
-  console.log(`Removed ${removedImages} orphaned cached image(s).`);
+  // Existing cached photos are deliberately preserved.
+  // This sync neither downloads new photos nor deletes old image files.
 
   const output = {
     ok: true,
@@ -227,7 +148,7 @@ async function main() {
   const withRole = items.filter(item => item.role).length;
   const withImage = items.filter(item => item.image).length;
   console.log(`Synced ${items.length} quotes (work: ${withWork}, role: ${withRole}, image: ${withImage}) to data/quotes.json`);
-  console.log("Image cleanup completed only after the full Notion query succeeded.");
+  console.log("GitHub image downloads and automatic image deletion are disabled.");
 }
 
 main().catch(error => { console.error(error); process.exit(1); });
