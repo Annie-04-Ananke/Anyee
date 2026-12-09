@@ -6,12 +6,27 @@
 <meta name="theme-color" content="#f4f1e9">
 <title>Anyee · Notion 摘录</title>
 <style>
-:root{--paper:#f5f1e9;--ink:#302d29;--muted:#8f8a80;--accent:#6e8878;--line:#ded8ce;--panel:#fffdf8}
+:root{--paper:#f5f1e9;--ink:#302d29;--muted:#8f8a80;--accent:#6e8878;--line:#ded8ce;--panel:#fffdf8;--quote-font:Georgia,"Songti SC","Noto Serif SC",serif}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:transparent;color:var(--ink);font-family:Georgia,"Songti SC","Noto Serif SC",serif}
 body{padding:10px}
 .widget{width:100%;max-width:760px;margin:auto;border:1px solid var(--line);border-radius:18px;background:var(--paper);padding:18px 20px 14px;box-shadow:0 8px 28px rgba(42,35,26,.08);overflow:hidden}
-.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.top-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.settings{margin:0 0 14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.28);padding:9px 11px}
+.settings summary{cursor:pointer;list-style:none;font:11px Arial,sans-serif;color:var(--muted)}
+.settings summary::-webkit-details-marker{display:none}
+.settings-grid{display:flex;gap:12px;flex-wrap:wrap;padding-top:10px}
+.setting{display:flex;align-items:center;gap:6px;font:11px Arial,"Noto Sans SC",sans-serif;color:var(--muted)}
+.setting select{max-width:150px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:14px;padding:6px 8px;font-size:11px}
+.widget.rose{--paper:#f3e7e7;--ink:#513d42;--muted:#9a7d82;--line:#e1cfd1}
+.widget.rose .card{background:#ead6d9}
+.widget.blue{--paper:#e8eef2;--ink:#354653;--muted:#7d929e;--line:#cddbe2}
+.widget.blue .card{background:#d8e4e9}
+.widget.lavender{--paper:#eeeaf4;--ink:#494255;--muted:#8c829e;--line:#d9d2e4}
+.widget.lavender .card{background:#e1daeb}
+.widget.dark .settings{background:rgba(255,255,255,.04)}
+.quote{font-family:var(--quote-font)}
 .brand{font:11px/1.2 Arial,sans-serif;letter-spacing:2px;color:var(--muted)}
 .frequency{border:1px solid var(--line);background:rgba(255,255,255,.5);border-radius:18px;padding:6px 9px;font:11px Arial,sans-serif;color:#68645d;max-width:125px}
 .card{position:relative;min-height:190px;border-radius:12px;background:#e9e2d5;padding:25px 23px 18px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
@@ -40,12 +55,38 @@ body{padding:10px}
 <div class="widget" id="widget">
   <div class="top">
     <div class="brand">ANYEE · A LINE TO REMEMBER</div>
+    <div class="top-actions">
     <select class="frequency" id="frequency" aria-label="展示频率">
       <option value="refresh">每次刷新随机</option>
       <option value="hourly">每小时更换</option>
       <option value="daily">每日更换</option>
     </select>
+    </div>
   </div>
+  <details class="settings" id="settings">
+    <summary>外观设置 · 颜色与字体</summary>
+    <div class="settings-grid">
+      <label class="setting">配色
+        <select id="themeSelect" aria-label="选择配色">
+          <option value="paper">奶油纸色</option>
+          <option value="sage">鼠尾草绿</option>
+          <option value="rose">雾感豆沙粉</option>
+          <option value="blue">雾霾蓝</option>
+          <option value="lavender">灰调薰衣草</option>
+          <option value="dark">深夜蓝灰</option>
+        </select>
+      </label>
+      <label class="setting">字体
+        <select id="fontSelect" aria-label="选择字体">
+          <option value="serif">宋体 / 衬线</option>
+          <option value="kai">楷体</option>
+          <option value="sans">黑体 / 无衬线</option>
+          <option value="rounded">圆润字体</option>
+          <option value="elegant">优雅衬线</option>
+        </select>
+      </label>
+    </div>
+  </details>
   <div id="content" class="card">
     <div class="error">正在读取你的摘录……</div>
   </div>
@@ -67,11 +108,44 @@ body{padding:10px}
   var status = document.getElementById("status");
   var nextButton = document.getElementById("next");
   var frequencySelect = document.getElementById("frequency");
+  var themeSelect = document.getElementById("themeSelect");
+  var fontSelect = document.getElementById("fontSelect");
   var items = [];
   var current = null;
 
-  if (theme === "dark") root.classList.add("dark");
-  if (theme === "sage") root.classList.add("sage");
+  var allowedThemes = ["paper","sage","rose","blue","lavender","dark"];
+  var allowedFonts = ["serif","kai","sans","rounded","elegant"];
+  var savedTheme = localStorage.getItem("anyee-quote-theme");
+  var savedFont = localStorage.getItem("anyee-quote-font");
+  if (allowedThemes.indexOf(savedTheme) >= 0) theme = savedTheme;
+  var font = allowedFonts.indexOf(savedFont) >= 0 ? savedFont : "serif";
+
+  function applyAppearance() {
+    allowedThemes.forEach(function (name) { root.classList.remove(name === "paper" ? "paper-theme" : name); });
+    if (theme !== "paper") root.classList.add(theme);
+    var fontMap = {
+      serif: 'Georgia,"Songti SC","Noto Serif SC",serif',
+      kai: '"Kaiti SC","STKaiti","KaiTi",serif',
+      sans: 'Arial,"Noto Sans SC","Microsoft YaHei",sans-serif',
+      rounded: '"Arial Rounded MT Bold","YouYuan","幼圆",sans-serif',
+      elegant: '"Baskerville","Times New Roman","Songti SC",serif'
+    };
+    root.style.setProperty("--quote-font", fontMap[font]);
+    themeSelect.value = theme;
+    fontSelect.value = font;
+  }
+  applyAppearance();
+
+  themeSelect.addEventListener("change", function () {
+    theme = themeSelect.value;
+    localStorage.setItem("anyee-quote-theme", theme);
+    applyAppearance();
+  });
+  fontSelect.addEventListener("change", function () {
+    font = fontSelect.value;
+    localStorage.setItem("anyee-quote-font", font);
+    applyAppearance();
+  });
   if (["refresh","hourly","daily"].indexOf(initialFrequency) < 0) initialFrequency = "daily";
   frequencySelect.value = initialFrequency;
 
