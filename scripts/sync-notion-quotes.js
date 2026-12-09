@@ -49,6 +49,20 @@ function readImage(property) {
   return file.external?.url || file.file?.url || file.url || "";
 }
 
+async function retrievePage(pageId) {
+  const response = await fetch(`https://api.notion.com/v1/pages/${pageId}`, {
+    headers: {
+      Authorization: `Bearer ${TOKEN}`,
+      "Notion-Version": NOTION_VERSION
+    }
+  });
+  const payload = await response.json();
+  if (!response.ok) {
+    throw new Error(`Notion page retrieve ${response.status}: ${payload.message || payload.code || "request failed"}`);
+  }
+  return payload;
+}
+
 async function main() {
   const items = [];
   let cursor;
@@ -69,7 +83,10 @@ async function main() {
     if (!response.ok) {
       throw new Error(`Notion API ${response.status}: ${payload.message || payload.code || "request failed"}`);
     }
-    for (const page of payload.results || []) {
+    for (const queriedPage of payload.results || []) {
+      // Data-source query currently returns only the title property for this
+      // integration, so retrieve each page to obtain its complete properties.
+      const page = await retrievePage(queriedPage.id);
       const props = page.properties || {};
       if (!propertyDiagnostics) {
         propertyDiagnostics = Object.fromEntries(
@@ -104,7 +121,6 @@ async function main() {
     dataSourceName: "台词𝑳𝒊𝒏𝒆𝒔",
     retrievedAt: new Date().toISOString(),
     count: items.length,
-    _diagnostics: propertyDiagnostics,
     items
   };
   const target = path.join(process.cwd(), "data", "quotes.json");
