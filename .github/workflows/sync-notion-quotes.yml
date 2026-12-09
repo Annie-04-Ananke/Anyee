@@ -1,6 +1,9 @@
 name: Sync Notion quotes
 
 on:
+  push:
+    paths:
+      - '.github/workflows/sync-notion-quotes.yml'
   workflow_dispatch:
   schedule:
     - cron: "17 * * * *"
