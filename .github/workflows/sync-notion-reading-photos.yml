@@ -1,0 +1,43 @@
+name: Sync Notion reading photos
+
+on:
+  push:
+    paths:
+      - '.github/workflows/sync-notion-reading-photos.yml'
+      - 'scripts/sync-notion-reading-photos.js'
+  workflow_dispatch:
+  schedule:
+    - cron: "41 2 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: notion-reading-photos-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Sync reading-note photos from Notion
+        env:
+          NOTION_TOKEN: \${{ secrets.NOTION_TOKEN }}
+        run: node scripts/sync-notion-reading-photos.js
+      - name: Publish photo data and images
+        run: |
+          git add data/reading-photos.json assets/reading-photos
+          if git diff --cached --quiet; then
+            echo "No photo changes to publish."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: sync Notion reading photos"
+          git push
