@@ -143,7 +143,21 @@ body{padding:7px}
   let items=[],index=0,flipped=false,activeDay="";
   const params=new URLSearchParams(location.search),slot=params.get("slot")||"reading-notes";
   const dayKey=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
-  function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+  function photoIdentity(item){return String(item.id||item.image||item.url||item.title||item.alt||"");}
+  function chooseDailyPhoto(){
+    if(!items.length)return 0;
+    const key="anyee-photo-pick-"+slot+"-"+dayKey();
+    const recentKey="anyee-photo-recent-"+slot;
+    try{const savedId=localStorage.getItem(key);if(savedId){const savedIndex=items.findIndex(item=>photoIdentity(item)===savedId);if(savedIndex>=0)return savedIndex;}}catch(e){}
+    let recent=[];
+    try{recent=JSON.parse(localStorage.getItem(recentKey)||"[]");if(!Array.isArray(recent))recent=[];}catch(e){}
+    let pool=items.map((item,i)=>({item,i})).filter(entry=>!recent.includes(photoIdentity(entry.item)));
+    if(!pool.length)pool=items.map((item,i)=>({item,i}));
+    const chosen=pool[Math.floor(Math.random()*pool.length)];
+    const identity=photoIdentity(chosen.item);
+    try{localStorage.setItem(key,identity);localStorage.setItem(recentKey,JSON.stringify([identity,...recent.filter(id=>id!==identity)].slice(0,Math.min(5,items.length-1))));}catch(e){}
+    return chosen.i;
+  }
   function safe(value){return String(value??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
   const themes={
     "morandi-sage":{panel:"#DCE2D8",text:"#536052",accent:"#84917F",paper:"#E5E8DF"},
@@ -211,8 +225,8 @@ body{padding:7px}
     if(!data.ok)throw new Error(data.message||"照片同步尚未完成");
     items=Array.isArray(data.items)?data.items:[];
     if(!items.length){render();return}
-    activeDay=dayKey();index=hash(slot+"|"+activeDay)%items.length;render();
-    setInterval(()=>{const today=dayKey();if(today!==activeDay){activeDay=today;index=hash(slot+"|"+activeDay)%items.length;render()}},60000);
+    activeDay=dayKey();index=chooseDailyPhoto();render();
+    setInterval(()=>{const today=dayKey();if(today!==activeDay){activeDay=today;index=chooseDailyPhoto();render()}},60000);
   }).catch(err=>{stage.innerHTML='<div class="error">'+safe(err.message)+'。请检查 Cloudflare Worker 的札记照片读取权限。</div>';toolbar.hidden=true;dots.hidden=true;footer.hidden=true});
 })();
 </script>
