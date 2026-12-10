@@ -1,6 +1,7 @@
 name = "anyee-notion-widget"
 main = "src/index.js"
 compatibility_date = "2026-12-09"
+workers_dev = true
 
 [vars]
 NOTION_VERSION = "2026-12-01"
