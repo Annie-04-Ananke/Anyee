@@ -148,7 +148,20 @@ async function getPageImageUrl(page, env) {
   // Only use the image explicitly assigned to this record's own "配图" property.
   // Never infer a poster from images embedded in the page body.
   const names = propertyNames(env);
-  return imageFromProperty(page.properties?.[names.image]);
+  let imageProperty = page.properties?.[names.image];
+
+  // Some Notion API responses key page properties by their schema IDs.
+  if (!imageProperty) {
+    const dataSource = await notionFetch(
+      "https://api.notion.com/v1/data_sources/" +
+        encodeURIComponent(env.NOTION_DATA_SOURCE_ID),
+      env
+    );
+    const imagePropertyId = dataSource.properties?.[names.image]?.id;
+    if (imagePropertyId) imageProperty = page.properties?.[imagePropertyId];
+  }
+
+  return imageFromProperty(imageProperty);
 }
 
 function isAllowedNotionImageUrl(rawUrl) {
