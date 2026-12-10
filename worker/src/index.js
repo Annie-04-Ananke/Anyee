@@ -35,7 +35,7 @@ const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Private-Network": "true",
   "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS",
-  "Access-Control-Allow-Headers": "Accept, Content-Type, Origin",
+  "Access-Control-Allow-Headers": "Accept, Content-Type, Origin, X-Requested-With, Cache-Control, Pragma",
   "Access-Control-Expose-Headers": "Content-Type, Cache-Control, X-Content-Type-Options",
   "Access-Control-Max-Age": "86400",
   "Cross-Origin-Resource-Policy": "cross-origin",
@@ -62,7 +62,7 @@ function withCors(response) {
 
 function cfg(env) {
   return {
-    notionVersion: env.NOTION_VERSION || CONFIG.notionVersion,
+    notionVersion: CONFIG.notionVersion,
     quoteId: env.NOTION_DATA_SOURCE_ID || CONFIG.quoteDatabaseOrSourceId,
     journalId: env.JOURNAL_DATA_SOURCE_ID || CONFIG.journalDatabaseOrSourceId,
     quoteProperty: env.QUOTE_PROPERTY || CONFIG.quoteProperty,
@@ -361,7 +361,9 @@ async function getQuotes(env, origin) {
       quote,
       work,
       role,
-      image: sourceImage ? imageEndpoint(origin, "/public/image/", page.id) : "",
+      image: sourceImage && allowedNotionFileUrl(sourceImage)
+        ? imageEndpoint(origin, "/public/image/", page.id)
+        : "",
       notionUrl: page.url || "",
       createdTime: page.created_time || ""
     });
@@ -691,8 +693,15 @@ async function cachedJson(request, keyName, create) {
 
   const response = await create();
   if (response.ok) {
-    const copy = response.clone();
-    copy.headers.set("Cache-Control", "public, max-age=" + CONFIG.jsonCacheSeconds);
+    // Build a fresh Response rather than mutating cloned response headers;
+    // this avoids immutable-header failures on some Workers runtimes.
+    const headers = new Headers(response.headers);
+    headers.set("Cache-Control", "public, max-age=" + CONFIG.jsonCacheSeconds);
+    const copy = new Response(response.clone().body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers
+    });
     await cachePut(key, copy);
   }
   return withCors(response);
@@ -713,13 +722,11 @@ async function handle(request, env) {
   const url = new URL(request.url);
 
   if (request.method === "OPTIONS") {
-    return new Response(null, {
-      status: 204,
-      headers: {
-        ...CORS,
-        "Content-Length": "0"
-      }
-    });
+    const headers = new Headers(CORS);
+    const requestedHeaders = request.headers.get("Access-Control-Request-Headers");
+    if (requestedHeaders) headers.set("Access-Control-Allow-Headers", requestedHeaders);
+    headers.set("Content-Length", "0");
+    return new Response(null, { status: 204, headers });
   }
   if (request.method !== "GET" && request.method !== "HEAD") return json({ ok: false, error: "method_not_allowed" }, 405);
 
