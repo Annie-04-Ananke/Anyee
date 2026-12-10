@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5efe4">
+<title>Anyee · 书影音花园</title>
+<style>
+:root{--bg:#f5efe4;--paper:#fffaf1;--ink:#665d56;--muted:#9b8f83;--line:#e8dccb;--accent:#a99b88;--accent2:#c8b8a6;--shadow:rgba(111,91,73,.10);--flower:#a99ab2;--leaf:#9aa58c}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:"Noto Serif SC","Songti SC",serif;transition:background .35s,color .35s;overflow-x:hidden}
+body[data-theme="morandi"]{--bg:#e9e7e1;--paper:#f7f5ef;--ink:#62645f;--muted:#92938b;--line:#d9d8cf;--accent:#9da69d;--accent2:#b8b4a8;--shadow:rgba(67,75,68,.10);--flower:#a6a0b1;--leaf:#89998c}
+body[data-theme="rococo"]{--bg:#f4eaf0;--paper:#fff8fb;--ink:#78616e;--muted:#aa8f9e;--line:#ead6e1;--accent:#c49caf;--accent2:#d8b9c9;--shadow:rgba(132,91,116,.12);--flower:#b58aa8;--leaf:#9ba88e}
+.page{width:min(920px,calc(100% - 36px));margin:0 auto;padding:30px 0 0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{font-family:Georgia,serif;font-size:15px;letter-spacing:.22em;color:var(--muted)}
+.theme-wrap{display:flex;align-items:center;gap:8px;font-family:system-ui,sans-serif;font-size:12px;color:var(--muted)}
+select{border:1px solid var(--line);border-radius:30px;background:var(--paper);color:var(--ink);padding:9px 30px 9px 13px;font:inherit;outline:none}
+.hero{text-align:center;padding:66px 12px 42px}
+.eyebrow{font-family:Georgia,serif;letter-spacing:.28em;font-size:11px;color:var(--muted);text-transform:uppercase}
+h1{font-size:clamp(30px,6vw,46px);font-weight:400;letter-spacing:.12em;margin:17px 0 12px}
+.subtitle{font-size:13px;letter-spacing:.12em;color:var(--muted);line-height:2}
+.ornament{display:flex;align-items:center;justify-content:center;gap:13px;margin:24px auto 0;color:var(--accent2);font-size:17px}
+.ornament:before,.ornament:after{content:"";width:54px;height:1px;background:var(--line)}
+.nav-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0 auto 56px;max-width:760px}
+.nav-card{position:relative;display:flex;align-items:center;gap:17px;min-height:116px;padding:22px 24px;text-decoration:none;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:5px;box-shadow:0 8px 26px var(--shadow);transition:transform .25s,box-shadow .25s,border-color .25s;overflow:hidden}
+.nav-card:after{content:"";position:absolute;right:-24px;bottom:-35px;width:105px;height:105px;border:1px solid var(--line);border-radius:50%;opacity:.6}
+.nav-card:hover{transform:translateY(-4px);box-shadow:0 13px 30px var(--shadow);border-color:var(--accent2)}
+.symbol{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;color:var(--accent);font-size:22px}
+.card-copy{min-width:0}
+.card-title{font-size:17px;letter-spacing:.08em;margin:0 0 7px;font-weight:400}
+.card-note{font-family:system-ui,sans-serif;font-size:11px;letter-spacing:.05em;color:var(--muted)}
+.arrow{margin-left:auto;color:var(--accent2);font-size:18px;position:relative;z-index:1}
+.footer{position:relative;margin:0 calc((100vw - min(920px,100vw - 36px))/ -2);min-height:190px;display:flex;align-items:flex-end;justify-content:center;padding:0 20px 26px;overflow:hidden;color:var(--muted);font-size:11px;letter-spacing:.15em}
+.footer svg{position:absolute;left:0;bottom:0;width:100%;height:165px;pointer-events:none}
+.footer-note{position:relative;z-index:1;background:var(--bg);padding:5px 14px}
+@media(max-width:600px){.page{padding-top:22px}.hero{padding:54px 8px 32px}.nav-grid{grid-template-columns:1fr;gap:12px;margin-bottom:42px}.nav-card{min-height:96px;padding:17px 19px}.footer{min-height:160px}.footer svg{height:140px}}
+</style>
+</head>
+<body data-theme="cream">
+<main class="page">
+  <header class="top">
+    <div class="brand">ANYEE · PRIVATE LIBRARY</div>
+    <label class="theme-wrap" for="theme">主题
+      <select id="theme" aria-label="更换主题颜色">
+        <option value="cream">奶油白</option>
+        <option value="morandi">莫兰迪</option>
+        <option value="rococo">洛可可</option>
+      </select>
+    </label>
+  </header>
+  <section class="hero">
+    <div class="eyebrow">A LITTLE GARDEN OF STORIES</div>
+    <h1>书影音花园</h1>
+    <div class="subtitle">收藏喜欢的声音、影像与文字<br>在这里，慢慢翻阅自己的热爱</div>
+    <div class="ornament">✧　❀　✧</div>
+  </section>
+  <nav class="nav-grid" aria-label="书影音工具导航">
+    <a class="nav-card" href="https://annie-04-ananke.github.io/cream-audio-player/" target="_blank" rel="noopener">
+      <span class="symbol">♫</span><span class="card-copy"><span class="card-title">音乐播放器</span><span class="card-note">A SOFT MELODY</span></span><span class="arrow">↗</span>
+    </a>
+    <a class="nav-card" href="https://annie-04-ananke.github.io/Anyee/photo-widget.html" target="_blank" rel="noopener">
+      <span class="symbol">❀</span><span class="card-copy"><span class="card-title">札记照片墙</span><span class="card-note">FRAGMENTS OF DAYS</span></span><span class="arrow">↗</span>
+    </a>
+    <a class="nav-card" href="https://annie-04-ananke.github.io/Anyee/widget.html" target="_blank" rel="noopener">
+      <span class="symbol">❝</span><span class="card-copy"><span class="card-title">影视台词</span><span class="card-note">LINES TO REMEMBER</span></span><span class="arrow">↗</span>
+    </a>
+    <a class="nav-card" href="https://annie-04-ananke.github.io/Anyee/index.html" target="_blank" rel="noopener">
+      <span class="symbol">⌑</span><span class="card-copy"><span class="card-title">书影音摘录</span><span class="card-note">WORDS &amp; SCENES</span></span><span class="arrow">↗</span>
+    </a>
+  </nav>
+</main>
+<footer class="footer">
+  <svg viewBox="0 0 1200 180" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <g fill="none" stroke="var(--leaf)" stroke-width="1.5" opacity=".8">
+      <path d="M0 178 C90 130 105 88 120 25 M45 151 C15 122 14 100 19 84 M77 119 C111 112 126 91 132 72 M1200 180 C1115 135 1100 88 1082 22 M1150 151 C1180 123 1186 100 1181 82 M1110 116 C1078 109 1065 88 1058 68"/>
+      <path d="M0 180 C160 160 220 176 350 164 M1200 180 C1040 160 980 176 850 164" opacity=".45"/>
+    </g>
+    <g fill="var(--flower)" stroke="var(--flower)" stroke-width="1" opacity=".9">
+      <g transform="translate(120 34)"><path d="M0 0 C-17 -18 -23 -3 -8 7 C-25 16 -12 28 1 12 C14 28 27 16 9 7 C25 -7 14 -20 0 0Z" fill-opacity=".35"/><circle r="3" fill="#d7c49c" stroke="none"/></g>
+      <g transform="translate(132 73) scale(.72)"><path d="M0 0 C-17 -18 -23 -3 -8 7 C-25 16 -12 28 1 12 C14 28 27 16 9 7 C25 -7 14 -20 0 0Z" fill-opacity=".35"/><circle r="3" fill="#d7c49c" stroke="none"/></g>
+      <g transform="translate(1080 30)"><path d="M0 0 C-17 -18 -23 -3 -8 7 C-25 16 -12 28 1 12 C14 28 27 16 9 7 C25 -7 14 -20 0 0Z" fill-opacity=".35"/><circle r="3" fill="#d7c49c" stroke="none"/></g>
+      <g transform="translate(1058 72) scale(.7)"><path d="M0 0 C-17 -18 -23 -3 -8 7 C-25 16 -12 28 1 12 C14 28 27 16 9 7 C25 -7 14 -20 0 0Z" fill-opacity=".35"/><circle r="3" fill="#d7c49c" stroke="none"/></g>
+    </g>
+    <g fill="var(--leaf)" opacity=".8"><ellipse cx="48" cy="132" rx="16" ry="6" transform="rotate(28 48 132)"/><ellipse cx="91" cy="93" rx="17" ry="6" transform="rotate(-25 91 93)"/><ellipse cx="1150" cy="130" rx="16" ry="6" transform="rotate(-28 1150 130)"/><ellipse cx="1107" cy="91" rx="17" ry="6" transform="rotate(25 1107 91)"/></g>
+  </svg>
+  <div class="footer-note">WITH LOVE, IN EVERY LITTLE DETAIL · ANYEE</div>
+</footer>
+<script>
+const theme=document.getElementById('theme');
+const saved=localStorage.getItem('anyee-portal-theme');
+if(saved && ['cream','morandi','rococo'].includes(saved)){document.body.dataset.theme=saved;theme.value=saved;}
+theme.addEventListener('change',()=>{document.body.dataset.theme=theme.value;localStorage.setItem('anyee-portal-theme',theme.value);});
+</script>
+</body>
+</html>
