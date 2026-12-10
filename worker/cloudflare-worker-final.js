@@ -513,7 +513,7 @@ async function proxyImage(request, env, id, kind) {
   }
 
   if (!sourceUrl || !allowedNotionFileUrl(sourceUrl)) {
-    return json({ ok: false, error: "image_file_unavailable", message: "Notion 图片文件不存在，或图片地址不是受支持的 Notion 文件地址。" }, 404);
+    return json({ ok: false, error: "image_file_unavailable", message: "Notion 图片文件不存在，或图片地址不是安全的公开 HTTPS 地址。" }, 404);
   }
 
   const upstream = await fetchPublicImage(sourceUrl);
