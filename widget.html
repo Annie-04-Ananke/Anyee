@@ -678,7 +678,7 @@ body{padding:8px}
       var image2 = imageUrl ? '<img class="poster-photo" src="' + escapeHtml(imageUrl) + '" alt="" loading="eager">' : "";
       content.innerHTML = image2 + '<div class="poster2-shade"></div><div class="poster2-copy">' +
         '<div class="poster2-kicker">ANYEE · A LINE TO REMEMBER</div>' +
-        '<h2 class="poster2-title">' + escapeHtml((work || "未命名").replace(/^[《〈]+\s*/, "").replace(/\s*[》〉]+$/, "")) + '</h2>' +
+        '<h2 class="poster2-title">' + escapeHtml("《" + (work || "未命名").replace(/^[《〈]+\s*/, "").replace(/\s*[》〉]+$/, "") + "》") + '</h2>' +
         '<div class="poster2-quote">“' + escapeHtml(item.quote) + '”</div></div>' +
         '<div class="poster2-footer"><span class="poster2-role">' + escapeHtml(role) + '</span><span class="poster-actions">' + notionLink + nextControl + '</span></div>';
       var poster2Image = content.querySelector(".poster-photo");
