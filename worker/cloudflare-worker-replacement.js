@@ -111,22 +111,28 @@ async function dataSource(id, env, preferredName) {
 }
 
 function richText(value) {
-  return Array.isArray(value)
-    ? value.map(x => x?.plain_text || x?.text?.content || "").join("")
-    : "";
+  if (typeof value === "string") return value;
+  if (!Array.isArray(value)) return "";
+  return value.map(x => x?.plain_text || x?.text?.content || x?.content || "").join("");
 }
 
 function prop(properties, schema, name) {
-  return properties?.[name] || (schema?.[name]?.id ? properties?.[schema[name].id] : null);
+  if (properties?.[name]) return properties[name];
+  const id = schema?.[name]?.id;
+  if (id && properties?.[id]) return properties[id];
+  const match = Object.values(properties || {}).find(x => x?.name === name);
+  return match || null;
 }
 
 function plain(property) {
   if (!property) return "";
   if (property.title) return richText(property.title);
   if (property.rich_text) return richText(property.rich_text);
+  if (property.text !== undefined) return richText(property.text);
+  if (typeof property.select === "string") return property.select;
   if (property.select?.name) return property.select.name;
   if (property.status?.name) return property.status.name;
-  if (property.multi_select) return property.multi_select.map(x => x.name).filter(Boolean).join("、");
+  if (property.multi_select) return property.multi_select.map(x => typeof x === "string" ? x : x?.name).filter(Boolean).join("、");
   if (typeof property.number === "number") return String(property.number);
   if (typeof property.url === "string") return property.url;
   if (property.formula) {
@@ -138,6 +144,10 @@ function plain(property) {
     return typeof r.number === "number" ? String(r.number) :
       Array.isArray(r.array) ? r.array.map(plain).filter(Boolean).join("、") : r.date?.start || "";
   }
+  const value = property[property.type];
+  if (typeof value === "string") return value;
+  if (Array.isArray(value)) return richText(value) || value.map(x => x?.name || "").filter(Boolean).join("、");
+  if (value && typeof value === "object") return value.name || value.string || value.url || "";
   return "";
 }
 
@@ -148,6 +158,8 @@ function fileUrl(value) {
     return "";
   }
   if (typeof value === "string") return value.startsWith("https://") ? value : "";
+  if (value.type === "file" && value.file?.url) return value.file.url;
+  if (value.type === "external" && value.external?.url) return value.external.url;
   return value.file?.url || value.external?.url || value.url || "";
 }
 
