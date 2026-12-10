@@ -205,11 +205,18 @@ async function queryNotion(env, origin) {
     const body = { page_size: 100 };
     if (cursor) body.start_cursor = cursor;
 
-    // Do not send filter_properties here. Notion expects property IDs,
-    // not display names; omitting it returns all configured properties.
-    const payload = await notionFetch(
+    // Notion-Version 2026-12-01 returns only the title property from
+    // data-source query results unless filter_properties is explicitly set.
+    // Request every property used by this widget (names are accepted here).
+    const queryUrl = new URL(
       "https://api.notion.com/v1/data_sources/" +
-        encodeURIComponent(env.NOTION_DATA_SOURCE_ID) + "/query",
+        encodeURIComponent(env.NOTION_DATA_SOURCE_ID) + "/query"
+    );
+    for (const propertyName of Object.values(names)) {
+      queryUrl.searchParams.append("filter_properties", propertyName);
+    }
+    const payload = await notionFetch(
+      queryUrl.toString(),
       env,
       { method: "POST", body: JSON.stringify(body) }
     );
