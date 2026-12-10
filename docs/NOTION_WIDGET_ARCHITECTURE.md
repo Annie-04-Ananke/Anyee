@@ -1,82 +1,73 @@
-# Anyee Notion 动态摘录小部件
+# Anyee Notion 小部件架构
 
-## 数据来源
+Anyee 使用 GitHub Pages 托管前端，Cloudflare Worker 安全读取 Notion，并短期缓存 JSON 和图片。Notion Token 只保存在 Worker Secret 中，不写入网页或 GitHub。
 
-Notion 数据库：**台词𝑳𝒊𝒏𝒆𝒔**
+## 影视台词展览
 
-Data Source ID：`27f481e6-bf6e-8104-89c7-000b77108455`
+- 前端：`widget.html`
+- Notion 数据源：`台词𝑳𝒊𝒏𝒆𝒔`
+- Data Source ID：`27f481e6-bf6e-8104-89c7-000b77108455`
+- API：`/public/api/quotes`
+- 图片代理：`/public/image/{Notion page id}`
 
 字段映射：
 
-| Notion 属性 | 类型 | 小部件用途 |
-|---|---|---|
-| `句子` | title | 台词正文 |
-| `剧名` | text / rich_text | 作品名称 |
-| `角色` | select | 角色名称 |
-| `配图` | files | 可选配图 |
-| 页面 URL | 系统字段 | 返回 Notion 原始记录 |
+| Notion 属性 | 用途 |
+|---|---|
+| `句子` | 台词正文 |
+| `剧名` | 作品名称 |
+| `角色` | 角色名称 |
+| `配图` | 可选配图 |
 
-只读取上述字段，不会修改 Notion 页面或数据库。
+## 札记照片
 
-## 新架构
+- 前端：`photo-widget.html`
+- Notion 数据源：`札记·𝑸𝒖𝒐𝒕𝒆` 下的 `𝑸𝒖𝒐𝒕𝒆` 数据源
+- Data Source ID：`431481e6-bf6e-8099-bbab-000b2b9c87c5`
+- 图书关联属性：`🏰 阅读计划`
+- API：`/public/api/journal-photos`
+- 图片代理：`/public/journal-image/{Notion image block id}`
 
-- 前端：GitHub Pages，`widget.html`。
-- 同步：GitHub Actions，工作流 `.github/workflows/sync-notion-quotes.yml`。
-- 同步脚本：`scripts/sync-notion-quotes.js`。
-- 静态数据：`data/quotes.json`。
-- 频率：每小时自动同步一次，也可在 Actions 页面手动运行。
-- 不需要 Cloudflare Worker、Vercel、Netlify 或独立服务器。
+照片从每条札记页面正文中的 image block 读取，而不是从「阅读计划」表格的封面或文件属性读取。图片 block 的 caption 作为 ALT/说明；没有 caption 时显示关联的图书页面标题。不会自动生成 ALT，也不会向 Notion 新增属性或写入内容。
 
-## 一次性设置
+### 三种展示模式
 
-### 1. Notion Integration
+1. **札记照片**：米白褶皱纸背景；点击照片以 3D 旋转翻页，背面显示 ALT 或图书标题。
+2. **纯照片**：正面无卡片背景；点击照片以 3D 旋转翻页，背面使用协调单色与褶皱纸纹理，并显示 ALT 或图书标题。
+3. **Anyee 手帐**：褶皱纸质手帐布局；点击拍立得照片，说明卡片从侧面滑出；顶部提供「换一张」。
 
-1. 在 Notion Developers 创建 Internal Integration。
-2. 只授予 **Read content** 权限，不需要更新、插入或删除权限。
-3. 在「台词𝑳𝒊𝒏𝒆𝒔」数据源的 Connections / Add connections 中添加该 Integration。
-4. 复制 Integration Secret。不要把它发给 ChatGPT，也不要写入仓库文件。
+三种模式共享同一份照片列表、每日自动选图、手动换图和自定义宽高。展示设置保存在当前浏览器。
 
-### 2. 将 Token 保存到 GitHub Secret
+## Cloudflare Worker
 
-1. 打开 GitHub 仓库 `Annie-04-Ananke/Anyee`。
-2. 进入 Settings → Secrets and variables → Actions。
-3. 点击 New repository secret。
-4. Name 填写 `NOTION_TOKEN`。
-5. Secret 填写 Notion Integration Secret，然后保存。
+Worker 名称：`anyee-notion-widget`
 
-Token 只保存在 GitHub Secret 中，工作流运行时才会读取。
+配置文件：`worker/wrangler.toml`
 
-### 3. 首次运行
+需要在 Cloudflare Worker 的 Secrets 中配置：
 
-1. 打开仓库 Actions。
-2. 选择 **Sync Notion quotes** 工作流。
-3. 点击 Run workflow。
-4. 等待任务显示绿色成功状态。
-5. 成功后，脚本会更新 `data/quotes.json`，并自动提交同步结果。
+- `NOTION_TOKEN`：Notion Integration Secret。只放在 Worker Secret，不要放入 GitHub 源码或前端。
+ 
+`NOTION_DATA_SOURCE_ID` 和 `JOURNAL_DATA_SOURCE_ID` 等数据源 ID 已在 Worker 配置中声明。Integration 必须被分享至台词数据源和「札记·𝑸𝒖𝒐𝒕𝒆」数据源，并具有读取内容权限。
 
-之后工作流每小时自动运行一次。GitHub 的定时任务可能有几分钟延迟；也可以随时手动运行。
+缓存策略：
 
-## 小部件
+- 札记/台词 JSON：短期缓存约 30 秒。
+- 图片代理响应：短期缓存约 300 秒。
+- 缓存用于加速，不是永久图片存储；缓存可由 Cloudflare 自动淘汰。
+- 札记照片不下载到 GitHub，不需要在仓库保存图片副本。
 
-小部件直接读取同仓库的 `data/quotes.json`，无需 API 地址或访问密钥。原有功能保留：
+## Notion Embed 地址
 
-- 每次刷新随机 / 每小时更换 / 每日更换
-- 手动换一条
-- paper / sage / dark 三种主题
-- 显示作品、角色、可选配图
-- 点击返回 Notion 原始记录
+GitHub Pages 发布后使用以下两个独立链接：
 
-GitHub Pages 发布后，独立页面为：
+- 影视台词展览：`https://annie-04-ananke.github.io/Anyee/widget.html`
+- 札记照片：`https://annie-04-ananke.github.io/Anyee/photo-widget.html`
 
-`https://annie-04-ananke.github.io/Anyee/widget.html`
+在 Notion 页面输入 `/embed`，粘贴对应链接即可。
 
-在 Notion 页面使用 `/embed` 嵌入该地址即可。
+## 维护注意
 
-## 隐私与限制
-
-- 数据同步是单向的：Notion → GitHub Pages；不会向 Notion 写入任何内容。
-- `data/quotes.json` 会随 GitHub Pages 对外公开，因此只应同步你愿意公开展示的台词、作品名、角色和配图。
-- Notion Integration Token 不会进入生成的 JSON，也不会进入网页代码。
-- Notion 托管文件的图片 URL 可能有时效；定时同步会刷新图片链接。
-- 同步间隔为每小时，不是实时推送。
-- 如果数据库暂时无法读取，工作流会失败并保留上一次成功的数据文件，不会用空数据覆盖旧内容。
+- 修改前端样式只改对应 HTML 页面，不需要改动另一小部件。
+- 修改 Worker 数据读取逻辑后，需要重新部署 Cloudflare Worker。
+- 请勿重新启用旧的 `sync-notion-reading-photos` 静态下载任务；该任务读取的旧文件属性并不是当前札记照片来源，而且会把图片下载到 GitHub。
