@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f4efe7">
 <title>Anyee · 札记照片</title>
 <style>
-:root{--paper:#f3eee6;--ink:#594d42;--muted:#a4988a;--photo-width:720px;--photo-height:520px;--wrinkle:url("./assets/texture-wrinkled-paper.webp")}
+:root{--paper:#f3eee6;--ink:#594d42;--muted:#a4988a;--photo-width:720px;--photo-height:520px;--wrinkle:url("./assets/texture-wrinkled-paper.webp");--theme-panel:#f8f4ec;--theme-text:#594d42;--theme-accent:#a4988a}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html,body{margin:0;min-height:100%;background:transparent;color:var(--ink);font-family:Georgia,"Songti SC","Noto Serif SC",serif}
 body{padding:7px}
@@ -28,7 +28,7 @@ body{padding:7px}
 .setting{display:flex;flex-direction:column;gap:5px;color:#81776b}
 .setting input,.setting select{width:100%;height:32px;border:1px solid #ddd3c6;border-radius:7px;background:#fffdf8;color:#51483e;padding:4px 7px}
 .setting.wide{grid-column:1/-1}
-.note{margin-top:9px;color:#a3988b;font-size:10px}
+.note{margin-top:9px;color:var(--theme-accent);font-size:10px}
 .stage{position:relative;width:100%;height:var(--photo-height);min-height:160px;display:grid;place-items:center;perspective:1400px;overflow:hidden}
 .widget.pure .top{margin-bottom:3px;height:20px}
 .widget.pure .brand{color:#a79c90;font-size:14px}
@@ -55,20 +55,21 @@ body{padding:7px}
 .count{font-variant-numeric:tabular-nums;opacity:.68}
 .loading,.error{width:100%;padding:32px 12px;text-align:center;color:#9a8e80;font:12px/1.7 Arial,"Noto Sans SC",sans-serif}
 .error{color:#9a7063}
-.handout-scene{position:relative;width:100%;height:100%;min-height:260px;overflow:visible;border-radius:8px}
+.handout-scene{position:relative;width:100%;height:100%;min-height:260px;overflow:hidden;border-radius:8px;background:var(--theme-panel)}
 .handout-scene:before{content:"";position:absolute;inset:0;border-radius:8px;background-image:radial-gradient(ellipse at 18% 14%,rgba(255,255,255,.28),transparent 48%),linear-gradient(120deg,transparent 0 42%,rgba(255,255,255,.19) 42.4%,transparent 43% 70%,rgba(109,88,68,.055) 70.4%,transparent 71%),var(--wrinkle);background-size:auto,auto,cover;opacity:.86}
-.handout-note{position:absolute;z-index:1;left:54%;top:13%;width:39%;height:76%;padding:9% 4% 5%;display:flex;align-items:center;justify-content:center;text-align:center;background-color:rgba(250,247,240,.72);background-image:linear-gradient(rgba(250,247,240,.68),rgba(250,247,240,.68)),var(--wrinkle);background-size:auto,cover;border:1px solid rgba(255,255,255,.74);border-radius:12px;box-shadow:0 5px 15px rgba(64,52,39,.11);transform:rotate(4deg) translateX(-13px) scale(.97);transition:transform .65s cubic-bezier(.2,.72,.18,1),opacity .5s;opacity:.86;overflow:hidden}
-.handout-scene.caption-open .handout-note{transform:rotate(1.5deg) translateX(18px) scale(1);opacity:1}
-.note-decorative{font:clamp(14px,2vw,21px)/1.8 Georgia,"Songti SC",serif;color:#796c5e;letter-spacing:.02em}
-.note-actual{position:absolute;inset:13% 10%;overflow:auto;display:flex;align-items:center;justify-content:center;opacity:0;transform:translateX(-18px);transition:opacity .38s .16s,transform .48s .12s;font:clamp(13px,1.8vw,19px)/1.85 Georgia,"Songti SC","Noto Serif SC",serif;white-space:pre-wrap;overflow-wrap:anywhere;color:#62564a}
-.caption-open .note-decorative{opacity:0;transition:opacity .16s}
+.handout-note{position:absolute;z-index:2;left:100%;top:8%;width:42%;height:84%;padding:8% 4%;display:flex;align-items:center;justify-content:center;text-align:center;background-color:var(--theme-panel);background-image:linear-gradient(rgba(255,255,255,.38),rgba(255,255,255,.38)),var(--wrinkle);background-size:auto,cover;border:1px solid rgba(255,255,255,.74);border-radius:12px;box-shadow:0 5px 15px rgba(64,52,39,.11);transform:translateX(0);transition:transform .62s cubic-bezier(.2,.72,.18,1);overflow:hidden}
+.handout-scene.caption-open .handout-note{transform:translateX(-108%)}
+.note-decorative{display:none}
+.note-actual{position:absolute;inset:10% 8%;overflow:auto;display:flex;align-items:center;justify-content:center;opacity:0;transform:translateX(18px);transition:opacity .3s .2s,transform .4s .15s;font:clamp(13px,1.8vw,19px)/1.85 Georgia,"Songti SC","Noto Serif SC",serif;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--theme-text)}
+.caption-open .note-decorative{display:none}
 .caption-open .note-actual{opacity:1;transform:translateX(0)}
-.handout-polaroid{position:absolute;z-index:3;left:9%;top:4%;width:49%;height:88%;padding:12px 12px 48px;background:#f9f7f1;border:1px solid rgba(119,104,87,.1);box-shadow:0 12px 24px rgba(58,47,35,.2);transform:rotate(-5.5deg);cursor:pointer;transition:transform .38s ease;outline:none}
-.handout-polaroid:hover{transform:rotate(-4deg) translateY(-2px)}
-.handout-polaroid img{display:block;width:100%;height:100%;object-fit:cover;background:#e9e2d8;user-select:none;-webkit-user-drag:none}
-.polaroid-heart{position:absolute;right:9%;bottom:9px;font:32px/1 Georgia,serif;color:#857567;transform:rotate(8deg)}
-.handout-bow{position:absolute;z-index:4;left:1%;top:0;transform:rotate(-18deg);font:54px/1 Georgia,serif;color:rgba(141,125,107,.68);text-shadow:0 2px 3px rgba(255,255,255,.65);pointer-events:none}
-.handout-rays{position:absolute;z-index:4;right:5%;top:2%;font:42px Georgia,serif;letter-spacing:4px;color:#9b8e80;transform:rotate(18deg);pointer-events:none}
+.handout-polaroid{position:absolute;z-index:3;left:9%;top:4%;width:82%;height:92%;padding:0;background:transparent;border:0;box-shadow:0 12px 24px rgba(58,47,35,.16);transform:none;cursor:pointer;transition:width .62s cubic-bezier(.2,.72,.18,1),transform .62s;outline:none}
+.handout-polaroid:hover{transform:translateY(-2px)}
+.handout-scene.caption-open .handout-polaroid{width:52%;transform:translateX(-2%)}
+.handout-polaroid img{display:block;width:100%;height:100%;object-fit:contain;background:transparent;user-select:none;-webkit-user-drag:none}
+.polaroid-heart{display:none}
+.handout-bow{display:none}
+.handout-rays{display:none}
 .handout-footer{display:none;align-items:center;gap:10px;height:35px;margin-top:4px;color:#a19587}
 .handout-footer .footer-line{height:1px;flex:1;background:linear-gradient(90deg,rgba(139,122,105,.58),rgba(139,122,105,.1))}
 .handout-footer .bow-small{font-size:25px;line-height:1}
@@ -118,6 +119,7 @@ body{padding:7px}
       </label>
       <label class="setting">宽度（px）<input id="width" type="number" min="180" max="1200" step="10" value="720"></label>
       <label class="setting">高度（px）<input id="height" type="number" min="160" max="900" step="10" value="520"></label>
+      <label class="setting wide">主题配色<select id="theme"><optgroup label="莫兰迪色系"><option value="morandi-sage">雾松灰绿</option><option value="morandi-rose">灰调豆沙</option><option value="morandi-oat">燕麦奶茶</option><option value="morandi-blue">雾霾蓝</option><option value="morandi-lilac">藕粉灰紫</option><option value="morandi-stone">岩灰米褐</option></optgroup><optgroup label="洛可可色系"><option value="rococo-pearl">珍珠粉晶</option><option value="rococo-champagne">香槟奶油</option><option value="rococo-lavender">薰衣草雾</option><option value="rococo-mint">薄荷青瓷</option><option value="rococo-rose">蔷薇玫瑰</option><option value="rococo-sky">天青贝母</option></optgroup></select></label>
     </div>
     <div class="note">前两种模式点击照片可旋转翻页；手帐模式点击照片，札记内容会从侧面滑出。背面和手帐均优先显示图片说明，没有说明时显示所属图书标题。</div>
   </section>
@@ -134,7 +136,7 @@ body{padding:7px}
 (function(){
   const root=document.getElementById("widget"),stage=document.getElementById("stage"),toolbar=document.getElementById("toolbar");
   const settings=document.getElementById("settings"),brand=document.getElementById("brand"),mode=document.getElementById("mode");
-  const widthInput=document.getElementById("width"),heightInput=document.getElementById("height"),count=document.getElementById("count");
+  const widthInput=document.getElementById("width"),heightInput=document.getElementById("height"),count=document.getElementById("count"),themeSelect=document.getElementById("theme");
   const handoutNext=document.getElementById("handoutNext"),dots=document.getElementById("handoutDots"),footer=document.getElementById("handoutFooter");
   const WORKER="https://anyee-notion-widget.2070482654.workers.dev";
   let items=[],index=0,flipped=false,activeDay="";
@@ -142,9 +144,24 @@ body{padding:7px}
   const dayKey=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
   function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
   function safe(value){return String(value??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+  const themes={
+    "morandi-sage":{panel:"#DCE2D8",text:"#536052",accent:"#84917F",paper:"#E5E8DF"},
+    "morandi-rose":{panel:"#E7D8D6",text:"#705957",accent:"#A98987",paper:"#EADFDA"},
+    "morandi-oat":{panel:"#E8DFD1",text:"#655849",accent:"#A7957D",paper:"#EEE7DC"},
+    "morandi-blue":{panel:"#D9E2E7",text:"#52616B",accent:"#8A9BA5",paper:"#E4EBEF"},
+    "morandi-lilac":{panel:"#E3DCE5",text:"#665B6C",accent:"#A294A8",paper:"#EAE4EB"},
+    "morandi-stone":{panel:"#DEDAD1",text:"#5D584F",accent:"#9A9183",paper:"#E9E5DD"},
+    "rococo-pearl":{panel:"#F4E2E6",text:"#805F6D",accent:"#C29BAA",paper:"#F8ECEE"},
+    "rococo-champagne":{panel:"#F2E8D6",text:"#806D50",accent:"#C0A77C",paper:"#F7F0E4"},
+    "rococo-lavender":{panel:"#EAE1F1",text:"#6E6080",accent:"#AA98C0",paper:"#F1EAF5"},
+    "rococo-mint":{panel:"#E0EEE8",text:"#58776D",accent:"#91B4A7",paper:"#EAF4EF"},
+    "rococo-rose":{panel:"#F1DDE3",text:"#865B6B",accent:"#C18C9E",paper:"#F8E9ED"},
+    "rococo-sky":{panel:"#E1EDF2",text:"#587181",accent:"#91AFBF",paper:"#EDF5F8"}
+  };
+  function applyTheme(){const t=themes[themeSelect.value]||themes["morandi-oat"];root.style.setProperty("--theme-panel",t.panel);root.style.setProperty("--theme-text",t.text);root.style.setProperty("--theme-accent",t.accent);root.style.setProperty("--paper",t.paper);root.style.setProperty("--ink",t.text);}
   function applySettings(){
     const w=Math.max(180,Math.min(1200,Number(widthInput.value)||720)),h=Math.max(160,Math.min(900,Number(heightInput.value)||520));
-    root.style.setProperty("--photo-width",w+"px");root.style.setProperty("--photo-height",h+"px");
+    root.style.setProperty("--photo-width",w+"px");root.style.setProperty("--photo-height",h+"px");applyTheme();
     root.classList.toggle("pure",mode.value==="pure");root.classList.toggle("paper",mode.value==="paper");root.classList.toggle("handout",mode.value==="handout");
     toolbar.hidden=mode.value==="handout"||!items.length;
     dots.hidden=mode.value!=="handout"||!items.length;footer.hidden=mode.value!=="handout"||!items.length;
@@ -189,9 +206,10 @@ body{padding:7px}
   document.getElementById("next").addEventListener("click",()=>move(1));
   handoutNext.addEventListener("click",()=>move(1));
   mode.addEventListener("change",()=>{applySettings();if(items.length)render()});
+  themeSelect.addEventListener("change",()=>{try{localStorage.setItem("anyee-photo-theme",themeSelect.value)}catch(e){}applyTheme();if(items.length&&mode.value==="handout")render()});
   widthInput.addEventListener("change",applySettings);heightInput.addEventListener("change",applySettings);
   document.addEventListener("click",e=>{if(!settings.hidden&&!settings.contains(e.target)&&e.target!==brand)settings.hidden=true});
-  try{mode.value=localStorage.getItem("anyee-photo-mode")||"paper";widthInput.value=localStorage.getItem("anyee-photo-width")||"720";heightInput.value=localStorage.getItem("anyee-photo-height")||"520"}catch(e){}
+  try{mode.value=localStorage.getItem("anyee-photo-mode")||"paper";widthInput.value=localStorage.getItem("anyee-photo-width")||"720";heightInput.value=localStorage.getItem("anyee-photo-height")||"520";themeSelect.value=localStorage.getItem("anyee-photo-theme")||"morandi-oat"}catch(e){}
   [mode,widthInput,heightInput].forEach(el=>el.addEventListener("change",()=>{try{localStorage.setItem("anyee-photo-"+(el===mode?"mode":el===widthInput?"width":"height"),el.value)}catch(e){}}));
   applySettings();
   fetch(WORKER+"/public/api/journal-photos?slot="+encodeURIComponent(slot),{cache:"no-store",headers:{"Accept":"application/json"}}).then(r=>{if(!r.ok)throw new Error("照片数据暂不可用（"+r.status+"）");return r.json()}).then(data=>{
