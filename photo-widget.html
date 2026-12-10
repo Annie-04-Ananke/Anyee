@@ -277,7 +277,7 @@ body{padding:7px}
   try{mode.value=localStorage.getItem("anyee-photo-mode")||"paper";widthInput.value=localStorage.getItem("anyee-photo-width")||"720";heightInput.value=localStorage.getItem("anyee-photo-height")||"520";themeSelect.value=localStorage.getItem("anyee-photo-theme")||"morandi-oat";removeHandoutBackground.checked=localStorage.getItem("anyee-photo-handout-no-bg")==="true";noteFont.value=localStorage.getItem("anyee-photo-note-font")||"serif";noteFontSize.value=localStorage.getItem("anyee-photo-note-font-size")||"20"}catch(e){}
   [mode,widthInput,heightInput].forEach(el=>el.addEventListener("change",()=>{try{localStorage.setItem("anyee-photo-"+(el===mode?"mode":el===widthInput?"width":"height"),el.value)}catch(e){}}));
   applySettings();restoreCustomFont();
-  fetch(WORKER+"/public/api/journal-photos?slot="+encodeURIComponent(slot),{cache:"no-store",headers:{"Accept":"application/json"}}).then(r=>{if(!r.ok)throw new Error("照片数据暂不可用（"+r.status+"）");return r.json()}).then(data=>{
+  fetch(WORKER+"/public/api/journal-photos?slot="+encodeURIComponent(slot),{method:"GET",mode:"cors",credentials:"omit",cache:"no-store",headers:{"Accept":"application/json"}}).then(r=>{if(!r.ok)throw new Error("照片数据暂不可用（"+r.status+"）");return r.json()}).then(data=>{
     if(!data.ok)throw new Error(data.message||"照片同步尚未完成");
     items=Array.isArray(data.items)?data.items:[];
     if(!items.length){render();return}
