@@ -63,6 +63,7 @@ body{padding:8px}
 .poster2-mode .next-icon{color:inherit}
 .poster2-mode .source{color:inherit}
 .poster-mode{width:100%;height:var(--display-height,440px);aspect-ratio:auto;min-height:150px;max-height:none;border:0;border-radius:9px;padding:0;display:flex;align-items:stretch;justify-content:flex-start;color:var(--poster-ink,#fffaf0)}
+.poster-signature{position:absolute;top:clamp(12px,2.5vw,25px);left:clamp(15px,3vw,30px);z-index:2;color:rgba(225,222,216,.78);font-family:Georgia,serif;font-size:clamp(11px,1.35vw,16px);font-weight:400;line-height:1.4;letter-spacing:.015em;white-space:nowrap;text-shadow:0 1px 5px rgba(0,0,0,.16);pointer-events:none;user-select:none}
 .poster-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
 .poster-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(10,12,15,.86) 0%,rgba(13,15,18,.68) 38%,rgba(13,15,18,.18) 76%,rgba(13,15,18,.05) 100%),linear-gradient(0deg,rgba(8,9,12,.28),transparent 45%)}
 .poster-mode.no-photo{color:var(--ink)}
@@ -700,7 +701,7 @@ body{padding:8px}
     } else if (layout === "poster") {
       content.className = "stage poster-mode " + (imageUrl ? "has-photo" : "no-photo");
       var image = imageUrl ? '<img class="poster-photo" src="' + escapeHtml(imageUrl) + '" alt="" loading="eager">' : "";
-      content.innerHTML = image + '<div class="poster-shade"></div>' +
+      content.innerHTML = image + '<div class="poster-signature">𝒜𝓃𝒾𝓈ℯℴ𝓁 - 𝒴ℴ𝓇ℯ ℒℴ𝓃ℯ𝓁𝓎 𝒳𝒶𝓃𝒶𝒹𝓊</div><div class="poster-shade"></div>' +
         '<div class="poster-copy">' +
         '<div class="poster-quote">“' + escapeHtml(item.quote) + '”</div>' +
         '<div class="poster-meta">' + [work, role].filter(Boolean).map(escapeHtml).join('  ·  ') + '</div></div>' +
