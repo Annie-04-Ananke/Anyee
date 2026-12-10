@@ -486,6 +486,8 @@ async function deepHealth(env, origin) {
     checks.quotes = {
       ok: true,
       count: quoteData.items.length,
+      workCount: quoteData.items.filter(item => Boolean(item.work)).length,
+      roleCount: quoteData.items.filter(item => Boolean(item.role)).length,
       imageCount: quoteData.items.filter(item => Boolean(item.image)).length,
       dataSourceId: quoteData.sourceId,
       truncated: quoteData.truncated
@@ -641,10 +643,10 @@ async function inspectImageSample(items, kind, env) {
   const candidate = (items || []).find(item => item?.id && item?.image && (kind ? item.imageSource === kind : true));
   if (!candidate) {
     return {
-      ok: true,
+      ok: false,
       checked: false,
       reason: "no_image_records",
-      message: "数据源可读取，但当前没有可抽查的图片记录。"
+      message: "数据源可读取，但没有图片记录可供抽查；请检查 Notion 图片字段或正文图片块。"
     };
   }
 
