@@ -64,7 +64,7 @@ function withCors(response) {
 
 function config(env) {
   return {
-    notionVersion: CONFIG.notionVersion,
+    notionVersion: env.NOTION_VERSION || CONFIG.notionVersion,
     quoteDataSourceId: env.NOTION_DATA_SOURCE_ID || CONFIG.quoteDataSourceId,
     journalDataSourceId: env.JOURNAL_DATA_SOURCE_ID || CONFIG.journalDataSourceId,
     quoteProperty: env.QUOTE_PROPERTY || CONFIG.quoteProperty,
