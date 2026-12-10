@@ -26,6 +26,10 @@ body{padding:7px}
 .settings[hidden]{display:none}
 .settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .setting{display:flex;flex-direction:column;gap:5px;color:#81776b}
+.setting-toggle{display:none;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px;border:1px solid #e5ddd2;border-radius:8px;background:rgba(255,255,255,.55)}
+.setting-toggle.visible{display:flex}
+.setting-toggle span:last-child{display:flex;align-items:center;gap:7px;white-space:nowrap;color:#675c50}
+.setting-toggle input{width:16px;height:16px;accent-color:#9b8875}
 .setting input,.setting select{width:100%;height:32px;border:1px solid #ddd3c6;border-radius:7px;background:#fffdf8;color:#51483e;padding:4px 7px}
 .setting.wide{grid-column:1/-1}
 .note{margin-top:9px;color:var(--theme-accent);font-size:10px}
@@ -57,6 +61,8 @@ body{padding:7px}
 .error{color:#9a7063}
 .handout-scene{position:relative;width:100%;height:100%;min-height:300px;overflow:hidden;border:1px solid rgba(130,111,91,.16);border-radius:24px;background-color:var(--theme-panel);background-image:radial-gradient(ellipse at 18% 12%,rgba(255,255,255,.58),transparent 48%),linear-gradient(rgba(247,242,234,.58),rgba(247,242,234,.58)),var(--wrinkle);background-size:auto,auto,cover;background-position:center;box-shadow:0 8px 24px rgba(65,51,36,.09)}
 .handout-scene:before{content:"";position:absolute;inset:0;border-radius:inherit;background-image:linear-gradient(120deg,transparent 0 42%,rgba(255,255,255,.2) 42.4%,transparent 43% 70%,rgba(109,88,68,.045) 70.4%,transparent 71%);pointer-events:none}
+.widget.handout.handout-no-bg .handout-scene{background-color:transparent;background-image:none;border-color:transparent;box-shadow:none}
+.widget.handout.handout-no-bg .handout-scene:before{display:none}
 .handout-note{position:absolute;z-index:2;left:49%;top:12%;width:41%;height:76%;padding:8% 4%;display:flex;align-items:center;justify-content:center;text-align:center;background-color:var(--theme-panel);background-image:linear-gradient(rgba(255,255,255,.48),rgba(255,255,255,.48)),var(--wrinkle);background-size:auto,cover;background-position:center;border:1px solid rgba(255,255,255,.82);border-radius:14px;box-shadow:0 7px 19px rgba(64,52,39,.13);transform:translateX(-20%) rotate(3deg);transition:transform .68s cubic-bezier(.2,.72,.18,1);overflow:hidden}
 .handout-scene.caption-open .handout-note{transform:translateX(0) rotate(3deg)}
 .note-decorative{display:none}
@@ -118,6 +124,10 @@ body{padding:7px}
           <option value="handout">Anyee 手帐 · 侧滑札记</option>
         </select>
       </label>
+      <label class="setting setting-toggle wide" id="handoutBackgroundSetting">
+        <span>侧滑札记背景</span>
+        <span><input id="removeHandoutBackground" type="checkbox"> 去掉背景图</span>
+      </label>
       <label class="setting">宽度（px）<input id="width" type="number" min="180" max="1200" step="10" value="720"></label>
       <label class="setting">高度（px）<input id="height" type="number" min="160" max="900" step="10" value="520"></label>
       <label class="setting wide">主题配色<select id="theme"><optgroup label="莫兰迪色系"><option value="morandi-sage">雾松灰绿</option><option value="morandi-rose">灰调豆沙</option><option value="morandi-oat">燕麦奶茶</option><option value="morandi-blue">雾霾蓝</option><option value="morandi-lilac">藕粉灰紫</option><option value="morandi-stone">岩灰米褐</option></optgroup><optgroup label="洛可可色系"><option value="rococo-pearl">珍珠粉晶</option><option value="rococo-champagne">香槟奶油</option><option value="rococo-lavender">薰衣草雾</option><option value="rococo-mint">薄荷青瓷</option><option value="rococo-rose">蔷薇玫瑰</option><option value="rococo-sky">天青贝母</option></optgroup></select></label>
@@ -139,6 +149,7 @@ body{padding:7px}
   const settings=document.getElementById("settings"),brand=document.getElementById("brand"),mode=document.getElementById("mode");
   const widthInput=document.getElementById("width"),heightInput=document.getElementById("height"),count=document.getElementById("count"),themeSelect=document.getElementById("theme");
   const handoutNext=document.getElementById("handoutNext"),dots=document.getElementById("handoutDots"),footer=document.getElementById("handoutFooter");
+  const handoutBackgroundSetting=document.getElementById("handoutBackgroundSetting"),removeHandoutBackground=document.getElementById("removeHandoutBackground");
   const WORKER="https://anyee-notion-widget.2070482654.workers.dev";
   let items=[],index=0,flipped=false,activeDay="";
   const params=new URLSearchParams(location.search),slot=params.get("slot")||"reading-notes";
@@ -178,6 +189,8 @@ body{padding:7px}
     const w=Math.max(180,Math.min(1200,Number(widthInput.value)||720)),h=Math.max(160,Math.min(900,Number(heightInput.value)||520));
     root.style.setProperty("--photo-width",w+"px");root.style.setProperty("--photo-height",h+"px");applyTheme();
     root.classList.toggle("pure",mode.value==="pure");root.classList.toggle("paper",mode.value==="paper");root.classList.toggle("handout",mode.value==="handout");
+    handoutBackgroundSetting.classList.toggle("visible",mode.value==="handout");
+    root.classList.toggle("handout-no-bg",mode.value==="handout"&&removeHandoutBackground.checked);
     toolbar.hidden=mode.value==="handout"||!items.length;
     dots.hidden=mode.value!=="handout"||!items.length;footer.hidden=mode.value!=="handout"||!items.length;
   }
@@ -215,10 +228,11 @@ body{padding:7px}
   document.getElementById("next").addEventListener("click",()=>move(1));
   handoutNext.addEventListener("click",()=>move(1));
   mode.addEventListener("change",()=>{applySettings();if(items.length)render()});
+  removeHandoutBackground.addEventListener("change",()=>{try{localStorage.setItem("anyee-photo-handout-no-bg",String(removeHandoutBackground.checked))}catch(e){}applySettings()});
   themeSelect.addEventListener("change",()=>{try{localStorage.setItem("anyee-photo-theme",themeSelect.value)}catch(e){}applyTheme();if(items.length&&mode.value==="handout")render()});
   widthInput.addEventListener("change",applySettings);heightInput.addEventListener("change",applySettings);
   document.addEventListener("click",e=>{if(!settings.hidden&&!settings.contains(e.target)&&e.target!==brand)settings.hidden=true});
-  try{mode.value=localStorage.getItem("anyee-photo-mode")||"paper";widthInput.value=localStorage.getItem("anyee-photo-width")||"720";heightInput.value=localStorage.getItem("anyee-photo-height")||"520";themeSelect.value=localStorage.getItem("anyee-photo-theme")||"morandi-oat"}catch(e){}
+  try{mode.value=localStorage.getItem("anyee-photo-mode")||"paper";widthInput.value=localStorage.getItem("anyee-photo-width")||"720";heightInput.value=localStorage.getItem("anyee-photo-height")||"520";themeSelect.value=localStorage.getItem("anyee-photo-theme")||"morandi-oat";removeHandoutBackground.checked=localStorage.getItem("anyee-photo-handout-no-bg")==="true"}catch(e){}
   [mode,widthInput,heightInput].forEach(el=>el.addEventListener("change",()=>{try{localStorage.setItem("anyee-photo-"+(el===mode?"mode":el===widthInput?"width":"height"),el.value)}catch(e){}}));
   applySettings();
   fetch(WORKER+"/public/api/journal-photos?slot="+encodeURIComponent(slot),{cache:"no-store",headers:{"Accept":"application/json"}}).then(r=>{if(!r.ok)throw new Error("照片数据暂不可用（"+r.status+"）");return r.json()}).then(data=>{
