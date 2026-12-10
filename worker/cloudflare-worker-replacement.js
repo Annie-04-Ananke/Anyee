@@ -9,7 +9,7 @@
  * Required Secret: NOTION_TOKEN
  */
 const C = {
-  version: "2026-12-01",
+  version: "2025-09-03",
   quoteId: "27f481e6-bf6e-8104-89c7-000b77108455",
   journalId: "431481e6-bf6e-8099-bbab-000b2b9c87c5",
   quoteName: "台词𝑳𝒊𝒏𝒆𝒔",
