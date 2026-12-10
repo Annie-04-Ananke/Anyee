@@ -7,6 +7,8 @@
 <title>Anyee · Notion 摘录</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fontsapi.zeoseven.com/256/main/result.css">
+<link rel="stylesheet" href="https://fontsapi.zeoseven.com/488/main/result.css">
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -162,6 +164,9 @@ body{padding:8px}
               <option value="rounded">圆润字体</option>
               <option value="elegant">优雅衬线</option>
               <option value="hand">手写体</option>
+              <option value="huiwen">汇文明朝体</option>
+              <option value="dongguan">上图东观体</option>
+              <option value="minguo">民国报纸体（需本机安装字体；未安装时回退汇文明朝体）</option>
               <option value="custom">我的自定义字体</option>
             </select>
           </label>
@@ -393,6 +398,9 @@ body{padding:8px}
       rounded:'"Arial Rounded MT Bold","YouYuan","幼圆",sans-serif',
       elegant:'"Baskerville","Times New Roman","Songti SC",serif',
       hand:'"Ma Shan Zheng","Zhi Mang Xing","STXingkai","KaiTi",cursive',
+      huiwen:'"Huiwen-mincho","汇文明朝体","Noto Serif SC",serif',
+      dongguan:'"STDongGuanTi","上图东观体","Noto Serif SC",serif',
+      minguo:'"MinGuoBaoZhiZiTi","MinGuoBaoZhiTi","民国报纸字体","Huiwen-mincho",serif',
       custom:'"AnyeeCustomFont",Georgia,"Songti SC",serif'
     };
     root.style.setProperty("--quote-font", fontMap[font] || fontMap.serif);
@@ -425,7 +433,7 @@ body{padding:8px}
   texture = saved("texture", "paper");
   if (["paper","kraft","linen","plain"].indexOf(texture) < 0) texture = "paper";
   font = saved("font", "serif");
-  if (["serif","kai","sans","rounded","elegant","hand","custom"].indexOf(font) < 0) font = "serif";
+  if (["serif","kai","sans","rounded","elegant","hand","huiwen","dongguan","minguo","custom"].indexOf(font) < 0) font = "serif";
   backgroundColor.value = validColor(saved("background-color", "#e9e2d5"), "#e9e2d5");
   textColor.value = validColor(saved("text-color", "#39352f"), "#39352f");
   posterTextColor.value = validColor(saved("poster-text-color", "#fffaf0"), "#fffaf0");
