@@ -77,9 +77,12 @@ GitHub Pages 发布后使用以下两个独立链接：
 
 - **展示层与数据层分离**：
   - 只改颜色、字体、字号、布局、尺寸、动画、翻页效果、按钮位置等展示效果：只改 `widget.html` 或 `photo-widget.html`，不重新部署 Worker。
-  - 只要两个稳定 API 路径和上述字段不变，前端外观变化就不需要 Worker 配合。
+  - 两个前端只依赖本文件列出的固定 API 路径和字段；只要 API 契约不变，前端改版无需后端配合。
+  - Worker 只负责 Notion 读取、字段整理、图片代理、CORS 和短期缓存；不要把展示逻辑写进 Worker。
   - 只有 Notion 字段映射、数据源、图片提取/代理、CORS、缓存策略或 API 响应契约变化时，才修改并重新部署 Worker。
-- `worker/src/index.js` 是 Wrangler 部署入口；`worker/cloudflare-worker-final.js` 是供 Cloudflare Dashboard 粘贴使用的同步副本。两份代码必须保持完全一致。
+- `worker/src/index.js` 是 Wrangler 部署入口；`worker/cloudflare-worker-final.js` 是供 Cloudflare Dashboard 直接粘贴的代码副本；`worker/cloudflare-worker-replacement.js` 也保持同一版本。三个文件必须完全一致。
+- 当前 Worker 固定使用 Notion API 版本 `2025-09-03`，并为 JSON、图片、错误响应和 OPTIONS 预检统一提供跨域响应头。前端请求显式使用 CORS 模式且不携带凭据。
+- Cloudflare Dashboard 粘贴部署时，使用 `worker/cloudflare-worker-final.js` 的完整内容；保留现有 `NOTION_TOKEN` Secret，不要把 Token 写进代码。部署后先检查 `/healthz`，再检查 `/healthz?deep=1`。深度检查应分别验证台词数据、札记照片数据以及两类图片源。
 - 修改前端样式只改对应 HTML 页面，不需要改动另一小部件。
 - 修改 Worker 数据读取逻辑后，需要重新部署 Cloudflare Worker。
 - 请勿重新启用旧的 `sync-notion-reading-photos` 静态下载任务；该任务读取的旧文件属性并不是当前札记照片来源，而且会把图片下载到 GitHub。
