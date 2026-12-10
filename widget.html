@@ -636,22 +636,6 @@ body{padding:8px}
       return url.protocol === "https:" || url.protocol === "http:" ? url.href : "";
     } catch (e) { return ""; }
   }
-  function attachImageFallback(image) {
-    if (!image) return;
-    image.addEventListener("error", function () {
-      var fallback = image.getAttribute("data-fallback-src");
-      if (fallback && image.dataset.fallbackTried !== "1") {
-        image.dataset.fallbackTried = "1";
-        image.src = fallback;
-        return;
-      }
-      image.remove();
-    }, {once:false});
-  }
-  function rawImageFallback(value) {
-    if (!value || !/^\.\/?assets\/quotes\//.test(value)) return "";
-    return "https://raw.githubusercontent.com/Annie-04-Ananke/Anyee/main/" + value.replace(/^\.\//, "");
-  }
   function show(item) {
     current = item;
     if (!item) {
@@ -666,54 +650,42 @@ body{padding:8px}
     var nextControl = '<button class="next-icon" type="button" aria-label="换一条" title="换一条">↻</button>';
     if (layout === "poster") {
       content.className = "stage poster-mode " + (imageUrl ? "has-photo" : "no-photo");
-      var fallbackImage = rawImageFallback(item.image);
-      var image = imageUrl ? '<img class="poster-photo" src="' + escapeHtml(imageUrl) + '" data-fallback-src="' + escapeHtml(fallbackImage) + '" alt="" loading="eager">' : "";
+      var image = imageUrl ? '<img class="poster-photo" src="' + escapeHtml(imageUrl) + '" alt="" loading="eager">' : "";
       content.innerHTML = image + '<div class="poster-shade"></div>' +
         '<div class="poster-copy">' +
         '<div class="poster-quote">“' + escapeHtml(item.quote) + '”</div>' +
         '<div class="poster-meta">' + [work, role].filter(Boolean).map(escapeHtml).join('  ·  ') + '</div></div>' +
         '<div class="poster-footer"><span class="poster-actions">' + notionLink + nextControl + '</span></div>';
       var posterImage = content.querySelector(".poster-photo");
-      attachImageFallback(posterImage);
       if (posterImage) posterImage.addEventListener("error", function () {
-        if (!posterImage.isConnected) {
-          content.classList.remove("has-photo");
-          content.classList.add("no-photo");
-        }
-      });
+        posterImage.remove();
+        content.classList.remove("has-photo");
+        content.classList.add("no-photo");
+      }, {once:true});
     } else {
       content.className = "stage card-mode";
-      var fallbackImage = rawImageFallback(item.image);
-      var photo = imageUrl ? '<img class="photo" src="' + escapeHtml(imageUrl) + '" data-fallback-src="' + escapeHtml(fallbackImage) + '" alt="" loading="eager">' : "";
+      var photo = imageUrl ? '<img class="photo" src="' + escapeHtml(imageUrl) + '" alt="" loading="eager">' : "";
       var workRole = [work, role].filter(Boolean).join("  ·  ");
       content.innerHTML = photo + '<div class="quote">' + escapeHtml(item.quote) + '</div>' +
         '<div class="meta"><span class="meta-main">' + escapeHtml(workRole) + '</span>' +
         '<span class="meta-actions">' + notionLink + nextControl + '</span></div>';
-      attachImageFallback(content.querySelector(".photo"));
+      var cardImage = content.querySelector(".photo");
+      if (cardImage) cardImage.addEventListener("error", function () { cardImage.remove(); }, {once:true});
     }
     status.textContent = "NOTION · " + items.length + " 条摘录";
   }
   async function load() {
     status.textContent = "正在读取摘录……";
     try {
-      var payload = null;
-      // 恢复原来的稳定数据源：先读取 GitHub Actions 同步生成的摘录数据。
-      // 这样剧名、角色和原有配图映射保持不变；Cloudflare 仅作为临时备用来源。
-      try {
-        var response = await fetch("./data/quotes.json?updated=" + Date.now(), {method:"GET",cache:"no-store"});
-        var staticPayload = await response.json();
-        if (response.ok && staticPayload && staticPayload.ok && Array.isArray(staticPayload.items)) {
-          payload = staticPayload;
-        }
-      } catch (staticError) {}
-      // 静态同步数据不可用时，才尝试 Cloudflare Worker。
-      if (!payload) {
-        var liveResponse = await fetch("https://anyee-notion-widget.2070482654.workers.dev/public/api/quotes", {method:"GET",cache:"no-store"});
-        var livePayload = await liveResponse.json();
-        if (!liveResponse.ok || !livePayload || !livePayload.ok || !Array.isArray(livePayload.items)) {
-          throw new Error("台词数据暂时无法读取。");
-        }
-        payload = livePayload;
+      // 所有台词与配图均由 Worker 实时从 Notion 读取；不再读取 GitHub 静态图片或图片文件。
+      var liveResponse = await fetch("https://anyee-notion-widget.2070482654.workers.dev/public/api/quotes", {
+        method:"GET",
+        cache:"no-store",
+        headers:{"Accept":"application/json"}
+      });
+      var payload = await liveResponse.json();
+      if (!liveResponse.ok || !payload || !payload.ok || !Array.isArray(payload.items)) {
+        throw new Error((payload && payload.message) || "Notion 台词数据暂时无法读取。");
       }
       items = payload.items || [];
       show(choose(false));
@@ -721,7 +693,7 @@ body{padding:8px}
         (payload.retrievedAt ? new Date(payload.retrievedAt).toLocaleString() : "未知");
     } catch (error) {
       content.className = "stage card-mode";
-      content.innerHTML = '<div class="error">暂时无法读取台词数据。请确认 data/quotes.json 已生成。<br><br>' + escapeHtml(error.message) + '</div>';
+      content.innerHTML = '<div class="error">暂时无法连接 Notion 台词服务。请检查 Cloudflare Worker 是否已部署。<br><br>' + escapeHtml(error.message) + '</div>';
       status.textContent = "等待首次同步";
     } finally {
       // The inline refresh control is rendered with each displayed quote.
