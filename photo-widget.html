@@ -57,16 +57,16 @@ body{padding:7px}
 .error{color:#9a7063}
 .handout-scene{position:relative;width:100%;height:100%;min-height:260px;overflow:hidden;border-radius:8px;background:var(--theme-panel)}
 .handout-scene:before{content:"";position:absolute;inset:0;border-radius:8px;background-image:radial-gradient(ellipse at 18% 14%,rgba(255,255,255,.28),transparent 48%),linear-gradient(120deg,transparent 0 42%,rgba(255,255,255,.19) 42.4%,transparent 43% 70%,rgba(109,88,68,.055) 70.4%,transparent 71%),var(--wrinkle);background-size:auto,auto,cover;opacity:.86}
-.handout-note{position:absolute;z-index:2;left:48%;top:8%;width:42%;height:84%;padding:8% 4%;display:flex;align-items:center;justify-content:center;text-align:center;background-color:var(--theme-panel);background-image:linear-gradient(rgba(255,255,255,.38),rgba(255,255,255,.38)),var(--wrinkle);background-size:auto,cover;border:1px solid rgba(255,255,255,.74);border-radius:12px;box-shadow:0 5px 15px rgba(64,52,39,.11);transform:translateX(-18%);transition:transform .62s cubic-bezier(.2,.72,.18,1);overflow:hidden}
-.handout-scene.caption-open .handout-note{transform:translateX(0)}
+.handout-note{position:absolute;z-index:2;left:48%;top:8%;width:42%;height:84%;padding:8% 4%;display:flex;align-items:center;justify-content:center;text-align:center;background-color:var(--theme-panel);background-image:linear-gradient(rgba(255,255,255,.38),rgba(255,255,255,.38)),var(--wrinkle);background-size:auto,cover;border:1px solid rgba(255,255,255,.74);border-radius:12px;box-shadow:0 5px 15px rgba(64,52,39,.11);transform:translateX(-18%) rotate(3deg);transition:transform .62s cubic-bezier(.2,.72,.18,1);overflow:hidden}
+.handout-scene.caption-open .handout-note{transform:translateX(0) rotate(3deg)}
 .note-decorative{display:none}
 .note-actual{position:absolute;inset:10% 8%;overflow:auto;display:flex;align-items:center;justify-content:center;opacity:0;transform:translateX(18px);transition:opacity .3s .2s,transform .4s .15s;font:clamp(13px,1.8vw,19px)/1.85 Georgia,"Songti SC","Noto Serif SC",serif;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--theme-text)}
 .caption-open .note-decorative{display:none}
 .caption-open .note-actual{opacity:1;transform:translateX(0)}
-.handout-polaroid{position:absolute;z-index:3;left:9%;top:4%;width:82%;height:92%;padding:0;background:transparent;border:0;box-shadow:0 12px 24px rgba(58,47,35,.16);transform:none;cursor:pointer;transition:width .62s cubic-bezier(.2,.72,.18,1),transform .62s;outline:none}
-.handout-polaroid:hover{transform:translateY(-2px)}
-.handout-scene.caption-open .handout-polaroid{width:52%;transform:translateX(-2%)}
-.handout-polaroid img{display:block;width:100%;height:100%;object-fit:contain;background:transparent;user-select:none;-webkit-user-drag:none}
+.handout-polaroid{position:absolute;z-index:3;left:9%;top:4%;width:82%;height:92%;padding:10px 10px 48px;background:linear-gradient(145deg,#fffdf8,#f3eee5);border:1px solid rgba(255,255,255,.9);border-radius:3px;box-shadow:0 12px 24px rgba(58,47,35,.19);transform:rotate(-5deg);cursor:pointer;transition:width .62s cubic-bezier(.2,.72,.18,1),transform .62s;outline:none}
+.handout-polaroid:hover{transform:translateY(-2px) rotate(-5deg)}
+.handout-scene.caption-open .handout-polaroid{width:52%;transform:translateX(-2%) rotate(-5deg)}
+.handout-polaroid img{display:block;width:100%;height:100%;object-fit:cover;background:transparent;user-select:none;-webkit-user-drag:none}
 .polaroid-heart{display:none}
 .handout-bow{display:none}
 .handout-rays{display:none}
@@ -91,8 +91,9 @@ body{padding:7px}
  .handout-next{padding:6px 10px;font-size:12px}
  .stage{height:min(var(--photo-height),68vh)}
  .widget.pure{padding:0}
- .handout-polaroid{left:7%;top:8%;width:54%;height:82%;padding:8px 8px 37px}
- .handout-note{left:100%;top:8%;width:42%;height:84%;padding:8% 3% 4%}
+ .handout-polaroid{left:9%;top:4%;width:82%;height:92%;padding:8px 8px 40px}
+ .handout-scene.caption-open .handout-polaroid{width:52%;transform:translateX(-2%) rotate(-5deg)}
+ .handout-note{left:48%;top:8%;width:42%;height:84%;padding:8% 3% 4%}
  .handout-bow{font-size:37px}
  .handout-rays{font-size:29px}
  .polaroid-heart{font-size:24px}
