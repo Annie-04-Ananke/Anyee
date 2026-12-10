@@ -22,6 +22,8 @@ const CONFIG = {
   imageProperty: "配图",
   journalTitleProperty: "名称",
   journalRelationProperty: "🏰 阅读计划",
+  journalImageProperty: "图片",
+  journalCaptionProperty: "图片说明",
   quoteSourceName: "台词𝑳𝒊𝒏𝒆𝒔",
   journalSourceName: "𝑸𝒖𝒐𝒕𝒆",
   jsonCacheSeconds: 10,
@@ -70,7 +72,9 @@ function cfg(env) {
     roleProperty: env.ROLE_PROPERTY || CONFIG.roleProperty,
     imageProperty: env.IMAGE_PROPERTY || CONFIG.imageProperty,
     journalTitleProperty: env.JOURNAL_TITLE_PROPERTY || CONFIG.journalTitleProperty,
-    journalRelationProperty: env.JOURNAL_BOOK_RELATION_PROPERTY || CONFIG.journalRelationProperty
+    journalRelationProperty: env.JOURNAL_BOOK_RELATION_PROPERTY || CONFIG.journalRelationProperty,
+    journalImageProperty: env.JOURNAL_IMAGE_PROPERTY || CONFIG.journalImageProperty,
+    journalCaptionProperty: env.JOURNAL_CAPTION_PROPERTY || CONFIG.journalCaptionProperty
   };
 }
 
@@ -139,7 +143,7 @@ async function resolveDataSource(id, env, preferredName) {
     );
     return { id: source.id || id, properties: source.properties || {}, name: source.title?.[0]?.plain_text || "" };
   } catch (error) {
-    if (error.status !== 404) throw error;
+    if (error.status !== 404 && error.status !== 400) throw error;
   }
 
   const database = await notionRequest(
@@ -441,6 +445,25 @@ async function getJournalPhotos(env, origin) {
       }
     }
 
+    // 支持两种札记图片来源：
+    // 1) Notion 数据库「图片」Files & media 属性；
+    // 2) 页面正文中的 image block（含嵌套子页面/折叠块）。
+    const imageProperty = propertyFrom(props, source.properties, c.journalImageProperty);
+    const propertyImage = imageFromProperty(imageProperty);
+    const captionProperty = propertyFrom(props, source.properties, c.journalCaptionProperty);
+    const propertyCaption = await readProperty(captionProperty, env, titleCache);
+
+    if (propertyImage && allowedNotionFileUrl(propertyImage)) {
+      items.push({
+        id: page.id,
+        pageId: page.id,
+        title: displayTitle || entryTitle || "札记照片",
+        alt: propertyCaption || "",
+        image: imageEndpoint(origin, "/public/journal-image/", page.id),
+        notionUrl: page.url || ""
+      });
+    }
+
     const blocks = await getBlockChildren(page.id, env);
     const photos = await collectImages(blocks, page.id, displayTitle, page.url, env, origin);
     items.push(...photos);
@@ -552,17 +575,28 @@ async function getImageSourceUrl(id, env, kind) {
   let sourceUrl = "";
 
   if (kind === "journal") {
-    const block = await notionRequest(
-      "https://api.notion.com/v1/blocks/" + encodeURIComponent(id),
-      env
-    );
-    if (block.type !== "image" || !block.image) {
-      const error = new Error("札记图片块不存在，或该内容不是图片块。");
-      error.code = "journal_image_not_found";
-      error.status = 404;
-      throw error;
+    // 优先按图片块 ID 读取；如果 ID 实际是札记数据库 page ID，
+    // 则回退读取该页面的「图片」Files & media 属性。
+    try {
+      const block = await notionRequest(
+        "https://api.notion.com/v1/blocks/" + encodeURIComponent(id),
+        env
+      );
+      if (block.type === "image" && block.image) sourceUrl = getFileUrl(block.image);
+    } catch (error) {
+      if (error.status !== 404) throw error;
     }
-    sourceUrl = getFileUrl(block.image);
+
+    if (!sourceUrl) {
+      const c = cfg(env);
+      const page = await notionRequest(
+        "https://api.notion.com/v1/pages/" + encodeURIComponent(id),
+        env
+      );
+      const source = await resolveDataSource(c.journalId, env, CONFIG.journalSourceName);
+      const prop = propertyFrom(page.properties || {}, source.properties, c.journalImageProperty);
+      sourceUrl = imageFromProperty(prop);
+    }
   } else {
     const c = cfg(env);
     const page = await notionRequest(
