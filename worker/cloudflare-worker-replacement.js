@@ -55,7 +55,7 @@ function corsResponse(res) {
 
 function getConfig(env) {
   return {
-    notionVersion: env.NOTION_VERSION || CFG.notionVersion,
+    notionVersion: CFG.notionVersion,
     quoteDataSource: env.NOTION_DATA_SOURCE_ID || CFG.quoteDataSource,
     journalDataSource: env.JOURNAL_DATA_SOURCE_ID || CFG.journalDataSource,
     quote: env.QUOTE_PROPERTY || CFG.quote,
