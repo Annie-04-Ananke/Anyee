@@ -38,6 +38,13 @@ Anyee 是一个个人书籍与影视摘录视觉档案工具，包含两个彼�
 - Notion 数据字段已根据当前连接的数据库 schema 确认：`句子`（title）、`剧名`（text）、`角色`（select）、`配图`（files）。
 - Notion Integration Token 只保存在 Cloudflare Worker Secret `NOTION_TOKEN` 中；不要提交到仓库文件，也不要放进前端页面。Integration 需要对台词数据源和「札记·𝑸𝒖𝒐𝒕𝒆」数据源具有读取权限。
 
+## 修改与部署原则（长期约定）
+
+- `widget.html` 与 `photo-widget.html` 是纯前端展示文件；只调整字体、颜色、布局、动画、交互或尺寸时，只更新 GitHub Pages，不重新部署 Cloudflare Worker。
+- `worker/src/index.js` 是 Wrangler 实际部署入口；只有 Notion 数据读取、字段映射、图片代理、CORS、缓存或 Worker 配置发生变化时，才需要重新部署 Worker。
+- `worker/cloudflare-worker-final.js` 是与实际入口保持同步的独立复制版本，供 Cloudflare Dashboard 粘贴部署时使用。
+- 前端只依赖稳定接口：`GET /public/api/quotes`、`GET /public/api/journal-photos`、`GET /public/image/{pageId}`、`GET /public/journal-image/{blockId}`。除非接口契约本身变化，否则前端样式更新不应触碰 Worker。
+
 ## GitHub Pages
 
 仓库：`Annie-04-Ananke/Anyee`
