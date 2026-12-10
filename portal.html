@@ -11,6 +11,20 @@
 body{margin:0;min-height:100vh;background:linear-gradient(135deg,var(--bg),var(--wash1) 52%,var(--wash2));color:var(--ink);font-family:"Noto Serif SC","Songti SC",serif;transition:background .4s,color .4s;overflow-x:hidden}
 body[data-theme="morandi"]{--bg:#e8e8e1;--paper:#f5f3ec;--paper2:#e9e9e1;--ink:#5f625d;--muted:#898d86;--line:#d4d7cf;--accent:#82958c;--accent2:#a7b2a9;--shadow:rgba(75,88,79,.12);--flower:#9994a8;--leaf:#849889;--wash1:#dce5e0;--wash2:#dfe3e8;--wash3:#e9e0e1;--gold:#b6a887}
 body[data-theme="rococo"]{--bg:#f4e9ed;--paper:#fff8f8;--paper2:#f7edf2;--ink:#765e6d;--muted:#a68b9a;--line:#ead5df;--accent:#bd8fa9;--accent2:#d4b1c4;--shadow:rgba(137,91,119,.13);--flower:#b18aa9;--leaf:#98a48d;--wash1:#eee1ef;--wash2:#e3eaf1;--wash3:#f5e8df;--gold:#c6a875}
+/* Morandi palette collection */
+body[data-theme="morandi-blue"]{--bg:#e4e9eb;--paper:#f5f6f4;--paper2:#e9eff0;--ink:#59666b;--muted:#89969a;--line:#d1dce0;--accent:#829ca5;--accent2:#a9bdc1;--shadow:rgba(75,98,108,.12);--flower:#9c9bad;--leaf:#91a49b;--wash1:#d9e3e6;--wash2:#e2e5e8;--wash3:#e9e2e3;--gold:#b7a987}
+body[data-theme="morandi-sage"]{--bg:#e5e9e1;--paper:#f6f7f0;--paper2:#eaf0e7;--ink:#5e685d;--muted:#8c9789;--line:#d4ddcf;--accent:#8da18e;--accent2:#b1c0ad;--shadow:rgba(78,99,78,.12);--flower:#aaa0ad;--leaf:#879d86;--wash1:#dce6dc;--wash2:#e6e8df;--wash3:#e9e1df;--gold:#b8aa88}
+body[data-theme="morandi-rose"]{--bg:#ece4e2;--paper:#faf5f1;--paper2:#f1e8e5;--ink:#6e5e5d;--muted:#9c8987;--line:#e0d2ce;--accent:#b28e8c;--accent2:#c8aaa5;--shadow:rgba(116,83,80,.11);--flower:#a99aaa;--leaf:#9aa391;--wash1:#e8dcd9;--wash2:#e6e2df;--wash3:#eee5e5;--gold:#b9a27e}
+body[data-theme="morandi-lilac"]{--bg:#e8e5eb;--paper:#f8f5f8;--paper2:#efebf1;--ink:#625d6b;--muted:#918a9a;--line:#dad4df;--accent:#9b91a9;--accent2:#b9afc1;--shadow:rgba(91,79,108,.12);--flower:#a99aaa;--leaf:#9aa18f;--wash1:#e1dce8;--wash2:#e6e5e9;--wash3:#eee4e8;--gold:#b7a787}
+body[data-theme="morandi-oat"]{--bg:#eee9df;--paper:#fbf8f0;--paper2:#f3eee3;--ink:#6d6255;--muted:#9b8f7e;--line:#e1d8c8;--accent:#aa9a83;--accent2:#c5b79f;--shadow:rgba(112,94,69,.11);--flower:#aaa0a5;--leaf:#9ba18b;--wash1:#e8dfd1;--wash2:#e9e5dc;--wash3:#efe5e1;--gold:#c0a878}
+body[data-theme="morandi-olive"]{--bg:#e8e8dc;--paper:#f8f7ed;--paper2:#eeeee1;--ink:#626452;--muted:#90917d;--line:#d9dacb;--accent:#9a9b78;--accent2:#b9b995;--shadow:rgba(91,94,62,.11);--flower:#a79aa3;--leaf:#87977b;--wash1:#e0e3d2;--wash2:#e6e6dc;--wash3:#eee5df;--gold:#b9a77f}
+/* Rococo pastel palette collection */
+body[data-theme="rococo-lavender"]{--bg:#eee7f2;--paper:#fcf8fd;--paper2:#f3edf7;--ink:#6c5c76;--muted:#9b8ca6;--line:#e0d5e9;--accent:#aa91bd;--accent2:#c6afd5;--shadow:rgba(112,83,135,.12);--flower:#ad91bc;--leaf:#9ca58f;--wash1:#e8def0;--wash2:#e2e8f1;--wash3:#f3e4eb;--gold:#c7ad7d}
+body[data-theme="rococo-blue"]{--bg:#e8edf4;--paper:#fafbff;--paper2:#eef2f8;--ink:#5d687b;--muted:#8e9aad;--line:#d7e0ed;--accent:#91a9c8;--accent2:#b3c5dc;--shadow:rgba(81,105,143,.12);--flower:#b29bbd;--leaf:#9eae9c;--wash1:#dfe8f3;--wash2:#e9e3ef;--wash3:#f4e7eb;--gold:#c7ad7d}
+body[data-theme="rococo-pink"]{--bg:#f3e5eb;--paper:#fff8fa;--paper2:#f8edf2;--ink:#765b6a;--muted:#a78b9a;--line:#ead4df;--accent:#c18fa9;--accent2:#d9b3c5;--shadow:rgba(142,87,116,.12);--flower:#b58eae;--leaf:#a0aa92;--wash1:#f0dfe9;--wash2:#e9e1f0;--wash3:#f6e8df;--gold:#c9aa79}
+body[data-theme="rococo-mint"]{--bg:#e5efeb;--paper:#f8fcf9;--paper2:#edf5f1;--ink:#5b706a;--muted:#8ba29a;--line:#d1e2db;--accent:#8eafa2;--accent2:#b4cec2;--shadow:rgba(72,113,98,.11);--flower:#b09bb7;--leaf:#91aa96;--wash1:#dcebe4;--wash2:#e5e8f0;--wash3:#f1e5e8;--gold:#c4ae80}
+body[data-theme="rococo-peach"]{--bg:#f4e9df;--paper:#fffaf4;--paper2:#f8efe6;--ink:#766354;--muted:#a58f7d;--line:#eadbcb;--accent:#c49b83;--accent2:#ddbea6;--shadow:rgba(133,99,72,.11);--flower:#b69ab0;--leaf:#9eaa91;--wash1:#f1e1d4;--wash2:#e9e4e9;--wash3:#f4e6e8;--gold:#c7a875}
+body[data-theme="rococo-pearl"]{--bg:#eee9e4;--paper:#fffdf9;--paper2:#f5f1eb;--ink:#6c625d;--muted:#9b9088;--line:#e2dcd3;--accent:#b5a9a0;--accent2:#d0c4ba;--shadow:rgba(105,91,80,.10);--flower:#b5a1b5;--leaf:#a2aa98;--wash1:#e8e3df;--wash2:#e6e9ed;--wash3:#f2e6e8;--gold:#c7ad7d}
 .page{width:min(920px,calc(100% - 36px));margin:0 auto;padding:30px 0 0}
 .top{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .brand{font-family:Georgia,serif;font-size:15px;letter-spacing:.22em;color:var(--muted)}
@@ -50,8 +64,24 @@ h1{font-size:clamp(30px,6vw,46px);font-weight:400;letter-spacing:.12em;margin:17
     <label class="theme-wrap" for="theme">主题
       <select id="theme" aria-label="更换主题颜色">
         <option value="cream">奶油香草</option>
-        <option value="morandi">莫兰迪 · 雾感花园</option>
-        <option value="rococo">洛可可 · 粉彩花园</option>
+        <optgroup label="莫兰迪 · 低饱和雾感">
+          <option value="morandi">雾感花园（经典）</option>
+          <option value="morandi-blue">雾霾蓝 · 静谧湖畔</option>
+          <option value="morandi-sage">灰豆绿 · 鼠尾草</option>
+          <option value="morandi-rose">烟粉灰 · 旧日玫瑰</option>
+          <option value="morandi-lilac">灰紫 · 薄雾鸢尾</option>
+          <option value="morandi-oat">燕麦奶咖 · 暖调纸笺</option>
+          <option value="morandi-olive">橄榄灰绿 · 苔色庭院</option>
+        </optgroup>
+        <optgroup label="洛可可 · 柔和彩粉">
+          <option value="rococo">粉彩花园（经典）</option>
+          <option value="rococo-lavender">薰衣草紫 · 梦境花房</option>
+          <option value="rococo-blue">珍珠粉雾蓝 · 云朵舞会</option>
+          <option value="rococo-pink">藕粉玫瑰 · 少女沙龙</option>
+          <option value="rococo-mint">薄荷奶绿 · 春日茶会</option>
+          <option value="rococo-peach">蜜桃奶油 · 甜点午后</option>
+          <option value="rococo-pearl">珍珠香槟 · 古典蕾丝</option>
+        </optgroup>
       </select>
     </label>
   </header>
@@ -95,7 +125,7 @@ h1{font-size:clamp(30px,6vw,46px);font-weight:400;letter-spacing:.12em;margin:17
 <script>
 const theme=document.getElementById('theme');
 const saved=localStorage.getItem('anyee-portal-theme');
-if(saved && ['cream','morandi','rococo'].includes(saved)){document.body.dataset.theme=saved;theme.value=saved;}
+if(saved && ['cream','morandi','rococo','morandi-blue','morandi-sage','morandi-rose','morandi-lilac','morandi-oat','morandi-olive','rococo-lavender','rococo-blue','rococo-pink','rococo-mint','rococo-peach','rococo-pearl'].includes(saved)){document.body.dataset.theme=saved;theme.value=saved;}
 theme.addEventListener('change',()=>{document.body.dataset.theme=theme.value;localStorage.setItem('anyee-portal-theme',theme.value);});
 </script>
 </body>
