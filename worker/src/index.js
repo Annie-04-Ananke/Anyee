@@ -249,6 +249,128 @@ async function queryNotion(env, origin) {
   return { items, count: items.length, truncated: hasMore };
 }
 
+
+function readRelationIds(property) {
+  if (!property) return [];
+  if (Array.isArray(property.relation)) return property.relation.map((item) => item?.id).filter(Boolean);
+  return [];
+}
+
+async function getNotionPageTitle(pageId, env) {
+  const page = await notionFetch(notionPageUrl(pageId), env);
+  for (const property of Object.values(page.properties || {})) {
+    if (property?.type === "title" || Array.isArray(property?.title)) {
+      const title = readTextProperty(property);
+      if (title) return title;
+    }
+  }
+  return "";
+}
+
+async function queryJournalPhotos(env, origin) {
+  if (!env.JOURNAL_DATA_SOURCE_ID) throw new Error("JOURNAL_DATA_SOURCE_ID is not configured");
+  const titleName = env.JOURNAL_TITLE_PROPERTY || "名称";
+  const relationName = env.JOURNAL_BOOK_RELATION_PROPERTY || "🏰 阅读计划";
+  const dataSource = await notionFetch(
+    "https://api.notion.com/v1/data_sources/" + encodeURIComponent(env.JOURNAL_DATA_SOURCE_ID), env
+  );
+  const propertyIds = {};
+  for (const [name, definition] of Object.entries(dataSource.properties || {})) propertyIds[name] = definition.id;
+  const getProperty = (properties, name) => properties?.[name] || (propertyIds[name] ? properties?.[propertyIds[name]] : undefined);
+  const items = [];
+  const titleCache = new Map();
+  let cursor = null, pagesRead = 0, hasMore = true;
+
+  while (hasMore && pagesRead < 20) {
+    const queryUrl = new URL("https://api.notion.com/v1/data_sources/" + encodeURIComponent(env.JOURNAL_DATA_SOURCE_ID) + "/query");
+    queryUrl.searchParams.append("filter_properties", titleName);
+    queryUrl.searchParams.append("filter_properties", relationName);
+    const body = { page_size: 100 };
+    if (cursor) body.start_cursor = cursor;
+    const payload = await notionFetch(queryUrl.toString(), env, { method: "POST", body: JSON.stringify(body) });
+
+    for (const page of payload.results || []) {
+      const props = page.properties || {};
+      const entryTitle = readTextProperty(getProperty(props, titleName));
+      const bookIds = readRelationIds(getProperty(props, relationName));
+      let bookTitle = entryTitle;
+      if (bookIds.length) {
+        const bookId = bookIds[0];
+        if (!titleCache.has(bookId)) {
+          try { titleCache.set(bookId, await getNotionPageTitle(bookId, env)); }
+          catch { titleCache.set(bookId, ""); }
+        }
+        bookTitle = titleCache.get(bookId) || entryTitle;
+      }
+
+      let blockCursor = null, blockPagesRead = 0, blockHasMore = true;
+      while (blockHasMore && blockPagesRead < 10) {
+        const childrenUrl = new URL("https://api.notion.com/v1/blocks/" + encodeURIComponent(page.id) + "/children");
+        childrenUrl.searchParams.set("page_size", "100");
+        if (blockCursor) childrenUrl.searchParams.set("start_cursor", blockCursor);
+        const children = await notionFetch(childrenUrl.toString(), env);
+        for (const block of children.results || []) {
+          if (block.type !== "image" || !block.image) continue;
+          const imageUrl = extractFileUrl(block.image);
+          if (!imageUrl || !isAllowedNotionImageUrl(imageUrl)) continue;
+          const caption = plainText(block.image.caption || []);
+          items.push({
+            id: block.id, pageId: page.id, title: bookTitle || entryTitle || "札记照片",
+            alt: caption, image: origin + "/public/journal-image/" + encodeURIComponent(block.id),
+            notionUrl: page.url || ""
+          });
+        }
+        blockPagesRead++;
+        blockHasMore = Boolean(children.has_more && children.next_cursor);
+        blockCursor = children.next_cursor || null;
+      }
+    }
+    pagesRead++;
+    hasMore = Boolean(payload.has_more && payload.next_cursor);
+    cursor = payload.next_cursor || null;
+  }
+  return { items, count: items.length, truncated: hasMore };
+}
+
+async function handleJournalImage(request, env, blockId) {
+  if (!env.NOTION_TOKEN || !env.JOURNAL_DATA_SOURCE_ID) return json({ error: "not_configured" }, 503);
+  if (!/^[0-9a-f-]{32,36}$/i.test(blockId)) return json({ error: "invalid_block_id" }, 400);
+  const cache = caches.default;
+  const cacheKey = new Request(new URL("/__journal_image_cache_v1/" + blockId, request.url));
+  const cached = await cache.match(cacheKey);
+  if (cached) return cached;
+  try {
+    const block = await notionFetch("https://api.notion.com/v1/blocks/" + encodeURIComponent(blockId), env);
+    if (block.type !== "image" || !block.image) return json({ error: "image_not_found" }, 404);
+    const imageUrl = extractFileUrl(block.image);
+    if (!imageUrl || !isAllowedNotionImageUrl(imageUrl)) return json({ error: "image_not_found" }, 404);
+    const upstream = await fetch(imageUrl, { headers: { "User-Agent": "Anyee-Notion-Widget/1.0" } });
+    if (!upstream.ok) return json({ error: "image_upstream_failed", upstreamStatus: upstream.status }, 502);
+    const imageBytes = await upstream.arrayBuffer();
+    const bytes = new Uint8Array(imageBytes);
+    const upstreamType = (upstream.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
+    let detectedType = "";
+    if (bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) detectedType = "image/png";
+    else if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) detectedType = "image/jpeg";
+    else if (bytes.length >= 6 && String.fromCharCode(...bytes.slice(0, 3)) === "GIF") detectedType = "image/gif";
+    else if (bytes.length >= 12 && String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" && String.fromCharCode(...bytes.slice(8, 12)) === "WEBP") detectedType = "image/webp";
+    else if (bytes.length >= 12 && String.fromCharCode(...bytes.slice(4, 8)) === "ftyp" && String.fromCharCode(...bytes.slice(8, 12)).startsWith("avif")) detectedType = "image/avif";
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"];
+    const contentType = detectedType || (allowedTypes.includes(upstreamType) ? upstreamType : "");
+    if (!contentType) return json({ error: "unsupported_image_type" }, 415);
+    const response = new Response(imageBytes, { status: 200, headers: {
+      "Content-Type": contentType, "Content-Length": String(bytes.byteLength),
+      "Cache-Control": "public, max-age=" + IMAGE_CACHE_SECONDS,
+      "Access-Control-Allow-Origin": "*", "X-Content-Type-Options": "nosniff"
+    }});
+    await cache.put(cacheKey, response.clone());
+    return response;
+  } catch (error) {
+    return json({ error: "journal_image_proxy_failed", message: error.message || "札记图片代理读取失败。",
+      upstreamStatus: error.status || null, code: error.code || "unknown" }, 502);
+  }
+}
+
 async function handleImage(request, env, pageId) {
   if (!env.NOTION_TOKEN || !env.NOTION_DATA_SOURCE_ID) {
     return json({ error: "not_configured" }, 503);
@@ -357,6 +479,31 @@ export default {
         endpoint: "/public/api/quotes"
       });
     }
+
+
+    if (url.pathname === "/public/api/journal-photos") {
+      if (!env.NOTION_TOKEN || !env.JOURNAL_DATA_SOURCE_ID) return json({
+        error: "not_configured", message: "请在 Cloudflare Worker 中配置 NOTION_TOKEN 和 JOURNAL_DATA_SOURCE_ID。"
+      }, 503);
+      const cacheKey = new Request(new URL("/__journal_photos_cache_v1", url.origin));
+      const cached = await caches.default.match(cacheKey);
+      if (cached) return cached;
+      try {
+        const data = await queryJournalPhotos(env, url.origin);
+        const response = json({ ok: true, source: "notion", dataSourceName: "札记·𝑸𝒖𝒐𝒕𝒆",
+          count: data.count, truncated: data.truncated, retrievedAt: new Date().toISOString(), items: data.items
+        }, 200, { "Cache-Control": "public, max-age=" + JSON_CACHE_SECONDS });
+        await caches.default.put(cacheKey, response.clone());
+        return response;
+      } catch (error) {
+        return json({ error: "journal_notion_unavailable",
+          message: "暂时无法读取 Notion 札记照片，请检查 Worker 配置和 Integration 权限。",
+          detail: error.message || "", upstreamStatus: error.status || null, code: error.code || "unknown"
+        }, 502);
+      }
+    }
+    const journalImageMatch = url.pathname.match(/^\/public\/journal-image\/([^/]+)$/);
+    if (journalImageMatch) return handleJournalImage(request, env, decodeURIComponent(journalImageMatch[1]));
 
     if (url.pathname === "/public/api/quotes") {
       if (!env.NOTION_TOKEN || !env.NOTION_DATA_SOURCE_ID) {
