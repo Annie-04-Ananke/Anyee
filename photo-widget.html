@@ -7,7 +7,7 @@
 <title>Anyee · 札记照片</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Cormorant+Garamond:wght@400;500;600;700&family=Italiana&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Cormorant+Garamond:wght@400;500;600;700&family=Italiana&family=Long+Cang&family=Liu+Jian+Mao+Cao&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;500;600;700&family=ZCOOL+KuaiLe&family=ZCOOL+XiaoWei&family=Zhi+Mang+Xing&display=swap" rel="stylesheet">
 <style>
 :root{--paper:#f3eee6;--ink:#594d42;--muted:#a4988a;--photo-width:720px;--photo-height:520px;--wrinkle:url("./assets/texture-wrinkled-paper.webp");--theme-panel:#f8f4ec;--theme-text:#594d42;--theme-accent:#a4988a}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -144,7 +144,13 @@ body{padding:7px}
           <option value="georgia">Georgia</option>
           <option value="cormorant">英文优雅体 · Cormorant Garamond</option>
           <option value="italiana">英文优雅体 · Italiana</option>
-          <option value="handwriting">手写体 · Caveat</option>
+          <option value="handwriting">英文手写体 · Caveat</option>
+          <option value="maShan">中文手写体 · 马善政</option>
+          <option value="liuJian">中文草书 · 刘建毛草</option>
+          <option value="zhiMang">中文行书 · 志莽行书</option>
+          <option value="longCang">中文手写体 · 龙藏体</option>
+          <option value="zcoolXiaoWei">中文手写体 · 站酷小薇</option>
+          <option value="zcoolKuaiLe">中文圆润手写体 · 站酷快乐体</option>
           <option value="custom">自定义字体</option>
         </select>
       </label>
@@ -214,7 +220,7 @@ body{padding:7px}
   };
   function applyTheme(){const t=themes[themeSelect.value]||themes["morandi-oat"];root.style.setProperty("--theme-panel",t.panel);root.style.setProperty("--theme-text",t.text);root.style.setProperty("--theme-accent",t.accent);root.style.setProperty("--paper",t.paper);root.style.setProperty("--ink",t.text);root.style.setProperty("--back-color",t.panel);root.style.setProperty("--back-ink",t.text);}
   function applyNoteTypography(){
-    const families={serif:'Georgia,"Songti SC","Noto Serif SC",serif',song:'"Noto Serif SC","Songti SC",STSong,serif',kai:'KaiTi,"楷体",STKaiti,serif',sans:'Arial,"Noto Sans SC","Microsoft YaHei",sans-serif',georgia:'Georgia,serif',cormorant:'"Cormorant Garamond",Georgia,"Songti SC","Noto Serif SC",serif',italiana:'"Italiana",Georgia,"Songti SC","Noto Serif SC",serif',handwriting:'"Caveat","Comic Sans MS","Songti SC","Noto Serif SC",cursive',custom:'"AnyeeCustomNote",Georgia,"Songti SC",serif'};
+    const families={serif:'Georgia,"Songti SC","Noto Serif SC",serif',song:'"Noto Serif SC","Songti SC",STSong,serif',kai:'KaiTi,"楷体",STKaiti,serif',sans:'Arial,"Noto Sans SC","Microsoft YaHei",sans-serif',georgia:'Georgia,serif',cormorant:'"Cormorant Garamond",Georgia,"Songti SC","Noto Serif SC",serif',italiana:'"Italiana",Georgia,"Songti SC","Noto Serif SC",serif',handwriting:'"Caveat","Comic Sans MS","Songti SC","Noto Serif SC",cursive',maShan:'"Ma Shan Zheng","KaiTi","楷体",serif',liuJian:'"Liu Jian Mao Cao","KaiTi","楷体",cursive',zhiMang:'"Zhi Mang Xing","KaiTi","楷体",cursive',longCang:'"Long Cang","KaiTi","楷体",cursive',zcoolXiaoWei:'"ZCOOL XiaoWei","KaiTi","楷体",serif',zcoolKuaiLe:'"ZCOOL KuaiLe","KaiTi","楷体",cursive',custom:'"AnyeeCustomNote",Georgia,"Songti SC",serif'};
     const family=families[noteFont.value]||families.serif;
     root.style.setProperty("--alt-font-family",family);
     root.style.setProperty("--note-font-size",Math.max(12,Math.min(40,Number(noteFontSize.value)||20))+"px");
