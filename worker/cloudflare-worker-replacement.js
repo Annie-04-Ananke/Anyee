@@ -250,7 +250,8 @@ function allowedNotionFileUrl(value) {
     const url = new URL(value);
     if (url.protocol !== "https:" || url.username || url.password) return false;
 
-    const host = url.hostname.toLowerCase().replace(/^\[|\]$/g, "");
+    let host = url.hostname.toLowerCase();
+    if (host.startsWith("[") && host.endsWith("]")) host = host.slice(1, -1);
     if (!host || host === "localhost" || host.endsWith(".localhost") ||
         host.endsWith(".local") || host.endsWith(".internal") ||
         host === "metadata.google.internal" || host === "metadata") return false;
