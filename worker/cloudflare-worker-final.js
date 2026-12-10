@@ -842,7 +842,7 @@ async function handle(request, env) {
     }
   }
 
-  const journalBlockImage = url.pathname.match(/^\\/public\\/journal-image\\/([0-9a-f-]{32,36})$/i);
+  const journalBlockImage = url.pathname.match(/^\/public\/journal-image\/([0-9a-f-]{32,36})$/i);
   if (journalBlockImage) {
     try {
       return await proxyImage(request, env, journalBlockImage[1], "journal-block");
@@ -851,7 +851,7 @@ async function handle(request, env) {
     }
   }
 
-  const journalFileImage = url.pathname.match(/^\\/public\\/journal-file\\/([0-9a-f-]{32,36})$/i);
+  const journalFileImage = url.pathname.match(/^\/public\/journal-file\/([0-9a-f-]{32,36})$/i);
   if (journalFileImage) {
     try {
       return await proxyImage(request, env, journalFileImage[1], "journal-file");
@@ -860,7 +860,7 @@ async function handle(request, env) {
     }
   }
 
-  const quoteImage = url.pathname.match(/^\\/public\\/image\\/([0-9a-f-]{32,36})$/i);
+  const quoteImage = url.pathname.match(/^\/public\/image\/([0-9a-f-]{32,36})$/i);
   if (quoteImage) {
     try {
       return await proxyImage(request, env, quoteImage[1], "quote-file");
