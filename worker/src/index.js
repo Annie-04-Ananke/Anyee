@@ -221,7 +221,7 @@ async function handleImage(request, env, pageId) {
   }
 
   const cache = caches.default;
-  const cacheKey = new Request(new URL("/__image_cache_v3/" + pageId, request.url));
+  const cacheKey = new Request(new URL("/__image_cache_v4/" + pageId, request.url));
   const cached = await cache.match(cacheKey);
   if (cached) return cached;
 
@@ -251,19 +251,39 @@ async function handleImage(request, env, pageId) {
       }, 502);
     }
 
-    const contentType = (upstream.headers.get("Content-Type") || "").split(";")[0].toLowerCase();
+    const upstreamType = (upstream.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
+    const imageBytes = await upstream.arrayBuffer();
+    const bytes = new Uint8Array(imageBytes);
+
+    // Notion or its storage layer may return the incomplete MIME value "image".
+    // Detect the real format from the binary signature before serving the file.
+    let detectedType = "";
+    if (bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) {
+      detectedType = "image/png";
+    } else if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
+      detectedType = "image/jpeg";
+    } else if (bytes.length >= 6 && String.fromCharCode(...bytes.slice(0, 3)) === "GIF") {
+      detectedType = "image/gif";
+    } else if (bytes.length >= 12 && String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" && String.fromCharCode(...bytes.slice(8, 12)) === "WEBP") {
+      detectedType = "image/webp";
+    } else if (bytes.length >= 12 && String.fromCharCode(...bytes.slice(4, 8)) === "ftyp" && String.fromCharCode(...bytes.slice(8, 12)).startsWith("avi")) {
+      detectedType = "image/avif";
+    }
+
     const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"];
-    if (!allowedTypes.includes(contentType)) {
-      return json({ error: "unsupported_image_type", contentType }, 415);
+    const contentType = detectedType || (allowedTypes.includes(upstreamType) ? upstreamType : "");
+    if (!contentType) {
+      return json({ error: "unsupported_image_type", contentType: upstreamType || "missing", detected: false }, 415);
     }
 
     const headers = new Headers({
       "Content-Type": contentType,
+      "Content-Length": String(bytes.byteLength),
       "Cache-Control": "public, max-age=" + IMAGE_CACHE_SECONDS,
       "Access-Control-Allow-Origin": "*",
       "X-Content-Type-Options": "nosniff"
     });
-    const response = new Response(upstream.body, { status: 200, headers });
+    const response = new Response(imageBytes, { status: 200, headers });
     await cache.put(cacheKey, response.clone());
     return response;
   } catch (error) {
