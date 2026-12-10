@@ -56,7 +56,7 @@ body{padding:8px}
 .poster2-copy{position:relative;width:min(58%,650px);padding:clamp(25px,5.5vw,66px) clamp(22px,5vw,64px) clamp(82px,9vw,104px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
 .poster2-kicker{font:10px/1.4 Arial,sans-serif;letter-spacing:3px;text-transform:uppercase;opacity:.72;margin-bottom:15px}
 .poster2-title{font-family:var(--quote-font);font-size:var(--poster-title-size,clamp(42px,6.6vw,80px));font-weight:600;line-height:1.16;letter-spacing:.08em;margin:0 0 clamp(17px,2.5vw,30px);color:var(--poster-ink,#fffaf0);text-shadow:0 1px 12px rgba(0,0,0,.2);overflow-wrap:anywhere}
-.poster2-quote{max-width:100%;font-family:var(--quote-font);font-size:max(var(--poster-quote-size,16px),clamp(18px,2.15vw,28px));font-weight:400;line-height:1.85;letter-spacing:.1em;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--poster-ink,#fffaf0);text-shadow:0 1px 10px rgba(0,0,0,.28)}
+.poster2-quote{max-width:100%;font-family:var(--quote-font);font-size:var(--poster2-quote-size,20px);font-weight:400;line-height:1.85;letter-spacing:.1em;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--poster-ink,#fffaf0);text-shadow:0 1px 10px rgba(0,0,0,.28)}
 .poster2-footer{position:absolute;right:clamp(15px,3vw,30px);bottom:clamp(13px,2.5vw,23px);display:flex;align-items:center;justify-content:flex-end;gap:12px;max-width:calc(100% - 30px);font:10px/1.6 Arial,"Noto Sans SC",sans-serif;letter-spacing:.08em;color:var(--poster-ink,#fffaf0);opacity:.9;text-align:right;z-index:2}
 .poster2-mode.no-photo .poster2-footer{color:var(--ink)}
 .poster2-role{max-width:240px;overflow-wrap:anywhere}
@@ -102,7 +102,7 @@ body{padding:8px}
   .poster2-copy{width:78%;padding:20px 17px 76px;justify-content:center}
   .poster2-kicker{font-size:8px;letter-spacing:2px;margin-bottom:10px}
   .poster2-title{font-size:var(--poster-title-size,clamp(34px,9vw,48px));line-height:1.18;margin-bottom:15px}
-  .poster2-quote{max-width:100%;font-size:max(var(--poster-quote-size,16px),clamp(16px,4vw,22px));line-height:1.8;letter-spacing:.05em}
+  .poster2-quote{max-width:100%;font-size:var(--poster2-quote-size,20px);line-height:1.8;letter-spacing:.05em}
   .poster2-footer{right:12px;bottom:10px;gap:8px;font-size:9px}
   .poster-copy{width:78%;padding:20px 17px 76px}
   .poster-kicker{font-size:8px;letter-spacing:2px;margin-bottom:10px}
@@ -126,7 +126,7 @@ body{padding:8px}
             <select id="layoutSelect">
               <option value="card">简洁摘录卡片</option>
               <option value="poster">电影海报式</option>
-              <option value="poster2">电影海报式-2</option>
+              <option value="poster2">台词卡式</option>
             </select>
           </label>
           <label class="setting">组件宽度（px）
@@ -173,6 +173,9 @@ body{padding:8px}
           </label>
           <label class="setting">台词字号 · 海报式（px）
             <input id="posterQuoteSize" class="size-input" type="number" inputmode="numeric" min="12" max="40" step="1" value="16">
+          </label>
+          <label class="setting">台词字号 · 台词卡式（px）
+            <input id="poster2QuoteSize" class="size-input" type="number" inputmode="numeric" min="12" max="40" step="1" value="20">
           </label>
           <label class="setting">随机更换频率
             <select id="frequency">
@@ -264,9 +267,11 @@ body{padding:8px}
   var sizePresetSelect = document.getElementById("sizePreset");
   var cardQuoteSizeInput = document.getElementById("cardQuoteSize");
   var posterQuoteSizeInput = document.getElementById("posterQuoteSize");
+  var poster2QuoteSizeInput = document.getElementById("poster2QuoteSize");
   var posterTitleSizeInput = document.getElementById("posterTitleSize");
   var cardQuoteSize = 19;
   var posterQuoteSize = 16;
+  var poster2QuoteSize = 20;
   var posterTitleSize = 48;
   var customTextureUrl = "";
   var items = [];
@@ -379,6 +384,7 @@ body{padding:8px}
     root.style.setProperty("--display-height", displayHeight + "px");
     root.style.setProperty("--card-quote-size", cardQuoteSize + "px");
     root.style.setProperty("--poster-quote-size", posterQuoteSize + "px");
+    root.style.setProperty("--poster2-quote-size", poster2QuoteSize + "px");
     root.style.setProperty("--poster-title-size", posterTitleSize + "px");
     var fontMap = {
       serif:'Georgia,"Songti SC","Noto Serif SC",serif',
@@ -432,9 +438,11 @@ body{padding:8px}
   widgetWidthInput.value = widgetWidth; displayHeightInput.value = displayHeight;
   cardQuoteSize = Math.max(12, Math.min(40, parseInt(saved("card-quote-size", "19"), 10) || 19));
   posterQuoteSize = Math.max(12, Math.min(40, parseInt(saved("poster-quote-size", "16"), 10) || 16));
+  poster2QuoteSize = Math.max(12, Math.min(40, parseInt(saved("poster2-quote-size", "20"), 10) || 20));
   posterTitleSize = Math.max(18, Math.min(100, parseInt(saved("poster-title-size", "48"), 10) || 48));
   cardQuoteSizeInput.value = cardQuoteSize;
   posterQuoteSizeInput.value = posterQuoteSize;
+  poster2QuoteSizeInput.value = poster2QuoteSize;
   posterTitleSizeInput.value = posterTitleSize;
   function matchingSizePreset() {
     return Object.keys(sizePresets).find(function(key) {
@@ -512,6 +520,7 @@ body{padding:8px}
       var value = Math.max(12, Math.min(40, parseInt(input.value, 10) || (mode === "card" ? 19 : 16)));
       input.value = value;
       if (mode === "card") cardQuoteSize = value;
+      else if (mode === "poster2") poster2QuoteSize = value;
       else posterQuoteSize = value;
       remember(key, value);
       applyAppearance();
@@ -519,6 +528,7 @@ body{padding:8px}
   }
   bindQuoteSize(cardQuoteSizeInput, "card-quote-size", "card");
   bindQuoteSize(posterQuoteSizeInput, "poster-quote-size", "poster");
+  bindQuoteSize(poster2QuoteSizeInput, "poster2-quote-size", "poster2");
   posterTitleSizeInput.addEventListener("change", function () {
     posterTitleSize = Math.max(18, Math.min(100, parseInt(posterTitleSizeInput.value, 10) || 48));
     posterTitleSizeInput.value = posterTitleSize;
