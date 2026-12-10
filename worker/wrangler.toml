@@ -3,19 +3,7 @@ main = "src/index.js"
 compatibility_date = "2026-12-09"
 workers_dev = true
 
-[vars]
-NOTION_VERSION = "2025-09-03"
-NOTION_DATA_SOURCE_ID = "27f481e6-bf6e-8104-89c7-000b77108455"
-QUOTE_PROPERTY = "句子"
-WORK_PROPERTY = "剧名"
-ROLE_PROPERTY = "角色"
-IMAGE_PROPERTY = "配图"
-
-# Required Cloudflare Worker Secret: NOTION_TOKEN.
-# Keep this token in Cloudflare Secrets only; never place it in widget.html or GitHub.
-# Notion 札记照片库
-JOURNAL_DATA_SOURCE_ID = "431481e6-bf6e-8099-bbab-000b2b9c87c5"
-JOURNAL_TITLE_PROPERTY = "名称"
-JOURNAL_BOOK_RELATION_PROPERTY = "🏰 阅读计划"
-JOURNAL_IMAGE_PROPERTY = "图片"
-JOURNAL_CAPTION_PROPERTY = "图片说明"
+# Required Cloudflare Worker Secret:
+# NOTION_TOKEN — set in Cloudflare Dashboard > Worker > Settings > Variables and Secrets.
+# The Notion data-source IDs and property names are fixed in src/index.js.
+# Never place the Notion token in this file, GitHub, or either frontend widget.
