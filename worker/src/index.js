@@ -216,7 +216,7 @@ function textFromProperty(property) {
 
 function getFileUrl(value) {
   if (!value) return "";
-  if (typeof value === "string") return /^https:\/\//i.test(value) ? value : "";
+  if (typeof value === "string") return value.toLowerCase().startsWith("https://") ? value : "";
   if (Array.isArray(value)) {
     for (const item of value) {
       const found = getFileUrl(item);
@@ -228,7 +228,7 @@ function getFileUrl(value) {
   if (value.type === "external" && value.external?.url) return value.external.url;
   if (value.file?.url) return value.file.url;
   if (value.external?.url) return value.external.url;
-  if (typeof value.url === "string" && /^https:\/\//i.test(value.url)) return value.url;
+  if (typeof value.url === "string" && value.url.toLowerCase().startsWith("https://")) return value.url;
   return "";
 }
 
@@ -258,7 +258,7 @@ function allowedNotionFileUrl(value) {
     // Notion 上传文件通常使用 AWS S3 / Notion 文件域名；
     // Notion 的 external 图片块也可能使用其他公开 HTTPS 图片 CDN。
     // 拒绝本机、私网、链路本地和保留 IPv4 地址，避免把图片代理变成内网代理。
-    const ipv4 = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+    const ipv4 = host.match(new RegExp("^(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})$"));
     if (ipv4) {
       const octets = ipv4.slice(1).map(Number);
       if (octets.some(n => n < 0 || n > 255)) return false;
@@ -556,11 +556,11 @@ function detectImageType(buffer, header, sourceUrl = "") {
   const type = String(header || "").split(";")[0].trim().toLowerCase();
   try {
     const path = new URL(sourceUrl).pathname.toLowerCase();
-    if (/\.jpe?g$/.test(path)) return "image/jpeg";
-    if (/\.png$/.test(path)) return "image/png";
-    if (/\.webp$/.test(path)) return "image/webp";
-    if (/\.gif$/.test(path)) return "image/gif";
-    if (/\.avif$/.test(path)) return "image/avif";
+    if (path.endsWith(".jpg") || path.endsWith(".jpeg")) return "image/jpeg";
+    if (path.endsWith(".png")) return "image/png";
+    if (path.endsWith(".webp")) return "image/webp";
+    if (path.endsWith(".gif")) return "image/gif";
+    if (path.endsWith(".avif")) return "image/avif";
   } catch {}
   return ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"].includes(type) ? type : "";
 }
@@ -851,7 +851,7 @@ async function handle(request, env) {
     }
   }
 
-  const journalBlockImage = url.pathname.match(/^\/public\/journal-image\/([0-9a-f-]{32,36})$/i);
+  const journalBlockImage = url.pathname.match(new RegExp("^/public/journal-image/([0-9a-f-]{32,36})$", "i"));
   if (journalBlockImage) {
     try {
       return await proxyImage(request, env, journalBlockImage[1], "journal-block");
@@ -860,7 +860,7 @@ async function handle(request, env) {
     }
   }
 
-  const journalFileImage = url.pathname.match(/^\/public\/journal-file\/([0-9a-f-]{32,36})$/i);
+  const journalFileImage = url.pathname.match(new RegExp("^/public/journal-file/([0-9a-f-]{32,36})$", "i"));
   if (journalFileImage) {
     try {
       return await proxyImage(request, env, journalFileImage[1], "journal-file");
@@ -869,7 +869,7 @@ async function handle(request, env) {
     }
   }
 
-  const quoteImage = url.pathname.match(/^\/public\/image\/([0-9a-f-]{32,36})$/i);
+  const quoteImage = url.pathname.match(new RegExp("^/public/image/([0-9a-f-]{32,36})$", "i"));
   if (quoteImage) {
     try {
       return await proxyImage(request, env, quoteImage[1], "quote-file");
