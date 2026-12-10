@@ -66,6 +66,13 @@ GitHub Pages 发布后使用以下两个独立链接：
 
 在 Notion 页面输入 `/embed`，粘贴对应链接即可。
 
+## 接口检查
+
+部署 Worker 后，可打开 `https://anyee-notion-widget.2070482654.workers.dev/healthz?deep=1`。
+此检查会分别读取两套 Notion 数据源，并返回台词记录数、台词配图数、札记图片数，以及每条接口的读取结果。正常时顶层 `ok` 应为 `true`。
+
+`/public/api/quotes` 返回影视台词及剧名、角色、配图代理地址；`/public/api/journal-photos` 返回札记照片、图片说明和图片代理地址。两个图片代理会根据 Notion 页面/图片块的当前文件地址读取图片，避免把短期签名链接直接交给前端。
+
 ## 维护注意
 
 - 修改前端样式只改对应 HTML 页面，不需要改动另一小部件。
