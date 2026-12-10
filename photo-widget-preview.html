@@ -201,11 +201,11 @@ body{padding:7px}
   document.getElementById("next").addEventListener("click",()=>move(1));
   handoutNext.addEventListener("click",()=>move(1));
   mode.addEventListener("change",()=>{applySettings();if(items.length)render()});
-  themeSelect.addEventListener("change",()=>{try{localStorage.setItem("anyee-photo-theme",themeSelect.value)}catch(e){}applyTheme();if(items.length&&mode.value==="handout")render()});
+  themeSelect.addEventListener("change",()=>{try{localStorage.setItem("anyee-photo-preview-theme",themeSelect.value)}catch(e){}applyTheme();if(items.length&&mode.value==="handout")render()});
   widthInput.addEventListener("change",applySettings);heightInput.addEventListener("change",applySettings);
   document.addEventListener("click",e=>{if(!settings.hidden&&!settings.contains(e.target)&&e.target!==brand)settings.hidden=true});
-  try{mode.value=localStorage.getItem("anyee-photo-mode")||"paper";widthInput.value=localStorage.getItem("anyee-photo-width")||"720";heightInput.value=localStorage.getItem("anyee-photo-height")||"520";themeSelect.value=localStorage.getItem("anyee-photo-theme")||"morandi-oat"}catch(e){}
-  [mode,widthInput,heightInput].forEach(el=>el.addEventListener("change",()=>{try{localStorage.setItem("anyee-photo-"+(el===mode?"mode":el===widthInput?"width":"height"),el.value)}catch(e){}}));
+  try{mode.value=localStorage.getItem("anyee-photo-preview-mode")||"handout";widthInput.value=localStorage.getItem("anyee-photo-preview-width")||"720";heightInput.value=localStorage.getItem("anyee-photo-preview-height")||"520";themeSelect.value=localStorage.getItem("anyee-photo-preview-theme")||"morandi-oat"}catch(e){}
+  [mode,widthInput,heightInput].forEach(el=>el.addEventListener("change",()=>{try{localStorage.setItem("anyee-photo-preview-"+(el===mode?"mode":el===widthInput?"width":"height"),el.value)}catch(e){}}));
   applySettings();
   fetch(WORKER+"/public/api/journal-photos?slot="+encodeURIComponent(slot),{cache:"no-store",headers:{"Accept":"application/json"}}).then(r=>{if(!r.ok)throw new Error("照片数据暂不可用（"+r.status+"）");return r.json()}).then(data=>{
     if(!data.ok)throw new Error(data.message||"照片同步尚未完成");
