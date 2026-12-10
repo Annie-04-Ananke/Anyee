@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f0e5">
+<title>Anyee · 私人书影音花园</title>
+<style>
+:root{
+ --page:#f6f0e5;--paper:#fffaf1;--ink:#65594d;--muted:#a39483;--accent:#a995a8;
+ --line:rgba(130,111,91,.20);--shadow:0 12px 34px rgba(91,72,53,.08);
+ --lavender:#9a8eaa;--lavender-light:#d8cddd;--leaf:#9aa58c;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--page);color:var(--ink);font-family:Georgia,"Times New Roman","Noto Serif SC","Songti SC",serif;transition:background .35s,color .35s}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.18;z-index:-1;background-image:radial-gradient(rgba(123,103,81,.17) .55px,transparent .55px);background-size:7px 7px}
+button,select{font:inherit}
+.shell{width:min(1120px,calc(100% - 34px));margin:auto}
+header{padding:34px 0 18px;text-align:center}
+.eyebrow{font:10px/1.5 Arial,sans-serif;letter-spacing:.32em;color:var(--muted);text-transform:uppercase}
+h1{font-size:clamp(31px,6vw,51px);font-weight:400;letter-spacing:.12em;margin:12px 0 7px;color:var(--ink)}
+.subtitle{font-size:13px;letter-spacing:.12em;color:var(--muted)}
+.header-rule{display:flex;align-items:center;gap:12px;justify-content:center;margin:23px auto 0;color:var(--accent);font-size:12px}
+.header-rule:before,.header-rule:after{content:"";width:68px;height:1px;background:var(--line)}
+.theme-bar{position:sticky;top:0;z-index:10;padding:11px 0;background:color-mix(in srgb,var(--page) 90%,transparent);backdrop-filter:blur(14px);border-block:1px solid var(--line)}
+.theme-inner{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap}
+.theme-label{font:10px Arial,sans-serif;letter-spacing:.15em;color:var(--muted);margin-right:4px}
+.theme-select{border:1px solid var(--line);border-radius:99px;background:var(--paper);color:var(--ink);padding:8px 14px;font-size:12px;outline:none;max-width:190px}
+.theme-dots{display:flex;gap:6px;align-items:center}
+.dot{width:17px;height:17px;border-radius:50%;border:1px solid rgba(80,70,60,.15);cursor:pointer;padding:0}
+.dot[aria-pressed=true]{outline:1px solid var(--accent);outline-offset:3px}
+main{padding:30px 0 0}
+.intro{text-align:center;margin:4px auto 27px;max-width:590px}
+.intro p{font-size:13px;line-height:2;color:var(--muted);margin:0}
+.section{margin:0 auto 28px;padding:clamp(14px,3vw,25px);background:color-mix(in srgb,var(--paper) 87%,transparent);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.section-title{display:flex;align-items:baseline;gap:10px;min-width:0}
+.section-title h2{font-size:21px;font-weight:400;letter-spacing:.08em;margin:0;color:var(--ink)}
+.section-title span{font:9px Arial,sans-serif;letter-spacing:.18em;color:var(--muted);text-transform:uppercase}
+.section-mark{color:var(--accent);font-size:18px}
+.frame-wrap{width:100%;border-radius:13px;overflow:hidden;background:color-mix(in srgb,var(--page) 72%,white);border:1px solid var(--line)}
+iframe{display:block;width:100%;border:0;background:transparent}
+#audio-frame{height:600px}
+#photo-frame{height:650px}
+#quote-frame{height:620px}
+.section-note{font-size:11px;color:var(--muted);text-align:center;margin:12px 0 0;letter-spacing:.05em}
+.quick-nav{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:22px 0 35px}
+.quick-nav a{font-size:11px;letter-spacing:.08em;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:8px 15px;background:var(--paper)}
+.quick-nav a:active{transform:scale(.98)}
+footer{position:relative;margin-top:48px;min-height:175px;overflow:hidden;text-align:center;padding:24px 16px 28px;color:var(--muted)}
+.footer-caption{font:10px Arial,sans-serif;letter-spacing:.28em;margin-bottom:7px}
+.footer-sub{font-size:11px;letter-spacing:.08em}
+.botanical{display:block;width:min(100%,1000px);height:auto;margin:0 auto;opacity:.9}
+@media(max-width:640px){
+ header{padding-top:26px}.shell{width:calc(100% - 20px)}
+ .section{padding:12px;border-radius:15px;margin-bottom:18px}
+ .section-head{margin-bottom:11px}.section-title h2{font-size:18px}
+ #audio-frame{height:560px}#photo-frame{height:590px}#quote-frame{height:580px}
+ .theme-bar{padding:9px 0}
+}
+</style>
+</head>
+<body>
+<header class="shell">
+ <div class="eyebrow">A LITTLE PLACE FOR THE THINGS I LOVE</div>
+ <h1>Anyee</h1>
+ <div class="subtitle">私人书影音花园 · A QUIET GARDEN OF MEMORIES</div>
+ <div class="header-rule">✧ &nbsp; ♡ &nbsp; ✧</div>
+</header>
+<div class="theme-bar">
+ <div class="shell theme-inner">
+  <span class="theme-label">CHANGE THE MOOD</span>
+  <select class="theme-select" id="themeSelect" aria-label="选择网页主题">
+   <optgroup label="经典">
+    <option value="cream">奶油薰衣草 · 默认</option>
+   </optgroup>
+   <optgroup label="莫兰迪色系">
+    <option value="morandi-sage">雾松灰绿</option><option value="morandi-rose">灰调豆沙</option><option value="morandi-oat">燕麦奶茶</option><option value="morandi-blue">雾霾蓝</option><option value="morandi-lilac">藕粉灰紫</option><option value="morandi-stone">岩灰米褐</option>
+   </optgroup>
+   <optgroup label="洛可可色系">
+    <option value="rococo-pearl">珍珠粉晶</option><option value="rococo-champagne">香槟奶油</option><option value="rococo-lavender">薰衣草雾</option><option value="rococo-mint">薄荷青瓷</option><option value="rococo-rose">蔷薇玫瑰</option><option value="rococo-sky">天青贝母</option>
+   </optgroup>
+  </select>
+  <div class="theme-dots" id="themeDots" aria-label="快速选择主题">
+   <button class="dot" data-theme="cream" style="background:#f6f0e5" aria-label="奶油薰衣草"></button>
+   <button class="dot" data-theme="morandi-sage" style="background:#cbd3c5" aria-label="雾松灰绿"></button>
+   <button class="dot" data-theme="morandi-rose" style="background:#d9c2c0" aria-label="灰调豆沙"></button>
+   <button class="dot" data-theme="morandi-blue" style="background:#c6d3d9" aria-label="雾霾蓝"></button>
+   <button class="dot" data-theme="rococo-pearl" style="background:#f2dfe5" aria-label="珍珠粉晶"></button>
+   <button class="dot" data-theme="rococo-lavender" style="background:#e3d8ef" aria-label="薰衣草雾"></button>
+   <button class="dot" data-theme="rococo-mint" style="background:#d5e9e2" aria-label="薄荷青瓷"></button>
+  </div>
+ </div>
+</div>
+<main class="shell">
+ <div class="intro"><p>把喜欢的旋律、留下的照片与难忘的台词，安静地收藏在同一处。<br>Take your time. Stay a little.</p></div>
+ <nav class="quick-nav" aria-label="快速跳转">
+  <a href="#music">♫ 音乐播放器</a><a href="#photographs">✿ 札记照片墙</a><a href="#quotes">❝ 影视台词</a>
+ </nav>
+ <section class="section" id="music">
+  <div class="section-head"><div class="section-title"><h2>音乐角落</h2><span>THE MUSIC ROOM</span></div><span class="section-mark">♫</span></div>
+  <div class="frame-wrap"><iframe id="audio-frame" src="https://annie-04-ananke.github.io/cream-audio-player/widget.html" title="Anyee 音乐播放器" loading="eager" allow="autoplay; encrypted-media"></iframe></div>
+  <p class="section-note">原音乐播放器 · 保留原有曲目、样式与播放交互</p>
+ </section>
+ <section class="section" id="photographs">
+  <div class="section-head"><div class="section-title"><h2>札记照片墙</h2><span>PHOTOGRAPH & NOTES</span></div><span class="section-mark">✿</span></div>
+  <div class="frame-wrap"><iframe id="photo-frame" src="https://annie-04-ananke.github.io/Anyee/photo-widget.html" title="Anyee 札记照片墙" loading="lazy"></iframe></div>
+  <p class="section-note">原照片墙 · 保留 Notion 数据读取、每日更换、翻页与手帐模式</p>
+ </section>
+ <section class="section" id="quotes">
+  <div class="section-head"><div class="section-title"><h2>影视台词收藏</h2><span>LINES TO REMEMBER</span></div><span class="section-mark">❝</span></div>
+  <div class="frame-wrap"><iframe id="quote-frame" src="https://annie-04-ananke.github.io/Anyee/widget.html" title="Anyee 影视台词" loading="lazy"></iframe></div>
+  <p class="section-note">原影视台词组件 · 保留 Notion 台词、角色、剧名、剧照与展示设置</p>
+ </section>
+</main>
+<footer>
+ <div class="footer-caption">WITH LOVE, ALWAYS</div>
+ <div class="footer-sub">May every little memory find its place.</div>
+ <svg class="botanical" viewBox="0 0 1000 142" role="img" aria-label="底部薰衣草花枝装饰" xmlns="http://www.w3.org/2000/svg">
+  <g fill="none" stroke="var(--leaf)" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+   <path d="M70 139 C190 110 230 88 330 75 S510 55 640 78 S825 125 930 139"/>
+   <path d="M250 98 C220 80 203 65 190 47 M286 88 C270 66 263 48 263 29 M370 72 C350 52 342 34 346 15 M440 62 C423 43 421 26 427 9 M565 65 C583 44 590 27 586 12 M665 83 C691 64 704 45 703 26 M770 108 C794 92 808 75 810 58"/>
+   <path d="M218 82 Q190 75 180 56 Q207 57 218 82 M270 72 Q242 63 239 43 Q263 47 270 72 M355 56 Q330 48 327 28 Q350 32 355 56 M432 47 Q408 39 408 20 Q430 24 432 47 M579 50 Q601 37 604 18 Q582 27 579 50 M690 69 Q714 58 719 39 Q696 45 690 69 M790 94 Q816 84 823 66 Q798 70 790 94"/>
+  </g>
+  <g fill="var(--lavender)" stroke="var(--lavender)" stroke-width=".5">
+   <g><ellipse cx="190" cy="43" rx="3.4" ry="7" transform="rotate(-25 190 43)"/><ellipse cx="198" cy="51" rx="3.4" ry="7" transform="rotate(20 198 51)"/><ellipse cx="185" cy="55" rx="3.2" ry="6.5" transform="rotate(-40 185 55)"/><ellipse cx="205" cy="62" rx="3.1" ry="6" transform="rotate(35 205 62)"/><ellipse cx="179" cy="65" rx="3" ry="6" transform="rotate(-45 179 65)"/></g>
+   <g><ellipse cx="263" cy="25" rx="3.4" ry="7"/><ellipse cx="254" cy="34" rx="3.2" ry="6" transform="rotate(-35 254 34)"/><ellipse cx="270" cy="37" rx="3.3" ry="6" transform="rotate(35 270 37)"/><ellipse cx="249" cy="44" rx="3" ry="5.8" transform="rotate(-40 249 44)"/><ellipse cx="275" cy="48" rx="3" ry="5.8" transform="rotate(40 275 48)"/></g>
+   <g><ellipse cx="346" cy="12" rx="3.3" ry="7"/><ellipse cx="337" cy="22" rx="3.2" ry="6" transform="rotate(-35 337 22)"/><ellipse cx="354" cy="24" rx="3.2" ry="6" transform="rotate(35 354 24)"/><ellipse cx="333" cy="32" rx="3" ry="5.8" transform="rotate(-40 333 32)"/><ellipse cx="359" cy="35" rx="3" ry="5.8" transform="rotate(40 359 35)"/></g>
+   <g><ellipse cx="427" cy="7" rx="3.3" ry="7"/><ellipse cx="418" cy="17" rx="3.1" ry="6" transform="rotate(-35 418 17)"/><ellipse cx="435" cy="19" rx="3.1" ry="6" transform="rotate(35 435 19)"/><ellipse cx="414" cy="27" rx="3" ry="5.8" transform="rotate(-40 414 27)"/><ellipse cx="440" cy="29" rx="3" ry="5.8" transform="rotate(40 440 29)"/></g>
+   <g><ellipse cx="586" cy="9" rx="3.3" ry="7"/><ellipse cx="577" cy="19" rx="3.1" ry="6" transform="rotate(-35 577 19)"/><ellipse cx="594" cy="21" rx="3.1" ry="6" transform="rotate(35 594 21)"/><ellipse cx="573" cy="29" rx="3" ry="5.8" transform="rotate(-40 573 29)"/><ellipse cx="599" cy="31" rx="3" ry="5.8" transform="rotate(40 599 31)"/></g>
+   <g><ellipse cx="703" cy="23" rx="3.3" ry="7"/><ellipse cx="694" cy="33" rx="3.1" ry="6" transform="rotate(-35 694 33)"/><ellipse cx="711" cy="35" rx="3.1" ry="6" transform="rotate(35 711 35)"/><ellipse cx="690" cy="43" rx="3" ry="5.8" transform="rotate(-40 690 43)"/><ellipse cx="716" cy="45" rx="3" ry="5.8" transform="rotate(40 716 45)"/></g>
+   <g><ellipse cx="810" cy="55" rx="3.3" ry="7"/><ellipse cx="801" cy="65" rx="3.1" ry="6" transform="rotate(-35 801 65)"/><ellipse cx="818" cy="67" rx="3.1" ry="6" transform="rotate(35 818 67)"/><ellipse cx="797" cy="75" rx="3" ry="5.8" transform="rotate(-40 797 75)"/><ellipse cx="823" cy="77" rx="3" ry="5.8" transform="rotate(40 823 77)"/></g>
+  </g>
+  <g fill="var(--leaf)"><ellipse cx="126" cy="119" rx="17" ry="5" transform="rotate(-22 126 119)"/><ellipse cx="151" cy="111" rx="15" ry="4.5" transform="rotate(24 151 111)"/><ellipse cx="855" cy="121" rx="18" ry="5" transform="rotate(-20 855 121)"/><ellipse cx="882" cy="129" rx="15" ry="4.5" transform="rotate(20 882 129)"/></g>
+ </svg>
+</footer>
+<script>
+const themes={
+ cream:{page:"#f6f0e5",paper:"#fffaf1",ink:"#65594d",muted:"#a39483",accent:"#a995a8",leaf:"#9aa58c",lavender:"#9a8eaa",line:"rgba(130,111,91,.20)"},
+ "morandi-sage":{page:"#e5e8df",paper:"#f1f2eb",ink:"#536052",muted:"#8d978a",accent:"#84917f",leaf:"#879783",lavender:"#a49bb0",line:"rgba(83,96,82,.2)"},
+ "morandi-rose":{page:"#eadfdd",paper:"#f5ecea",ink:"#705957",muted:"#a18a88",accent:"#a98987",leaf:"#929c88",lavender:"#ad94a6",line:"rgba(112,89,87,.2)"},
+ "morandi-oat":{page:"#e8dfd1",paper:"#f5efe5",ink:"#655849",muted:"#a09280",accent:"#a7957d",leaf:"#98a18b",lavender:"#a69aad",line:"rgba(101,88,73,.2)"},
+ "morandi-blue":{page:"#d9e2e7",paper:"#eff3f4",ink:"#52616b",muted:"#899ba5",accent:"#8a9ba5",leaf:"#899c91",lavender:"#9c9bb1",line:"rgba(82,97,107,.2)"},
+ "morandi-lilac":{page:"#e3dce5",paper:"#f3eef3",ink:"#665b6c",muted:"#9b90a0",accent:"#a294a8",leaf:"#929d8c",lavender:"#a294b3",line:"rgba(102,91,108,.2)"},
+ "morandi-stone":{page:"#dedad1",paper:"#f1eee7",ink:"#5d584f",muted:"#999184",accent:"#9a9183",leaf:"#929a86",lavender:"#a69bac",line:"rgba(93,88,79,.2)"},
+ "rococo-pearl":{page:"#f4e2e6",paper:"#fff7f7",ink:"#805f6d",muted:"#b08f9b",accent:"#c29baa",leaf:"#9eae9a",lavender:"#b39bc4",line:"rgba(128,95,109,.2)"},
+ "rococo-champagne":{page:"#f2e8d6",paper:"#fffaf0",ink:"#806d50",muted:"#b09e7e",accent:"#c0a77c",leaf:"#a0a58c",lavender:"#b3a0bd",line:"rgba(128,109,80,.2)"},
+ "rococo-lavender":{page:"#eae1f1",paper:"#faf6fc",ink:"#6e6080",muted:"#a397b2",accent:"#aa98c0",leaf:"#9ba994",lavender:"#a995c4",line:"rgba(110,96,128,.2)"},
+ "rococo-mint":{page:"#e0eee8",paper:"#f6fcf8",ink:"#58776d",muted:"#91aa9f",accent:"#91b4a7",leaf:"#8fa892",lavender:"#a89fbe",line:"rgba(88,119,109,.2)"},
+ "rococo-rose":{page:"#f1dde3",paper:"#fff6f8",ink:"#865b6b",muted:"#b18a99",accent:"#c18c9e",leaf:"#9aaa91",lavender:"#b19bbd",line:"rgba(134,91,107,.2)"},
+ "rococo-sky":{page:"#e1edf2",paper:"#f7fbfd",ink:"#587181",muted:"#91a8b5",accent:"#91afbf",leaf:"#92a795",lavender:"#a9a2c0",line:"rgba(88,113,129,.2)"}
+};
+const select=document.getElementById("themeSelect");
+function applyTheme(name){
+ const t=themes[name]||themes.cream;
+ for(const [k,v] of Object.entries(t))document.documentElement.style.setProperty("--"+k,v);
+ select.value=name;
+ document.querySelectorAll(".dot").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.theme===name)));
+ try{localStorage.setItem("anyee-garden-theme",name)}catch(e){}
+}
+select.addEventListener("change",()=>applyTheme(select.value));
+document.getElementById("themeDots").addEventListener("click",e=>{const b=e.target.closest("[data-theme]");if(b)applyTheme(b.dataset.theme)});
+let initial="cream";try{initial=localStorage.getItem("anyee-garden-theme")||"cream"}catch(e){}applyTheme(initial);
+</script>
+</body>
+</html>
