@@ -519,6 +519,13 @@ async function deepHealth(env, origin) {
     };
   }
 
+  checks.quoteFields = quoteData ? {
+    ok: quoteData.items.some(item => Boolean(item.work)) && quoteData.items.some(item => Boolean(item.role)),
+    workCount: quoteData.items.filter(item => Boolean(item.work)).length,
+    roleCount: quoteData.items.filter(item => Boolean(item.role)).length,
+    message: "检查至少有一条剧名和角色字段可供前端显示。"
+  } : { ok: false, workCount: 0, roleCount: 0, message: "影视台词数据源不可用。" };
+
   checks.quoteImage = quoteData
     ? await inspectImageSample(quoteData.items, "quote-file", env)
     : { ok: false, checked: false, reason: "quote_feed_unavailable" };
@@ -528,7 +535,7 @@ async function deepHealth(env, origin) {
     : { ok: false, checked: false, reason: "journal_feed_unavailable" };
 
   const ok = checks.quotes.ok && checks.journalPhotos.ok &&
-    checks.quoteImage.ok && checks.journalImage.ok;
+    checks.quoteFields.ok && checks.quoteImage.ok && checks.journalImage.ok;
 
   return {
     ok,
