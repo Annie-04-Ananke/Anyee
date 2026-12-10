@@ -475,7 +475,9 @@ export default {
         ok: true,
         notionTokenConfigured: Boolean(env.NOTION_TOKEN),
         dataSourceConfigured: Boolean(env.NOTION_DATA_SOURCE_ID),
+        journalDataSourceConfigured: Boolean(env.JOURNAL_DATA_SOURCE_ID),
         imageProxyEnabled: true,
+        journalPhotoEndpoint: "/public/api/journal-photos",
         endpoint: "/public/api/quotes"
       });
     }
