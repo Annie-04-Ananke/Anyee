@@ -740,6 +740,8 @@ body{padding:8px}
       // 所有台词与配图均由 Worker 实时从 Notion 读取；不再读取 GitHub 静态图片或图片文件。
       var liveResponse = await fetch("https://anyee-notion-widget.2070482654.workers.dev/public/api/quotes", {
         method:"GET",
+        mode:"cors",
+        credentials:"omit",
         cache:"no-store",
         headers:{"Accept":"application/json"}
       });
