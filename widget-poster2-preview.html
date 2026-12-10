@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f4f1e9">
+<title>Anyee · Notion 摘录（预览版）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+<style>
+:root{
+  --surface-color:#e9e2d5;--ink:#39352f;--muted:#898176;--line:#ded8ce;
+  --quote-font:Georgia,"Songti SC","Noto Serif SC",serif;
+  --texture-image:radial-gradient(ellipse at 18% 12%,rgba(255,255,255,.28),transparent 42%),radial-gradient(ellipse at 83% 82%,rgba(80,59,38,.07),transparent 44%),linear-gradient(118deg,transparent 0 36%,rgba(255,255,255,.13) 36.2%,transparent 36.8% 70%,rgba(94,75,54,.06) 70.2%,transparent 71%);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:transparent;color:var(--ink);font-family:Georgia,"Songti SC","Noto Serif SC",serif}
+body{padding:8px}
+.widget{position:relative;width:100%;max-width:var(--display-width,980px);margin:0 auto;padding:12px 13px 10px;border:1px solid color-mix(in srgb,var(--surface-color),var(--ink) 18%);border-radius:14px;background-color:var(--surface-color);background-image:var(--texture-image);background-size:cover;background-position:center;background-repeat:no-repeat;box-shadow:0 4px 16px rgba(42,35,26,.045);overflow:visible}
+.widget.layout-poster,.widget.layout-poster2{max-width:var(--display-width,1100px)}
+.top{position:relative;display:flex;align-items:center;justify-content:flex-start!important;width:100%;min-height:25px;margin-bottom:8px;z-index:30}.settings-menu{margin-left:0}
+.settings-menu{position:relative}
+.brand-mark{display:flex;align-items:center;gap:5px;cursor:pointer;list-style:none;font:italic 16px/1 Georgia,serif;letter-spacing:.6px;color:var(--muted);padding:4px 7px;border-radius:14px;user-select:none}
+.brand-mark::-webkit-details-marker{display:none}
+.brand-mark:after{content:"⌄";font:11px Arial,sans-serif;opacity:.55}
+.settings-menu[open] .brand-mark{background:rgba(120,110,95,.1)}
+.settings-panel{position:absolute;top:calc(100% + 8px);left:0;right:auto;width:min(340px,calc(100vw - 26px));max-height:calc(100vh - 24px);overflow-y:auto;padding:14px;border:1px solid var(--line);border-radius:14px;background:rgba(250,248,243,.98);color:#454039;box-shadow:0 12px 35px rgba(35,30,24,.18);backdrop-filter:blur(16px);font:12px/1.5 Arial,"Noto Sans SC",sans-serif;z-index:50}
+.panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;color:#6d665d;font-size:11px;letter-spacing:1.3px}
+.close-settings{border:0;background:transparent;color:#7d756a;font-size:18px;line-height:1;padding:2px 5px;cursor:pointer}
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px 10px}
+.size-input{width:100%;height:32px;border:1px solid #d9d2c7;border-radius:8px;background:#fffdf8;color:#484239;padding:5px 8px;font:12px ui-monospace,monospace}
+.setting{display:flex;flex-direction:column;gap:5px;min-width:0;color:#81796e;font-size:11px}
+.setting select,.setting input[type=color],.setting input[type=text],.setting input[type=file]{width:100%;height:32px;border:1px solid #d9d2c7;border-radius:8px;background:#fffdf8;color:#484239;padding:5px 8px;font-size:11px}
+.setting input[type=color]{padding:3px;cursor:pointer}.setting input[type=text]{font:12px ui-monospace,monospace;letter-spacing:.04em}.setting input[type=file]{height:auto;padding:6px;font-size:10px}
+.setting.wide{grid-column:1/-1}
+.panel-note{margin-top:11px;color:#a0978b;font-size:10px}.field-note{color:#9b9185;font-size:10px;line-height:1.5}.setting button{border:1px solid #ded7cc;border-radius:8px;background:#f7f3ec;color:#665d52;font-size:10px;cursor:pointer}
+.stage{position:relative;isolation:isolate;overflow:hidden;background-color:var(--surface-color);background-image:var(--texture-image);background-size:cover;background-position:center;background-repeat:no-repeat;color:var(--ink);border:1px solid color-mix(in srgb,var(--surface-color),var(--ink) 18%)}
+.card-mode{height:var(--display-height,230px);min-height:150px;border-radius:10px;padding:22px 21px 16px;display:flex;flex-direction:column;justify-content:center}
+.card-mode:after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 90% 8%,rgba(255,255,255,.43),transparent 36%);pointer-events:none}
+.quote{position:relative;font-family:var(--quote-font);font-size:var(--card-quote-size,19px);font-weight:400;line-height:1.65;letter-spacing:.03em;white-space:pre-wrap;overflow-wrap:anywhere}
+.photo{width:100%;max-height:210px;object-fit:cover;border-radius:8px;margin:0 0 15px;position:relative}
+.meta{position:relative;margin-top:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;font:400 11px/1.6 Arial,"Noto Sans SC",sans-serif;color:var(--muted)}
+.meta-actions{display:inline-flex;align-items:center;gap:9px;flex:0 0 auto}
+.next-icon{display:inline-flex;align-items:center;justify-content:center;width:23px;height:23px;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;font:18px/1 Georgia,serif;cursor:pointer;opacity:.72}
+.next-icon:hover{background:rgba(120,110,95,.12);opacity:1}
+.next-icon:focus-visible{outline:1px solid currentColor;outline-offset:2px}
+.meta-main{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.source{color:inherit;text-decoration:none;border:0;border-bottom:0;white-space:nowrap;opacity:.8}
+.poster2-mode{width:100%;height:var(--display-height,440px);aspect-ratio:auto;min-height:150px;max-height:none;position:relative;display:flex;align-items:stretch;justify-content:flex-start;overflow:hidden;border:0;border-radius:9px;padding:0;color:var(--poster-ink,#fffaf0)}
+.poster2-mode .poster-photo{filter:none;opacity:1;transform:none}
+.poster2-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(10,12,15,.86) 0%,rgba(13,15,18,.68) 38%,rgba(13,15,18,.18) 76%,rgba(13,15,18,.05) 100%),linear-gradient(0deg,rgba(8,9,12,.28),transparent 45%)}
+.poster2-mode.no-photo{color:var(--ink);background:var(--surface-color,#e9e2d5)}
+.poster2-mode.no-photo .poster2-shade{background:linear-gradient(120deg,rgba(255,255,255,.14),transparent 72%)}
+.poster2-mode.no-photo:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(30,26,22,.14),transparent 75%);pointer-events:none}
+.poster2-copy{position:relative;width:min(58%,650px);padding:clamp(25px,5.5vw,66px) clamp(22px,5vw,64px) clamp(82px,9vw,104px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+.poster2-kicker{font:10px/1.4 Arial,sans-serif;letter-spacing:3px;text-transform:uppercase;opacity:.72;margin-bottom:15px}
+.poster2-title{font-family:var(--quote-font);font-size:clamp(48px,7.2vw,88px);font-weight:600;line-height:1.12;letter-spacing:.08em;margin:0 0 clamp(19px,2.8vw,34px);color:var(--poster-ink,#fffaf0);text-shadow:0 1px 12px rgba(0,0,0,.2);overflow-wrap:anywhere}
+.poster2-quote{max-width:100%;font-family:var(--quote-font);font-size:max(var(--poster-quote-size,16px),clamp(18px,2.15vw,28px));font-weight:400;line-height:1.85;letter-spacing:.1em;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--poster-ink,#fffaf0);text-shadow:0 1px 10px rgba(0,0,0,.28)}
+.poster2-footer{position:absolute;right:clamp(15px,3vw,30px);bottom:clamp(13px,2.5vw,23px);display:flex;align-items:center;justify-content:flex-end;gap:12px;max-width:calc(100% - 30px);font:10px/1.6 Arial,"Noto Sans SC",sans-serif;letter-spacing:.08em;color:var(--poster-ink,#fffaf0);opacity:.9;text-align:right;z-index:2}
+.poster2-mode.no-photo .poster2-footer{color:var(--ink)}
+.poster2-role{max-width:240px;overflow-wrap:anywhere}
+.poster2-mode .next-icon{color:inherit}
+.poster2-mode .source{color:inherit}
+.poster-mode{width:100%;height:var(--display-height,440px);aspect-ratio:auto;min-height:150px;max-height:none;border:0;border-radius:9px;padding:0;display:flex;align-items:stretch;justify-content:flex-start;color:var(--poster-ink,#fffaf0)}
+.poster-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.poster-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(10,12,15,.86) 0%,rgba(13,15,18,.68) 38%,rgba(13,15,18,.18) 76%,rgba(13,15,18,.05) 100%),linear-gradient(0deg,rgba(8,9,12,.28),transparent 45%)}
+.poster-mode.no-photo{color:var(--ink)}
+.poster-mode.no-photo .poster-shade{background:linear-gradient(120deg,rgba(255,255,255,.14),transparent 72%)}
+.poster-mode.no-photo:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(30,26,22,.14),transparent 75%);pointer-events:none}
+.poster-copy{position:relative;width:min(58%,650px);padding:clamp(25px,5.5vw,66px) clamp(22px,5vw,64px) clamp(82px,9vw,104px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.poster-kicker{font:10px/1.4 Arial,sans-serif;letter-spacing:3px;text-transform:uppercase;opacity:.72;margin-bottom:15px}
+.poster-title{font-family:var(--quote-font);font-size:clamp(25px,4.1vw,48px);font-weight:600;line-height:1.2;letter-spacing:.1em;margin:0 0 clamp(15px,2.2vw,26px);text-shadow:0 1px 9px rgba(0,0,0,.12);overflow-wrap:anywhere}
+.poster-quote{font-family:var(--quote-font);font-size:var(--poster-quote-size,16px);font-weight:400;line-height:1.8;letter-spacing:.12em;white-space:pre-wrap;overflow-wrap:anywhere;text-shadow:0 1px 8px rgba(0,0,0,.22)}
+.poster-meta{position:relative;margin-top:19px;font:400 11px/1.7 Arial,"Noto Sans SC",sans-serif;letter-spacing:.08em;opacity:.88;overflow-wrap:anywhere}
+.poster-footer{position:absolute;right:clamp(15px,3vw,30px);bottom:clamp(13px,2.5vw,23px);display:flex;align-items:center;justify-content:flex-end;gap:12px;max-width:calc(100% - 30px);font:10px/1.6 Arial,"Noto Sans SC",sans-serif;letter-spacing:.08em;opacity:.88;text-align:right;z-index:2}
+.poster-role{max-width:min(38vw,240px);overflow-wrap:anywhere}
+.poster-actions{display:inline-flex;align-items:center;gap:9px;white-space:nowrap}
+.poster-actions .source{color:inherit}
+.poster-actions .next-icon{color:inherit}
+.poster-mode.has-photo .poster-footer{color:var(--poster-ink,#fffaf0);text-shadow:0 1px 6px rgba(0,0,0,.25)}
+.poster-mode.no-photo .poster-footer{color:var(--ink)}
+.status{display:none!important}
+.error{color:#936b5b;font:12px/1.6 Arial,sans-serif;padding:24px 5px}
+.widget.layout-poster{max-width:var(--display-width,1100px);padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.widget.layout-poster .top{margin-bottom:5px}
+.widget.layout-poster .brand-mark{color:#8c857b}
+.widget.layout-poster2{max-width:var(--display-width,1100px);padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.widget.layout-poster2 .top{margin-bottom:5px}
+.widget.layout-poster2 .brand-mark{color:#8c857b}
+.widget.texture-paper{--texture-image:url("./assets/texture-wrinkled-paper.webp")}
+.widget.texture-kraft{--texture-image:url("./assets/texture-vintage-parchment.webp")}
+.widget.texture-linen{--texture-image:repeating-linear-gradient(0deg,rgba(70,65,57,.09) 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,rgba(255,255,255,.3) 0 1px,transparent 1px 4px),linear-gradient(135deg,rgba(255,255,255,.18),rgba(50,45,40,.05))}
+.widget.texture-plain{--texture-image:linear-gradient(135deg,rgba(255,255,255,.28),transparent 55%)}
+@media(max-width:600px){
+  body{padding:5px}
+  .widget{padding:9px;border-radius:12px}
+  .card-mode{padding:18px 15px;height:var(--display-height,210px);min-height:145px}
+  .quote{font-size:var(--card-quote-size,19px);line-height:1.7}
+  .poster-mode,.poster2-mode{height:var(--display-height,360px);min-height:150px}
+  .poster2-copy{width:78%;padding:20px 17px 76px;justify-content:center}
+  .poster2-kicker{font-size:8px;letter-spacing:2px;margin-bottom:10px}
+  .poster2-title{font-size:clamp(36px,9.5vw,52px);line-height:1.16;margin-bottom:16px}
+  .poster2-quote{max-width:100%;font-size:max(var(--poster-quote-size,16px),clamp(16px,4vw,22px));line-height:1.8;letter-spacing:.05em}
+  .poster2-footer{right:12px;bottom:10px;gap:8px;font-size:9px}
+  .poster-copy{width:78%;padding:20px 17px 76px}
+  .poster-kicker{font-size:8px;letter-spacing:2px;margin-bottom:10px}
+  .poster-title{font-size:clamp(22px,7vw,32px);margin-bottom:12px}
+  .poster-quote{font-size:var(--poster-quote-size,16px);line-height:1.8;letter-spacing:.05em}
+  .poster-footer{right:12px;bottom:10px;gap:8px;font-size:9px}
+  .poster-role{max-width:34vw}
+  .settings-panel{left:0;right:auto}
+}
+</style>
+</head>
+<body>
+<div class="widget texture-paper" id="widget">
+  <div class="top">
+    <details class="settings-menu" id="settingsMenu">
+      <summary class="brand-mark" aria-label="打开 Anyee 外观设置">Anyee</summary>
+      <div class="settings-panel">
+        <div class="panel-head"><span>ANYEE · DISPLAY SETTINGS</span><button class="close-settings" id="closeSettings" type="button" aria-label="收起设置">×</button></div>
+        <div class="settings-grid">
+          <label class="setting">展示方式
+            <select id="layoutSelect">
+              <option value="card">简洁摘录卡片</option>
+              <option value="poster">电影海报式</option>
+              <option value="poster2">电影海报式-2</option>
+            </select>
+          </label>
+          <label class="setting">组件宽度（px）
+            <input id="widgetWidth" class="size-input" type="number" inputmode="numeric" min="260" max="1400" step="10" value="980">
+          </label>
+          <label class="setting">展示高度（px）
+            <input id="displayHeight" class="size-input" type="number" inputmode="numeric" min="150" max="900" step="10" value="230">
+          </label>
+          <label class="setting wide">尺寸快捷选择
+            <select id="sizePreset">
+              <option value="custom">自定义尺寸</option>
+              <option value="compact">紧凑摘录 · 560 × 220</option>
+              <option value="standard">标准横版 · 760 × 300</option>
+              <option value="wide">宽幅横版 · 980 × 420</option>
+              <option value="poster">海报横版 · 1100 × 500</option>
+              <option value="portrait">竖版海报 · 760 × 620</option>
+            </select>
+          </label>
+          <label class="setting">背景材质
+            <select id="textureSelect">
+              <option value="paper">褶皱纸张</option>
+              <option value="kraft">复古牛皮纸</option>
+              <option value="linen">织布纹理</option>
+              <option value="plain">柔和纯色</option>
+              <option value="custom">我的自定义图片</option>
+            </select>
+          </label>
+          <label class="setting">字体
+            <select id="fontSelect">
+              <option value="serif">宋体 / 衬线</option>
+              <option value="kai">楷体</option>
+              <option value="sans">黑体 / 无衬线</option>
+              <option value="rounded">圆润字体</option>
+              <option value="elegant">优雅衬线</option>
+              <option value="hand">手写体</option>
+              <option value="custom">我的自定义字体</option>
+            </select>
+          </label>
+          <label class="setting">台词字号 · 简洁卡片（px）
+            <input id="cardQuoteSize" class="size-input" type="number" inputmode="numeric" min="12" max="40" step="1" value="19">
+          </label>
+          <label class="setting">台词字号 · 海报式（px）
+            <input id="posterQuoteSize" class="size-input" type="number" inputmode="numeric" min="12" max="40" step="1" value="16">
+          </label>
+          <label class="setting">随机更换频率
+            <select id="frequency">
+              <option value="refresh">每次刷新随机</option>
+              <option value="hourly">每小时更换</option>
+              <option value="daily">每日更换</option>
+            </select>
+          </label>
+          <label class="setting wide">配色方案 · 一键套用
+            <select id="paletteSelect">
+              <option value="custom">自定义色彩（手动调整）</option>
+              <optgroup label="莫兰迪色系">
+                <option value="morandi-sage">雾松灰绿</option>
+                <option value="morandi-rose">灰调豆沙</option>
+                <option value="morandi-oat">燕麦奶茶</option>
+                <option value="morandi-blue">雾霾蓝</option>
+                <option value="morandi-lilac">藕粉灰紫</option>
+                <option value="morandi-stone">岩灰米褐</option>
+              </optgroup>
+              <optgroup label="洛可可色系">
+                <option value="rococo-pearl">珍珠粉晶</option>
+                <option value="rococo-champagne">香槟奶油</option>
+                <option value="rococo-lavender">薰衣草雾</option>
+                <option value="rococo-mint">薄荷青瓷</option>
+                <option value="rococo-rose">蔷薇玫瑰</option>
+                <option value="rococo-sky">天青贝母</option>
+              </optgroup>
+            </select>
+          </label>
+          <label class="setting">背景颜色 · 色卡编号
+            <input id="backgroundHex" class="hex-input" type="text" value="#e9e2d5" maxlength="7" placeholder="#E9E2D5">
+            <input id="backgroundColor" type="color" value="#e9e2d5">
+          </label>
+          <label class="setting">文字颜色 · 色卡编号
+            <input id="textHex" class="hex-input" type="text" value="#39352f" maxlength="7" placeholder="#39352F">
+            <input id="textColor" type="color" value="#39352f">
+          </label>
+          <label class="setting wide">海报式 · 文字颜色（有配图时）
+            <input id="posterHex" class="hex-input" type="text" value="#fffaf0" maxlength="7" placeholder="#FFFAF0">
+            <input id="posterTextColor" type="color" value="#fffaf0">
+          </label>
+          <label class="setting wide">自定义背景材质 · 上传图片
+            <input id="customTexture" type="file" accept="image/*">
+            <button id="removeCustomTexture" type="button" class="next" style="align-self:flex-start;padding:5px 10px">移除自定义背景</button>
+          </label>
+          <label class="setting wide">自定义字体 · 上传字体文件
+            <input id="customFontFile" type="file" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2">
+            <span class="field-note" id="customFontStatus">支持 TTF、OTF、WOFF、WOFF2。上传后选择「我的自定义字体」即可使用。</span>
+            <button id="removeCustomFont" type="button" style="align-self:flex-start;padding:5px 10px">移除自定义字体</button>
+          </label>
+        </div>
+        <div class="panel-note">外观偏好保存在当前浏览器。自定义字体文件也仅保存在此浏览器，不会上传到 Notion 或 GitHub。</div>
+      </div>
+    </details>
+  </div>
+  <div id="content" class="stage card-mode">
+    <div class="error">正在读取你的摘录……</div>
+  </div>
+  <div id="status" class="status" hidden></div>
+</div>
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var slot = params.get("slot") || "default";
+  var initialFrequency = params.get("frequency") || "daily";
+  var root = document.getElementById("widget");
+  var content = document.getElementById("content");
+  var status = document.getElementById("status");
+  var menu = document.getElementById("settingsMenu");
+  var closeSettings = document.getElementById("closeSettings");
+  var layoutSelect = document.getElementById("layoutSelect");
+  var textureSelect = document.getElementById("textureSelect");
+  var fontSelect = document.getElementById("fontSelect");
+  var paletteSelect = document.getElementById("paletteSelect");
+  var frequencySelect = document.getElementById("frequency");
+  var backgroundColor = document.getElementById("backgroundColor");
+  var textColor = document.getElementById("textColor");
+  var posterTextColor = document.getElementById("posterTextColor");
+  var backgroundHex = document.getElementById("backgroundHex");
+  var textHex = document.getElementById("textHex");
+  var posterHex = document.getElementById("posterHex");
+  var customTexture = document.getElementById("customTexture");
+  var removeCustomTexture = document.getElementById("removeCustomTexture");
+  var customFontFile = document.getElementById("customFontFile");
+  var customFontStatus = document.getElementById("customFontStatus");
+  var removeCustomFont = document.getElementById("removeCustomFont");
+  var widgetWidthInput = document.getElementById("widgetWidth");
+  var displayHeightInput = document.getElementById("displayHeight");
+  var sizePresetSelect = document.getElementById("sizePreset");
+  var cardQuoteSizeInput = document.getElementById("cardQuoteSize");
+  var posterQuoteSizeInput = document.getElementById("posterQuoteSize");
+  var cardQuoteSize = 19;
+  var posterQuoteSize = 16;
+  var customTextureUrl = "";
+  var items = [];
+  var layout = "card";
+  var texture = "paper";
+  var font = "serif";
+  var current = null;
+  var widgetWidth = 980;
+  var displayHeight = 230;
+  var sizePresets = {
+    compact:{width:560,height:220},
+    standard:{width:760,height:300},
+    wide:{width:980,height:420},
+    poster:{width:1100,height:500},
+    portrait:{width:760,height:620}
+  };
+  var customFontData = "";
+  var assetDbPromise = null;
+  var palettePresets = {
+    "morandi-sage": {background:"#AEB8AA",text:"#414A40",poster:"#FFF9EE"},
+    "morandi-rose": {background:"#C9B0AE",text:"#51413F",poster:"#FFF7F4"},
+    "morandi-oat": {background:"#D5C9B8",text:"#51483D",poster:"#FFF8EC"},
+    "morandi-blue": {background:"#B7C5CD",text:"#3D4C56",poster:"#F7FCFE"},
+    "morandi-lilac": {background:"#C7B8C5",text:"#514653",poster:"#FFF8FF"},
+    "morandi-stone": {background:"#C6BCAE",text:"#48443C",poster:"#F8F5ED"},
+    "rococo-pearl": {background:"#F3DDE2",text:"#765463",poster:"#FFF9F4"},
+    "rococo-champagne": {background:"#F0E2C8",text:"#755F40",poster:"#FFF9E9"},
+    "rococo-lavender": {background:"#E3D8EF",text:"#635574",poster:"#FCF8FF"},
+    "rococo-mint": {background:"#D5E9E2",text:"#4C6D66",poster:"#F7FFFB"},
+    "rococo-rose": {background:"#EBC8D2",text:"#805466",poster:"#FFF7F9"},
+    "rococo-sky": {background:"#D7E7EF",text:"#4A6578",poster:"#F7FCFF"}
+  };
+
+  function openAssetDb() {
+    if (assetDbPromise) return assetDbPromise;
+    assetDbPromise = new Promise(function(resolve,reject) {
+      if (!window.indexedDB) { reject(new Error("当前浏览器不支持本地字体存储")); return; }
+      var request = indexedDB.open("anyee-widget-assets-v1", 1);
+      request.onupgradeneeded = function() {
+        var db = request.result;
+        if (!db.objectStoreNames.contains("assets")) db.createObjectStore("assets");
+      };
+      request.onsuccess = function() { resolve(request.result); };
+      request.onerror = function() { reject(request.error || new Error("无法打开字体存储")); };
+    });
+    return assetDbPromise;
+  }
+  function assetGet(key) {
+    return openAssetDb().then(function(db) {
+      return new Promise(function(resolve,reject) {
+        var request = db.transaction("assets","readonly").objectStore("assets").get(key);
+        request.onsuccess = function() { resolve(request.result || ""); };
+        request.onerror = function() { reject(request.error); };
+      });
+    });
+  }
+  function assetSet(key,value) {
+    return openAssetDb().then(function(db) {
+      return new Promise(function(resolve,reject) {
+        var tx = db.transaction("assets","readwrite");
+        tx.objectStore("assets").put(value,key);
+        tx.oncomplete = function() { resolve(); };
+        tx.onerror = function() { reject(tx.error || new Error("字体保存失败")); };
+        tx.onabort = function() { reject(tx.error || new Error("字体保存失败")); };
+      });
+    });
+  }
+  function assetDelete(key) {
+    return openAssetDb().then(function(db) {
+      return new Promise(function(resolve,reject) {
+        var tx = db.transaction("assets","readwrite");
+        tx.objectStore("assets").delete(key);
+        tx.oncomplete = function() { resolve(); };
+        tx.onerror = function() { reject(tx.error || new Error("字体移除失败")); };
+      });
+    });
+  }
+  function customFontKey() { return "custom-font-" + slot; }
+  function registerCustomFont(dataUrl, format) {
+    var style = document.getElementById("anyeeCustomFontStyle");
+    if (!style) {
+      style = document.createElement("style");
+      style.id = "anyeeCustomFontStyle";
+      document.head.appendChild(style);
+    }
+    var formatHint = format ? ' format("' + format + '")' : "";
+    style.textContent = '@font-face{font-family:"AnyeeCustomFont";src:url("' + dataUrl + '")' + formatHint + ';font-display:swap;}';
+    customFontData = dataUrl;
+  }
+
+  function saved(key, fallback) {
+    try { return localStorage.getItem("anyee-widget-" + key) || fallback; }
+    catch (e) { return fallback; }
+  }
+  function remember(key, value) {
+    try { localStorage.setItem("anyee-widget-" + key, value); } catch (e) {}
+  }
+  function validColor(value, fallback) {
+    return /^#[0-9a-fA-F]{6}$/.test(value || "") ? value : fallback;
+  }
+  function applyAppearance() {
+    root.classList.remove("layout-poster","layout-poster2","texture-paper","texture-kraft","texture-linen","texture-plain");
+    root.classList.add("texture-" + texture);
+    if (layout === "poster") root.classList.add("layout-poster");
+    if (layout === "poster2") root.classList.add("layout-poster2");
+    root.style.setProperty("--surface-color", backgroundColor.value);
+    root.style.setProperty("--ink", textColor.value);
+    root.style.setProperty("--poster-ink", posterTextColor.value);
+    root.style.setProperty("--display-width", widgetWidth + "px");
+    root.style.setProperty("--display-height", displayHeight + "px");
+    root.style.setProperty("--card-quote-size", cardQuoteSize + "px");
+    root.style.setProperty("--poster-quote-size", posterQuoteSize + "px");
+    var fontMap = {
+      serif:'Georgia,"Songti SC","Noto Serif SC",serif',
+      kai:'"Kaiti SC","STKaiti","KaiTi",serif',
+      sans:'Arial,"Noto Sans SC","Microsoft YaHei",sans-serif',
+      rounded:'"Arial Rounded MT Bold","YouYuan","幼圆",sans-serif',
+      elegant:'"Baskerville","Times New Roman","Songti SC",serif',
+      hand:'"Ma Shan Zheng","Zhi Mang Xing","STXingkai","KaiTi",cursive',
+      custom:'"AnyeeCustomFont",Georgia,"Songti SC",serif'
+    };
+    root.style.setProperty("--quote-font", fontMap[font] || fontMap.serif);
+    if (texture === "custom" && customTextureUrl) root.style.setProperty("--texture-image", "url(" + customTextureUrl + ")");
+    else root.style.removeProperty("--texture-image");
+  }
+  function applyPalette(id) {
+    var palette = palettePresets[id];
+    if (!palette) return;
+    backgroundColor.value = palette.background.toLowerCase();
+    textColor.value = palette.text.toLowerCase();
+    posterTextColor.value = palette.poster.toLowerCase();
+    backgroundHex.value = backgroundColor.value;
+    textHex.value = textColor.value;
+    posterHex.value = posterTextColor.value;
+    remember("background-color", backgroundColor.value);
+    remember("text-color", textColor.value);
+    remember("poster-text-color", posterTextColor.value);
+    remember("palette", id);
+    paletteSelect.value = id;
+    applyAppearance();
+  }
+  function markPaletteCustom() {
+    paletteSelect.value = "custom";
+    remember("palette", "custom");
+  }
+
+  layout = saved("layout", "card");
+  if (["card","poster","poster2"].indexOf(layout) < 0) layout = "card";
+  texture = saved("texture", "paper");
+  if (["paper","kraft","linen","plain"].indexOf(texture) < 0) texture = "paper";
+  font = saved("font", "serif");
+  if (["serif","kai","sans","rounded","elegant","hand","custom"].indexOf(font) < 0) font = "serif";
+  backgroundColor.value = validColor(saved("background-color", "#e9e2d5"), "#e9e2d5");
+  textColor.value = validColor(saved("text-color", "#39352f"), "#39352f");
+  posterTextColor.value = validColor(saved("poster-text-color", "#fffaf0"), "#fffaf0");
+  backgroundHex.value = backgroundColor.value; textHex.value = textColor.value; posterHex.value = posterTextColor.value;
+  var savedPalette = saved("palette", "custom");
+  if (!palettePresets[savedPalette] && savedPalette !== "custom") savedPalette = "custom";
+  paletteSelect.value = savedPalette;
+  widgetWidth = Math.max(260, Math.min(1400, parseInt(saved("widget-width", "980"), 10) || 980));
+  displayHeight = Math.max(150, Math.min(900, parseInt(saved("display-height", "230"), 10) || 230));
+  widgetWidthInput.value = widgetWidth; displayHeightInput.value = displayHeight;
+  cardQuoteSize = Math.max(12, Math.min(40, parseInt(saved("card-quote-size", "19"), 10) || 19));
+  posterQuoteSize = Math.max(12, Math.min(40, parseInt(saved("poster-quote-size", "16"), 10) || 16));
+  cardQuoteSizeInput.value = cardQuoteSize;
+  posterQuoteSizeInput.value = posterQuoteSize;
+  function matchingSizePreset() {
+    return Object.keys(sizePresets).find(function(key) {
+      return sizePresets[key].width === widgetWidth && sizePresets[key].height === displayHeight;
+    }) || "custom";
+  }
+  sizePresetSelect.value = matchingSizePreset();
+  customTextureUrl = saved("custom-texture", "");
+  if (customTextureUrl) texture = "custom";
+  if (["refresh","hourly","daily"].indexOf(initialFrequency) < 0) initialFrequency = "daily";
+  frequencySelect.value = saved("frequency", initialFrequency);
+  if (["refresh","hourly","daily"].indexOf(frequencySelect.value) < 0) frequencySelect.value = "daily";
+  layoutSelect.value = layout;
+  textureSelect.value = texture;
+  fontSelect.value = font;
+  applyAppearance();
+  assetGet(customFontKey()).then(function(savedFont) {
+    if (savedFont) {
+      var dataUrl = typeof savedFont === "string" ? savedFont : savedFont.dataUrl;
+      var savedFormat = typeof savedFont === "string" ? "" : savedFont.format;
+      registerCustomFont(dataUrl, savedFormat);
+      customFontStatus.textContent = "已载入自定义字体。选择「我的自定义字体」即可应用。";
+      if (font === "custom") applyAppearance();
+    }
+  }).catch(function(error) {
+    customFontStatus.textContent = "自定义字体尚未载入：" + error.message;
+  });
+
+  paletteSelect.addEventListener("change", function() {
+    if (paletteSelect.value === "custom") {
+      remember("palette", "custom");
+      return;
+    }
+    applyPalette(paletteSelect.value);
+  });
+
+  function updateSizePresetState() {
+    sizePresetSelect.value = matchingSizePreset();
+    remember("size-preset", sizePresetSelect.value);
+  }
+  function applySizePreset(key) {
+    var preset = sizePresets[key];
+    if (!preset) return;
+    widgetWidth = preset.width;
+    displayHeight = preset.height;
+    widgetWidthInput.value = widgetWidth;
+    displayHeightInput.value = displayHeight;
+    remember("widget-width", widgetWidth);
+    remember("display-height", displayHeight);
+    remember("size-preset", key);
+    sizePresetSelect.value = key;
+    applyAppearance();
+  }
+  layoutSelect.addEventListener("change", function () {
+    layout = layoutSelect.value; remember("layout", layout);
+    applyAppearance(); if (current) show(current);
+  });
+  sizePresetSelect.addEventListener("change", function () {
+    if (sizePresetSelect.value === "custom") {
+      remember("size-preset", "custom");
+      return;
+    }
+    applySizePreset(sizePresetSelect.value);
+  });
+  widgetWidthInput.addEventListener("change", function () {
+    widgetWidth = Math.max(260, Math.min(1400, parseInt(widgetWidthInput.value, 10) || 980));
+    widgetWidthInput.value = widgetWidth; remember("widget-width", widgetWidth); updateSizePresetState(); applyAppearance();
+  });
+  displayHeightInput.addEventListener("change", function () {
+    displayHeight = Math.max(150, Math.min(900, parseInt(displayHeightInput.value, 10) || 230));
+    displayHeightInput.value = displayHeight; remember("display-height", displayHeight); updateSizePresetState(); applyAppearance();
+  });
+  function bindQuoteSize(input, key, mode) {
+    input.addEventListener("change", function () {
+      var value = Math.max(12, Math.min(40, parseInt(input.value, 10) || (mode === "card" ? 19 : 16)));
+      input.value = value;
+      if (mode === "card") cardQuoteSize = value;
+      else posterQuoteSize = value;
+      remember(key, value);
+      applyAppearance();
+    });
+  }
+  bindQuoteSize(cardQuoteSizeInput, "card-quote-size", "card");
+  bindQuoteSize(posterQuoteSizeInput, "poster-quote-size", "poster");
+
+  textureSelect.addEventListener("change", function () {
+    texture = textureSelect.value; customTextureUrl = ""; remember("custom-texture", ""); remember("texture", texture); applyAppearance();
+  });
+  fontSelect.addEventListener("change", function () {
+    font = fontSelect.value;
+    remember("font", font);
+    if (font === "custom" && !customFontData) {
+      customFontStatus.textContent = "请先上传字体文件；如果之前已上传，稍等片刻让浏览器载入。";
+    }
+    applyAppearance();
+  });
+  customFontFile.addEventListener("change", function() {
+    var file = customFontFile.files && customFontFile.files[0];
+    if (!file) return;
+    var extension = (file.name.split(".").pop() || "").toLowerCase();
+    var formats = {ttf:"truetype",otf:"opentype",woff:"woff",woff2:"woff2"};
+    if (!formats[extension]) {
+      customFontStatus.textContent = "文件格式不支持，请选择 TTF、OTF、WOFF 或 WOFF2。";
+      customFontFile.value = "";
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      customFontStatus.textContent = "字体文件超过 8 MB，请选择更小的文件。";
+      customFontFile.value = "";
+      return;
+    }
+    customFontStatus.textContent = "正在载入字体……";
+    var reader = new FileReader();
+    reader.onerror = function() { customFontStatus.textContent = "读取字体文件失败，请重试。"; };
+    reader.onload = function() {
+      var dataUrl = String(reader.result || "");
+      assetSet(customFontKey(), {dataUrl:dataUrl,format:formats[extension]}).then(function() {
+        registerCustomFont(dataUrl, formats[extension]);
+        font = "custom";
+        fontSelect.value = "custom";
+        remember("font", "custom");
+        applyAppearance();
+        customFontStatus.textContent = "已应用「" + file.name + "」，并保存在此浏览器。";
+      }).catch(function(error) {
+        customFontStatus.textContent = "字体已读取，但无法保存到浏览器：" + error.message;
+      });
+    };
+    reader.readAsDataURL(file);
+  });
+  removeCustomFont.addEventListener("click", function() {
+    assetDelete(customFontKey()).then(function() {
+      customFontData = "";
+      var style = document.getElementById("anyeeCustomFontStyle");
+      if (style) style.remove();
+      if (font === "custom") {
+        font = "serif";
+        fontSelect.value = "serif";
+        remember("font", "serif");
+        applyAppearance();
+      }
+      customFontFile.value = "";
+      customFontStatus.textContent = "自定义字体已移除。";
+    }).catch(function(error) {
+      customFontStatus.textContent = "移除失败：" + error.message;
+    });
+  });
+
+  frequencySelect.addEventListener("change", function () {
+    remember("frequency", frequencySelect.value);
+    var nextUrl = new URL(location.href);
+    nextUrl.searchParams.set("frequency", frequencySelect.value);
+    history.replaceState(null, "", nextUrl.toString());
+    show(choose(false));
+  });
+  backgroundColor.addEventListener("input", function () {
+    backgroundHex.value = backgroundColor.value; remember("background-color", backgroundColor.value); markPaletteCustom(); applyAppearance();
+  });
+  function bindHex(input, picker, key) {
+    input.addEventListener("change", function () { var v = input.value.trim(); if (!v.startsWith("#")) v = "#" + v; if (/^#[0-9a-fA-F]{6}$/.test(v)) { picker.value = v; input.value = v.toLowerCase(); remember(key, v); markPaletteCustom(); applyAppearance(); } else { input.value = picker.value; } });
+  }
+  bindHex(backgroundHex, backgroundColor, "background-color");
+  bindHex(textHex, textColor, "text-color");
+  bindHex(posterHex, posterTextColor, "poster-text-color");
+  textColor.addEventListener("input", function () {
+    textHex.value = textColor.value; remember("text-color", textColor.value); markPaletteCustom(); applyAppearance();
+  });
+  posterTextColor.addEventListener("input", function () {
+    posterHex.value = posterTextColor.value; remember("poster-text-color", posterTextColor.value); markPaletteCustom(); applyAppearance();
+  });
+  customTexture.addEventListener("change", function () {
+    var file = customTexture.files && customTexture.files[0]; if (!file) return;
+    if (!file.type.startsWith("image/")) { status.textContent = "请选择图片文件"; return; }
+    var reader = new FileReader(); reader.onload = function () {
+      var img = new Image(); img.onload = function () {
+        var scale = Math.min(1, 1200 / Math.max(img.width, img.height));
+        var canvas = document.createElement("canvas"); canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        customTextureUrl = canvas.toDataURL("image/webp", 0.78);
+        try { localStorage.setItem("anyee-widget-custom-texture", customTextureUrl); } catch (e) { try { localStorage.setItem("anyee-widget-custom-texture", canvas.toDataURL("image/jpeg", 0.68)); customTextureUrl = localStorage.getItem("anyee-widget-custom-texture"); } catch (err) { status.textContent = "图片太大，浏览器无法保存，请换一张较小的图片"; return; } }
+        texture = "custom"; textureSelect.value = "custom"; remember("texture", "custom"); applyAppearance(); status.textContent = "自定义背景已应用";
+      }; img.src = reader.result;
+    }; reader.readAsDataURL(file);
+  });
+  removeCustomTexture.addEventListener("click", function () { customTextureUrl = ""; remember("custom-texture", ""); texture = "paper"; remember("texture", "paper"); textureSelect.value = "paper"; customTexture.value = ""; applyAppearance(); });
+  closeSettings.addEventListener("click", function () { menu.open = false; });
+  menu.addEventListener("click", function (event) { event.stopPropagation(); });
+  document.addEventListener("click", function (event) {
+    if (menu.open && !menu.contains(event.target)) menu.open = false;
+  });
+
+  function periodKey() {
+    if (frequencySelect.value === "refresh") return "refresh-" + Date.now();
+    var d = new Date();
+    var prefix = d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate();
+    return frequencySelect.value === "hourly" ? prefix + "-" + d.getHours() : prefix;
+  }
+  function storeKey() {
+    return "anyee-widget-pick-" + slot + "-" + frequencySelect.value + "-" + periodKey();
+  }
+  function recentKey() { return "anyee-widget-recent-" + slot; }
+  function choose(forceNew) {
+    if (!items.length) return null;
+    var key = storeKey();
+    if (!forceNew && frequencySelect.value !== "refresh") {
+      var savedId = null;
+      try { savedId = localStorage.getItem(key); } catch (e) {}
+      if (savedId) {
+        var found = items.find(function (item) { return item.id === savedId; });
+        if (found) return found;
+      }
+    }
+    var recent = [];
+    try { recent = JSON.parse(localStorage.getItem(recentKey()) || "[]"); } catch (e) {}
+    var pool = items.filter(function (item) { return recent.indexOf(item.id) < 0; });
+    if (!pool.length) pool = items;
+    var chosen = pool[Math.floor(Math.random() * pool.length)];
+    try {
+      localStorage.setItem(key, chosen.id);
+      recent = [chosen.id].concat(recent.filter(function (id) { return id !== chosen.id; })).slice(0, Math.min(5, items.length - 1));
+      localStorage.setItem(recentKey(), JSON.stringify(recent));
+    } catch (e) {}
+    return chosen;
+  }
+  function escapeHtml(value) {
+    return String(value || "").replace(/[&<>"']/g, function (char) {
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char];
+    });
+  }
+  function safeImageUrl(value) {
+    if (!value) return "";
+    try {
+      var url = new URL(value, location.href);
+      return url.protocol === "https:" || url.protocol === "http:" ? url.href : "";
+    } catch (e) { return ""; }
+  }
+  function show(item) {
+    current = item;
+    if (!item) {
+      content.className = "stage " + (layout === "poster" ? "poster-mode" : "card-mode");
+      content.innerHTML = '<div class="error">当前数据库中没有可展示的台词。</div>';
+      return;
+    }
+    var imageUrl = safeImageUrl(item.image);
+    var work = item.work || "";
+    var role = item.role || "";
+    var notionLink = item.notionUrl ? '<a class="source" href="' + escapeHtml(item.notionUrl) + '" target="_blank" rel="noopener">查看原摘录 ↗</a>' : "";
+    var nextControl = '<button class="next-icon" type="button" aria-label="换一条" title="换一条">↻</button>';
+    if (layout === "poster2") {
+      content.className = "stage poster2-mode " + (imageUrl ? "has-photo" : "no-photo");
+      var image2 = imageUrl ? '<img class="poster-photo" src="' + escapeHtml(imageUrl) + '" alt="" loading="eager">' : "";
+      content.innerHTML = image2 + '<div class="poster2-shade"></div><div class="poster2-copy">' +
+        '<div class="poster2-kicker">ANYEE · A LINE TO REMEMBER</div>' +
+        '<h2 class="poster2-title">' + escapeHtml((work || "未命名").replace(/[《》〈〉「」『』]/g, "").trim()) + '</h2>' +
+        '<div class="poster2-quote">“' + escapeHtml(item.quote) + '”</div></div>' +
+        '<div class="poster2-footer"><span class="poster2-role">' + escapeHtml(role) + '</span><span class="poster-actions">' + notionLink + nextControl + '</span></div>';
+      var poster2Image = content.querySelector(".poster-photo");
+      if (poster2Image) poster2Image.addEventListener("error", function () { poster2Image.remove(); }, {once:true});
+    } else if (layout === "poster") {
+      content.className = "stage poster-mode " + (imageUrl ? "has-photo" : "no-photo");
+      var image = imageUrl ? '<img class="poster-photo" src="' + escapeHtml(imageUrl) + '" alt="" loading="eager">' : "";
+      content.innerHTML = image + '<div class="poster-shade"></div>' +
+        '<div class="poster-copy">' +
+        '<div class="poster-quote">“' + escapeHtml(item.quote) + '”</div>' +
+        '<div class="poster-meta">' + [work, role].filter(Boolean).map(escapeHtml).join('  ·  ') + '</div></div>' +
+        '<div class="poster-footer"><span class="poster-actions">' + notionLink + nextControl + '</span></div>';
+      var posterImage = content.querySelector(".poster-photo");
+      if (posterImage) posterImage.addEventListener("error", function () {
+        posterImage.remove();
+        content.classList.remove("has-photo");
+        content.classList.add("no-photo");
+      }, {once:true});
+    } else {
+      content.className = "stage card-mode";
+      var photo = imageUrl ? '<img class="photo" src="' + escapeHtml(imageUrl) + '" alt="" loading="eager">' : "";
+      var workRole = [work, role].filter(Boolean).join("  ·  ");
+      content.innerHTML = photo + '<div class="quote">' + escapeHtml(item.quote) + '</div>' +
+        '<div class="meta"><span class="meta-main">' + escapeHtml(workRole) + '</span>' +
+        '<span class="meta-actions">' + notionLink + nextControl + '</span></div>';
+      var cardImage = content.querySelector(".photo");
+      if (cardImage) cardImage.addEventListener("error", function () { cardImage.remove(); }, {once:true});
+    }
+    status.textContent = "NOTION · " + items.length + " 条摘录";
+  }
+  async function load() {
+    status.textContent = "正在读取摘录……";
+    try {
+      // 所有台词与配图均由 Worker 实时从 Notion 读取；不再读取 GitHub 静态图片或图片文件。
+      var liveResponse = await fetch("https://anyee-notion-widget.2070482654.workers.dev/public/api/quotes", {
+        method:"GET",
+        cache:"no-store",
+        headers:{"Accept":"application/json"}
+      });
+      var payload = await liveResponse.json();
+      if (!liveResponse.ok || !payload || !payload.ok || !Array.isArray(payload.items)) {
+        throw new Error((payload && payload.message) || "Notion 台词数据暂时无法读取。");
+      }
+      items = payload.items || [];
+      show(choose(false));
+      status.textContent = "NOTION · " + items.length + " 条摘录 · 更新于 " +
+        (payload.retrievedAt ? new Date(payload.retrievedAt).toLocaleString() : "未知");
+    } catch (error) {
+      content.className = "stage card-mode";
+      content.innerHTML = '<div class="error">暂时无法连接 Notion 台词服务。请检查 Cloudflare Worker 是否已部署。<br><br>' + escapeHtml(error.message) + '</div>';
+      status.textContent = "等待首次同步";
+    } finally {
+      // The inline refresh control is rendered with each displayed quote.
+    }
+  }
+  content.addEventListener("click", function (event) {
+    var button = event.target.closest(".next-icon");
+    if (button) { event.preventDefault(); show(choose(true)); }
+  });
+  load();
+})();
+</script>
+</body>
+</html>
