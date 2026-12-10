@@ -22,6 +22,8 @@ const CONFIG = {
   imageProperty: "配图",
   journalTitleProperty: "名称",
   journalRelationProperty: "🏰 阅读计划",
+  journalImageProperty: "图片",
+  journalCaptionProperty: "图片说明",
   quoteSourceName: "台词𝑳𝒊𝒏𝒆𝒔",
   journalSourceName: "𝑸𝒖𝒐𝒕𝒆",
   jsonCacheSeconds: 10,
@@ -70,7 +72,9 @@ function cfg(env) {
     roleProperty: env.ROLE_PROPERTY || CONFIG.roleProperty,
     imageProperty: env.IMAGE_PROPERTY || CONFIG.imageProperty,
     journalTitleProperty: env.JOURNAL_TITLE_PROPERTY || CONFIG.journalTitleProperty,
-    journalRelationProperty: env.JOURNAL_BOOK_RELATION_PROPERTY || CONFIG.journalRelationProperty
+    journalRelationProperty: env.JOURNAL_BOOK_RELATION_PROPERTY || CONFIG.journalRelationProperty,
+    journalImageProperty: env.JOURNAL_IMAGE_PROPERTY || CONFIG.journalImageProperty,
+    journalCaptionProperty: env.JOURNAL_CAPTION_PROPERTY || CONFIG.journalCaptionProperty
   };
 }
 
@@ -139,7 +143,7 @@ async function resolveDataSource(id, env, preferredName) {
     );
     return { id: source.id || id, properties: source.properties || {}, name: source.title?.[0]?.plain_text || "" };
   } catch (error) {
-    if (error.status !== 404) throw error;
+    if (error.status !== 404 && error.status !== 400) throw error;
   }
 
   const database = await notionRequest(
@@ -364,6 +368,7 @@ async function getQuotes(env, origin) {
       image: sourceImage && allowedNotionFileUrl(sourceImage)
         ? imageEndpoint(origin, "/public/image/", page.id)
         : "",
+      imageSource: sourceImage && allowedNotionFileUrl(sourceImage) ? "quote-file" : "",
       notionUrl: page.url || "",
       createdTime: page.created_time || ""
     });
@@ -401,6 +406,7 @@ async function collectImages(blocks, pageId, title, pageUrl, env, origin, depth 
           title: title || "札记照片",
           alt: richText(block.image.caption || []),
           image: imageEndpoint(origin, "/public/journal-image/", block.id),
+          imageSource: "journal-block",
           notionUrl: pageUrl || ""
         });
       }
@@ -441,6 +447,26 @@ async function getJournalPhotos(env, origin) {
       }
     }
 
+    // 支持两种札记图片来源：
+    // 1) Notion 数据库「图片」Files & media 属性；
+    // 2) 页面正文中的 image block（含嵌套子页面/折叠块）。
+    const imageProperty = propertyFrom(props, source.properties, c.journalImageProperty);
+    const propertyImage = imageFromProperty(imageProperty);
+    const captionProperty = propertyFrom(props, source.properties, c.journalCaptionProperty);
+    const propertyCaption = await readProperty(captionProperty, env, titleCache);
+
+    if (propertyImage && allowedNotionFileUrl(propertyImage)) {
+      items.push({
+        id: page.id,
+        pageId: page.id,
+        title: displayTitle || entryTitle || "札记照片",
+        alt: propertyCaption || "",
+        image: imageEndpoint(origin, "/public/journal-file/", page.id),
+        imageSource: "journal-file",
+        notionUrl: page.url || ""
+      });
+    }
+
     const blocks = await getBlockChildren(page.id, env);
     const photos = await collectImages(blocks, page.id, displayTitle, page.url, env, origin);
     items.push(...photos);
@@ -460,6 +486,8 @@ async function deepHealth(env, origin) {
     checks.quotes = {
       ok: true,
       count: quoteData.items.length,
+      workCount: quoteData.items.filter(item => Boolean(item.work)).length,
+      roleCount: quoteData.items.filter(item => Boolean(item.role)).length,
       imageCount: quoteData.items.filter(item => Boolean(item.image)).length,
       dataSourceId: quoteData.sourceId,
       truncated: quoteData.truncated
@@ -492,11 +520,11 @@ async function deepHealth(env, origin) {
   }
 
   checks.quoteImage = quoteData
-    ? await inspectImageSample(quoteData.items, "quote", env)
+    ? await inspectImageSample(quoteData.items, "quote-file", env)
     : { ok: false, checked: false, reason: "quote_feed_unavailable" };
 
   checks.journalImage = journalData
-    ? await inspectImageSample(journalData.items, "journal", env)
+    ? await inspectImageSample(journalData.items, null, env)
     : { ok: false, checked: false, reason: "journal_feed_unavailable" };
 
   const ok = checks.quotes.ok && checks.journalPhotos.ok &&
@@ -551,19 +579,22 @@ async function fetchPublicImage(sourceUrl) {
 async function getImageSourceUrl(id, env, kind) {
   let sourceUrl = "";
 
-  if (kind === "journal") {
+  if (kind === "journal-block") {
     const block = await notionRequest(
       "https://api.notion.com/v1/blocks/" + encodeURIComponent(id),
       env
     );
-    if (block.type !== "image" || !block.image) {
-      const error = new Error("札记图片块不存在，或该内容不是图片块。");
-      error.code = "journal_image_not_found";
-      error.status = 404;
-      throw error;
-    }
-    sourceUrl = getFileUrl(block.image);
-  } else {
+    if (block.type === "image" && block.image) sourceUrl = getFileUrl(block.image);
+  } else if (kind === "journal-file") {
+    const c = cfg(env);
+    const page = await notionRequest(
+      "https://api.notion.com/v1/pages/" + encodeURIComponent(id),
+      env
+    );
+    const source = await resolveDataSource(c.journalId, env, CONFIG.journalSourceName);
+    const prop = propertyFrom(page.properties || {}, source.properties, c.journalImageProperty);
+    sourceUrl = imageFromProperty(prop);
+  } else if (kind === "quote-file") {
     const c = cfg(env);
     const page = await notionRequest(
       "https://api.notion.com/v1/pages/" + encodeURIComponent(id),
@@ -572,6 +603,11 @@ async function getImageSourceUrl(id, env, kind) {
     const source = await resolveDataSource(c.quoteId, env, CONFIG.quoteSourceName);
     const prop = propertyFrom(page.properties || {}, source.properties, c.imageProperty);
     sourceUrl = imageFromProperty(prop);
+  } else {
+    const error = new Error("不支持的图片来源类型。");
+    error.code = "unsupported_image_source";
+    error.status = 400;
+    throw error;
   }
 
   if (!sourceUrl || !allowedNotionFileUrl(sourceUrl)) {
@@ -604,18 +640,20 @@ async function fetchImageBytes(sourceUrl) {
 }
 
 async function inspectImageSample(items, kind, env) {
-  const candidate = (items || []).find(item => item?.id && item?.image);
+  const candidate = (items || []).find(item => item?.id && item?.image && (kind ? item.imageSource === kind : true));
   if (!candidate) {
     return {
-      ok: true,
+      ok: false,
       checked: false,
       reason: "no_image_records",
-      message: "数据源可读取，但当前没有可抽查的图片记录。"
+      message: "数据源可读取，但没有图片记录可供抽查；请检查 Notion 图片字段或正文图片块。"
     };
   }
 
   try {
-    const sourceUrl = await getImageSourceUrl(candidate.id, env, kind);
+    const sourceKind = kind || candidate.imageSource;
+    if (!sourceKind) throw new Error("图片记录缺少来源标记。");
+    const sourceUrl = await getImageSourceUrl(candidate.id, env, sourceKind);
     const result = await fetchImageBytes(sourceUrl);
     return {
       ok: true,
@@ -756,7 +794,8 @@ async function handle(request, env) {
         "/public/api/quotes",
         "/public/api/journal-photos",
         "/public/image/{pageId}",
-        "/public/journal-image/{blockId}"
+        "/public/journal-image/{blockId}",
+        "/public/journal-file/{pageId}"
       ]
     });
   }
@@ -805,19 +844,28 @@ async function handle(request, env) {
     }
   }
 
-  const journalImage = url.pathname.match(/^\/public\/journal-image\/([0-9a-f-]{32,36})$/i);
-  if (journalImage) {
+  const journalBlockImage = url.pathname.match(/^\/public\/journal-image\/([0-9a-f-]{32,36})$/i);
+  if (journalBlockImage) {
     try {
-      return await proxyImage(request, env, journalImage[1], "journal");
+      return await proxyImage(request, env, journalBlockImage[1], "journal-block");
     } catch (error) {
-      return errorResponse(error, "journal_image");
+      return errorResponse(error, "journal_block_image");
+    }
+  }
+
+  const journalFileImage = url.pathname.match(/^\/public\/journal-file\/([0-9a-f-]{32,36})$/i);
+  if (journalFileImage) {
+    try {
+      return await proxyImage(request, env, journalFileImage[1], "journal-file");
+    } catch (error) {
+      return errorResponse(error, "journal_file_image");
     }
   }
 
   const quoteImage = url.pathname.match(/^\/public\/image\/([0-9a-f-]{32,36})$/i);
   if (quoteImage) {
     try {
-      return await proxyImage(request, env, quoteImage[1], "quote");
+      return await proxyImage(request, env, quoteImage[1], "quote-file");
     } catch (error) {
       return errorResponse(error, "quote_image");
     }
