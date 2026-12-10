@@ -39,7 +39,13 @@ body{padding:7px}
 .setting input,.setting select{width:100%;height:32px;border:1px solid #ddd3c6;border-radius:7px;background:#fffdf8;color:#51483e;padding:4px 7px}
 .setting.wide{grid-column:1/-1}
 .note{margin-top:9px;color:var(--theme-accent);font-size:10px}
-.stage{position:relative;width:100%;height:var(--photo-height);min-height:160px;display:grid;place-items:center;perspective:1400px;overflow:hidden;transition:height .28s ease}\n  .stage.adaptive-height{height:auto;min-height:0;aspect-ratio:var(--photo-ratio,4/3)}\n  .stage.adaptive-height .flip-card{height:100%;min-height:0}\n  .front img.fit-adaptive{object-fit:contain}\n  .handout-polaroid img.fit-adaptive{object-fit:contain;background:rgba(255,255,255,.25)}\n  .widget.handout .handout-footer{margin-top:0}\n  .widget.handout .handout-dots{margin-top:3px}
+.stage{position:relative;width:100%;height:var(--photo-height);min-height:160px;display:grid;place-items:center;perspective:1400px;overflow:hidden;transition:height .28s ease}
+  .stage.adaptive-height{height:auto;min-height:0;aspect-ratio:var(--photo-ratio,4/3)}
+  .stage.adaptive-height .flip-card{height:100%;min-height:0}
+  .front img.fit-adaptive{object-fit:contain}
+  .handout-polaroid img.fit-adaptive{object-fit:contain;background:rgba(255,255,255,.25)}
+  .widget.handout .handout-footer{margin-top:0}
+  .widget.handout .handout-dots{margin-top:3px}
 .widget.pure .top{margin-bottom:3px;height:20px}
 .widget.pure .brand{color:#a79c90;font-size:14px}
 .widget.pure .top-rule{display:none}
@@ -133,7 +139,11 @@ body{padding:7px}
           <option value="handout">Anyee 手帐 · 侧滑札记</option>
         </select>
       </label>
-      <label class="setting setting-toggle wide visible" id="adaptiveImageSetting">\n        <span>图片自适应</span>\n        <span><input id="adaptiveImage" type="checkbox" checked> 开启</span>\n      </label>\n      <label class="setting setting-toggle wide" id="handoutBackgroundSetting">
+      <label class="setting setting-toggle wide visible" id="adaptiveImageSetting">
+        <span>图片自适应</span>
+        <span><input id="adaptiveImage" type="checkbox" checked> 开启</span>
+      </label>
+      <label class="setting setting-toggle wide" id="handoutBackgroundSetting">
         <span>是否去掉背景</span>
         <span><input id="removeHandoutBackground" type="checkbox"> 无背景</span>
       </label>
@@ -186,7 +196,8 @@ body{padding:7px}
   const root=document.getElementById("widget"),stage=document.getElementById("stage"),toolbar=document.getElementById("toolbar");
   const settings=document.getElementById("settings"),brand=document.getElementById("brand"),mode=document.getElementById("mode");
   const widthInput=document.getElementById("width"),heightInput=document.getElementById("height"),count=document.getElementById("count"),themeSelect=document.getElementById("theme");
-  const handoutNext=document.getElementById("handoutNext"),dots=document.getElementById("handoutDots"),footer=document.getElementById("handoutFooter");\n  const adaptiveImage=document.getElementById("adaptiveImage");
+  const handoutNext=document.getElementById("handoutNext"),dots=document.getElementById("handoutDots"),footer=document.getElementById("handoutFooter");
+  const adaptiveImage=document.getElementById("adaptiveImage");
   const handoutBackgroundSetting=document.getElementById("handoutBackgroundSetting"),removeHandoutBackground=document.getElementById("removeHandoutBackground");
   const noteFont=document.getElementById("noteFont"),noteFontSize=document.getElementById("noteFontSize"),customFontFile=document.getElementById("customFontFile"),customFontStatus=document.getElementById("customFontStatus");
   const WORKER="https://anyee-notion-widget.2070482654.workers.dev";
@@ -236,11 +247,22 @@ body{padding:7px}
     root.classList.toggle("pure",mode.value==="pure");root.classList.toggle("paper",mode.value==="paper");root.classList.toggle("handout",mode.value==="handout");
     handoutBackgroundSetting.classList.toggle("visible",mode.value==="handout");
     ["noteFontSizeSetting"].forEach(id=>document.getElementById(id).classList.toggle("visible",mode.value==="handout"));
-    root.classList.toggle("handout-no-bg",mode.value==="handout"&&removeHandoutBackground.checked);\n    applyImageFit();
+    root.classList.toggle("handout-no-bg",mode.value==="handout"&&removeHandoutBackground.checked);
+    applyImageFit();
     toolbar.hidden=mode.value==="handout"||!items.length;
     dots.hidden=mode.value!=="handout"||!items.length;footer.hidden=mode.value!=="handout"||!items.length;
   }
-  function applyImageFit(){\n    const adaptive=adaptiveImage.checked;\n    stage.classList.toggle("adaptive-height",adaptive&&mode.value!=="handout");\n    const img=stage.querySelector("img");\n    if(img){img.classList.toggle("fit-adaptive",adaptive);}\n    if(adaptive&&mode.value!=="handout"&&img){\n      const setRatio=()=>{if(!img.naturalWidth||!img.naturalHeight)return;const ratio=img.naturalWidth/img.naturalHeight;const availableWidth=stage.clientWidth||root.clientWidth;const maxHeight=Math.max(160,Number(heightInput.value)||520);const targetHeight=Math.min(maxHeight,availableWidth/ratio);stage.style.height=Math.max(160,targetHeight)+"px";};\n      if(img.complete)setRatio();else img.addEventListener("load",setRatio,{once:true});\n    }else{stage.style.height="";}\n  }\n  function backTone(img,card){
+  function applyImageFit(){
+    const adaptive=adaptiveImage.checked;
+    stage.classList.toggle("adaptive-height",adaptive&&mode.value!=="handout");
+    const img=stage.querySelector("img");
+    if(img){img.classList.toggle("fit-adaptive",adaptive);}
+    if(adaptive&&mode.value!=="handout"&&img){
+      const setRatio=()=>{if(!img.naturalWidth||!img.naturalHeight)return;const ratio=img.naturalWidth/img.naturalHeight;const availableWidth=stage.clientWidth||root.clientWidth;const maxHeight=Math.max(160,Number(heightInput.value)||520);const targetHeight=Math.min(maxHeight,availableWidth/ratio);stage.style.height=Math.max(160,targetHeight)+"px";};
+      if(img.complete)setRatio();else img.addEventListener("load",setRatio,{once:true});
+    }else{stage.style.height="";}
+  }
+  function backTone(img,card){
     const t=themes[themeSelect.value]||themes["morandi-oat"];
     card.style.setProperty("--back-color",t.panel);
     card.style.setProperty("--back-ink",t.text);
@@ -251,14 +273,16 @@ body{padding:7px}
   }
   function renderFlip(item){
     stage.innerHTML='<div class="flip-card" id="flipCard" role="button" tabindex="0" aria-label="点击旋转翻页查看札记"><div class="face front"><img id="photo" crossorigin="anonymous" src="'+safe(item.image)+'" alt=""></div><div class="face back" id="back"><div class="back-inner"><div class="back-title">'+safe(item.alt||item.title||"")+'</div><span class="back-caption">'+(item.alt?"PHOTO NOTE":"FROM READING LIBRARY")+'</span></div></div></div>';
-    const card=document.getElementById("flipCard"),img=document.getElementById("photo");\n    applyImageFit();
+    const card=document.getElementById("flipCard"),img=document.getElementById("photo");
+    applyImageFit();
     const flip=()=>{flipped=!flipped;card.classList.toggle("flipped",flipped);card.setAttribute("aria-pressed",String(flipped))};
     card.addEventListener("click",flip);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();flip()}});
     if(img.complete&&img.naturalWidth)backTone(img,document.getElementById("back"));else img.addEventListener("load",()=>backTone(img,document.getElementById("back")),{once:true});
   }
   function renderHandout(item){
     stage.innerHTML='<div class="handout-scene" id="handoutScene"><div class="handout-note" aria-hidden="true"><div class="note-actual">'+safe(item.alt||item.title||"")+'</div></div><div class="handout-polaroid" id="handoutPhoto" role="button" tabindex="0" aria-expanded="false" aria-label="点击展开札记说明"><img id="handoutImage" crossorigin="anonymous" src="'+safe(item.image)+'" alt=""><span class="polaroid-heart">♡</span></div><span class="handout-bow" aria-hidden="true">♧</span><span class="handout-rays" aria-hidden="true">╱ 〃</span></div>';
-    const scene=document.getElementById("handoutScene"),photo=document.getElementById("handoutPhoto");\n    applyImageFit();
+    const scene=document.getElementById("handoutScene"),photo=document.getElementById("handoutPhoto");
+    applyImageFit();
     const toggle=()=>{const open=scene.classList.toggle("caption-open");photo.setAttribute("aria-expanded",String(open));};
     photo.addEventListener("click",toggle);photo.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle()}});
   }
@@ -273,7 +297,8 @@ body{padding:7px}
   document.getElementById("previous").addEventListener("click",()=>move(-1));
   document.getElementById("next").addEventListener("click",()=>move(1));
   handoutNext.addEventListener("click",()=>move(1));
-  mode.addEventListener("change",()=>{applySettings();if(items.length)render()});\n  adaptiveImage.addEventListener("change",()=>{try{localStorage.setItem("anyee-photo-adaptive-image",String(adaptiveImage.checked))}catch(e){}if(items.length)render();else applyImageFit()});
+  mode.addEventListener("change",()=>{applySettings();if(items.length)render()});
+  adaptiveImage.addEventListener("change",()=>{try{localStorage.setItem("anyee-photo-adaptive-image",String(adaptiveImage.checked))}catch(e){}if(items.length)render();else applyImageFit()});
   removeHandoutBackground.addEventListener("change",()=>{try{localStorage.setItem("anyee-photo-handout-no-bg",String(removeHandoutBackground.checked))}catch(e){}applySettings()});
   noteFont.addEventListener("change",()=>{try{localStorage.setItem("anyee-photo-note-font",noteFont.value)}catch(e){}applyNoteTypography()});
   noteFontSize.addEventListener("change",()=>{noteFontSize.value=String(Math.max(12,Math.min(40,Number(noteFontSize.value)||20)));try{localStorage.setItem("anyee-photo-note-font-size",noteFontSize.value)}catch(e){}applyNoteTypography()});
