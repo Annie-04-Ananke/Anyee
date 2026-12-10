@@ -40,8 +40,9 @@ body{padding:7px}
 .setting.wide{grid-column:1/-1}
 .note{margin-top:9px;color:var(--theme-accent);font-size:10px}
 .stage{position:relative;width:100%;height:var(--photo-height);min-height:160px;display:grid;place-items:center;perspective:1400px;overflow:hidden;transition:height .28s ease}
-  .stage.adaptive-height{height:auto;min-height:0;aspect-ratio:var(--photo-ratio,4/3)}
-  .stage.adaptive-height .flip-card{height:100%;min-height:0}
+  .stage.fixed-frame{height:auto;min-height:0;aspect-ratio:var(--frame-ratio,1/1)}
+  .stage.fixed-frame .flip-card{height:100%;min-height:0;max-height:none}
+  .stage.fixed-frame .handout-scene{height:100%;min-height:0}
   .front img.fit-adaptive{object-fit:contain}
   .handout-polaroid img.fit-adaptive{object-fit:contain;background:rgba(255,255,255,.25)}
   .widget.handout .handout-footer{margin-top:0}
@@ -139,6 +140,9 @@ body{padding:7px}
           <option value="handout">Anyee 手帐 · 侧滑札记</option>
         </select>
       </label>
+      <label class="setting wide">画框尺寸
+        <select id="frameSize"><option value="square-s">小方框 · 320 × 320</option><option value="square-m" selected>标准方框 · 420 × 420</option><option value="portrait">竖版 · 360 × 480</option><option value="portrait-l">大竖版 · 420 × 560</option><option value="landscape">横版 · 560 × 360</option><option value="wide">宽幅 · 640 × 400</option><option value="custom">自定义尺寸（下方输入）</option></select>
+      </label>
       <label class="setting setting-toggle wide visible" id="adaptiveImageSetting">
         <span>图片自适应</span>
         <span><input id="adaptiveImage" type="checkbox" checked> 开启</span>
@@ -197,7 +201,7 @@ body{padding:7px}
   const settings=document.getElementById("settings"),brand=document.getElementById("brand"),mode=document.getElementById("mode");
   const widthInput=document.getElementById("width"),heightInput=document.getElementById("height"),count=document.getElementById("count"),themeSelect=document.getElementById("theme");
   const handoutNext=document.getElementById("handoutNext"),dots=document.getElementById("handoutDots"),footer=document.getElementById("handoutFooter");
-  const adaptiveImage=document.getElementById("adaptiveImage");
+  const adaptiveImage=document.getElementById("adaptiveImage"),frameSize=document.getElementById("frameSize");
   const handoutBackgroundSetting=document.getElementById("handoutBackgroundSetting"),removeHandoutBackground=document.getElementById("removeHandoutBackground");
   const noteFont=document.getElementById("noteFont"),noteFontSize=document.getElementById("noteFontSize"),customFontFile=document.getElementById("customFontFile"),customFontStatus=document.getElementById("customFontStatus");
   const WORKER="https://anyee-notion-widget.2070482654.workers.dev";
@@ -254,12 +258,13 @@ body{padding:7px}
   }
   function applyImageFit(){
     const adaptive=adaptiveImage.checked;
-    stage.classList.toggle("adaptive-height",adaptive&&mode.value!=="handout");
+    stage.classList.toggle("fixed-frame",adaptive);
     const img=stage.querySelector("img");
     if(img){img.classList.toggle("fit-adaptive",adaptive);}
-    if(adaptive&&mode.value!=="handout"&&img){
-      const setRatio=()=>{if(!img.naturalWidth||!img.naturalHeight)return;const ratio=img.naturalWidth/img.naturalHeight;const availableWidth=stage.clientWidth||root.clientWidth;const maxHeight=Math.max(160,Number(heightInput.value)||520);const targetHeight=Math.min(maxHeight,availableWidth/ratio);stage.style.height=Math.max(160,targetHeight)+"px";};
-      if(img.complete)setRatio();else img.addEventListener("load",setRatio,{once:true});
+    if(adaptive){
+      const w=Math.max(180,Number(widthInput.value)||420),h=Math.max(160,Number(heightInput.value)||420);
+      stage.style.setProperty("--frame-ratio",w+"/"+h);
+      stage.style.height="";
     }else{stage.style.height="";}
   }
   function backTone(img,card){
@@ -298,6 +303,8 @@ body{padding:7px}
   document.getElementById("next").addEventListener("click",()=>move(1));
   handoutNext.addEventListener("click",()=>move(1));
   mode.addEventListener("change",()=>{applySettings();if(items.length)render()});
+  const framePresets={"square-s":[320,320],"square-m":[420,420],"portrait":[360,480],"portrait-l":[420,560],"landscape":[560,360],"wide":[640,400]};
+  frameSize.addEventListener("change",()=>{const preset=framePresets[frameSize.value];if(preset){widthInput.value=String(preset[0]);heightInput.value=String(preset[1]);}try{localStorage.setItem("anyee-photo-frame-size",frameSize.value);localStorage.setItem("anyee-photo-width",widthInput.value);localStorage.setItem("anyee-photo-height",heightInput.value)}catch(e){}applySettings();});
   adaptiveImage.addEventListener("change",()=>{try{localStorage.setItem("anyee-photo-adaptive-image",String(adaptiveImage.checked))}catch(e){}if(items.length)render();else applyImageFit()});
   removeHandoutBackground.addEventListener("change",()=>{try{localStorage.setItem("anyee-photo-handout-no-bg",String(removeHandoutBackground.checked))}catch(e){}applySettings()});
   noteFont.addEventListener("change",()=>{try{localStorage.setItem("anyee-photo-note-font",noteFont.value)}catch(e){}applyNoteTypography()});
@@ -309,7 +316,7 @@ body{padding:7px}
   themeSelect.addEventListener("change",()=>{try{localStorage.setItem("anyee-photo-theme",themeSelect.value)}catch(e){}applyTheme();if(items.length&&mode.value==="handout")render()});
   widthInput.addEventListener("change",applySettings);heightInput.addEventListener("change",applySettings);
   document.addEventListener("click",e=>{if(!settings.hidden&&!settings.contains(e.target)&&e.target!==brand)settings.hidden=true});
-  try{adaptiveImage.checked=localStorage.getItem("anyee-photo-adaptive-image")!=="false";mode.value=localStorage.getItem("anyee-photo-mode")||"paper";widthInput.value=localStorage.getItem("anyee-photo-width")||"720";heightInput.value=localStorage.getItem("anyee-photo-height")||"520";themeSelect.value=localStorage.getItem("anyee-photo-theme")||"morandi-oat";removeHandoutBackground.checked=localStorage.getItem("anyee-photo-handout-no-bg")==="true";noteFont.value=localStorage.getItem("anyee-photo-note-font")||"serif";noteFontSize.value=localStorage.getItem("anyee-photo-note-font-size")||"20"}catch(e){}
+  try{adaptiveImage.checked=localStorage.getItem("anyee-photo-adaptive-image")!=="false";frameSize.value=localStorage.getItem("anyee-photo-frame-size")||"square-m";mode.value=localStorage.getItem("anyee-photo-mode")||"paper";widthInput.value=localStorage.getItem("anyee-photo-width")||"720";heightInput.value=localStorage.getItem("anyee-photo-height")||"520";themeSelect.value=localStorage.getItem("anyee-photo-theme")||"morandi-oat";removeHandoutBackground.checked=localStorage.getItem("anyee-photo-handout-no-bg")==="true";noteFont.value=localStorage.getItem("anyee-photo-note-font")||"serif";noteFontSize.value=localStorage.getItem("anyee-photo-note-font-size")||"20"}catch(e){}
   [mode,widthInput,heightInput].forEach(el=>el.addEventListener("change",()=>{try{localStorage.setItem("anyee-photo-"+(el===mode?"mode":el===widthInput?"width":"height"),el.value)}catch(e){}}));
   applySettings();restoreCustomFont();
   fetch(WORKER+"/public/api/journal-photos?slot="+encodeURIComponent(slot),{method:"GET",mode:"cors",credentials:"omit",cache:"no-store",headers:{"Accept":"application/json"}}).then(r=>{if(!r.ok)throw new Error("照片数据暂不可用（"+r.status+"）");return r.json()}).then(data=>{
