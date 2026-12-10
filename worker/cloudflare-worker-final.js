@@ -194,8 +194,15 @@ function getFileUrl(value) {
 
 function imageFromProperty(property) {
   if (!property) return "";
-  if (property.type === "files" || Array.isArray(property.files)) return getFileUrl(property.files);
-  return getFileUrl(property.files || property.file || property);
+
+  // Notion REST represents a Files property as { type: "files", files: [...] }.
+  // Some adapters expose a single File object instead; support both shapes.
+  if (Array.isArray(property.files)) return getFileUrl(property.files);
+  if (property.type === "files") return getFileUrl(property.files || []);
+  if (property.type === "file" || property.file || property.external) {
+    return getFileUrl(property.file || property.external || property);
+  }
+  return getFileUrl(property);
 }
 
 function allowedNotionFileUrl(value) {
@@ -207,6 +214,7 @@ function allowedNotionFileUrl(value) {
       host.endsWith(".amazonaws.com") ||
       host === "notion.so" ||
       host.endsWith(".notion.so") ||
+      host === "file.notion.so" ||
       host === "notion-static.com" ||
       host.endsWith(".notion-static.com") ||
       host === "notionusercontent.com" ||
