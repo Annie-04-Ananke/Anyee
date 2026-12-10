@@ -4,7 +4,7 @@ compatibility_date = "2026-12-09"
 workers_dev = true
 
 [vars]
-NOTION_VERSION = "2026-12-01"
+NOTION_VERSION = "2025-09-03"
 NOTION_DATA_SOURCE_ID = "27f481e6-bf6e-8104-89c7-000b77108455"
 QUOTE_PROPERTY = "句子"
 WORK_PROPERTY = "剧名"
