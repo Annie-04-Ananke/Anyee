@@ -27,6 +27,7 @@ body{padding:7px}
 .settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .setting{display:flex;flex-direction:column;gap:5px;color:#81776b}
 .setting-toggle{display:none;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px;border:1px solid #e5ddd2;border-radius:8px;background:rgba(255,255,255,.55)}
+.handout-only{display:none}.handout-only.visible{display:flex}
 .setting-toggle.visible{display:flex}
 .setting-toggle span:last-child{display:flex;align-items:center;gap:7px;white-space:nowrap;color:#675c50}
 .setting-toggle input{width:16px;height:16px;accent-color:#9b8875}
@@ -128,7 +129,7 @@ body{padding:7px}
         <span>侧滑札记背景</span>
         <span><input id="removeHandoutBackground" type="checkbox"> 去掉背景图</span>
       </label>
-      <label class="setting wide" id="noteFontSetting">札记字体
+      <label class="setting wide handout-only" id="noteFontSetting">札记字体
         <select id="noteFont">
           <option value="serif">宋体 / 衬线</option>
           <option value="song">思源宋体风格</option>
@@ -138,13 +139,13 @@ body{padding:7px}
           <option value="custom">已导入的自定义字体</option>
         </select>
       </label>
-      <label class="setting" id="noteFontSizeSetting">札记字号（px）
+      <label class="setting handout-only" id="noteFontSizeSetting">札记字号（px）
         <input id="noteFontSize" type="number" min="12" max="40" step="1" value="20">
       </label>
-      <label class="setting" id="customFontSetting">导入自定义字体
+      <label class="setting handout-only" id="customFontSetting">导入自定义字体
         <input id="customFontFile" type="file" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2">
       </label>
-      <div class="setting wide" id="customFontStatus" aria-live="polite">支持 TTF、OTF、WOFF、WOFF2；字体仅保存在当前浏览器中。</div>
+      <div class="setting wide handout-only" id="customFontStatus" aria-live="polite">支持 TTF、OTF、WOFF、WOFF2；字体仅保存在当前浏览器中。</div>
       <label class="setting">宽度（px）<input id="width" type="number" min="180" max="1200" step="10" value="720"></label>
       <label class="setting">高度（px）<input id="height" type="number" min="160" max="900" step="10" value="520"></label>
       <label class="setting wide">主题配色<select id="theme"><optgroup label="莫兰迪色系"><option value="morandi-sage">雾松灰绿</option><option value="morandi-rose">灰调豆沙</option><option value="morandi-oat">燕麦奶茶</option><option value="morandi-blue">雾霾蓝</option><option value="morandi-lilac">藕粉灰紫</option><option value="morandi-stone">岩灰米褐</option></optgroup><optgroup label="洛可可色系"><option value="rococo-pearl">珍珠粉晶</option><option value="rococo-champagne">香槟奶油</option><option value="rococo-lavender">薰衣草雾</option><option value="rococo-mint">薄荷青瓷</option><option value="rococo-rose">蔷薇玫瑰</option><option value="rococo-sky">天青贝母</option></optgroup></select></label>
@@ -213,6 +214,7 @@ body{padding:7px}
     root.style.setProperty("--photo-width",w+"px");root.style.setProperty("--photo-height",h+"px");applyTheme();applyNoteTypography();
     root.classList.toggle("pure",mode.value==="pure");root.classList.toggle("paper",mode.value==="paper");root.classList.toggle("handout",mode.value==="handout");
     handoutBackgroundSetting.classList.toggle("visible",mode.value==="handout");
+    ["noteFontSetting","noteFontSizeSetting","customFontSetting","customFontStatus"].forEach(id=>document.getElementById(id).classList.toggle("visible",mode.value==="handout"));
     root.classList.toggle("handout-no-bg",mode.value==="handout"&&removeHandoutBackground.checked);
     toolbar.hidden=mode.value==="handout"||!items.length;
     dots.hidden=mode.value!=="handout"||!items.length;footer.hidden=mode.value!=="handout"||!items.length;
