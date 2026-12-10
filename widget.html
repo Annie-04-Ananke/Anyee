@@ -55,7 +55,7 @@ body{padding:8px}
 .poster2-mode.no-photo:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(30,26,22,.14),transparent 75%);pointer-events:none}
 .poster2-copy{position:relative;width:min(58%,650px);padding:clamp(25px,5.5vw,66px) clamp(22px,5vw,64px) clamp(82px,9vw,104px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
 .poster2-kicker{font:10px/1.4 Arial,sans-serif;letter-spacing:3px;text-transform:uppercase;opacity:.72;margin-bottom:15px}
-.poster2-title{font-family:var(--quote-font);font-size:clamp(42px,6.6vw,80px);font-weight:600;line-height:1.16;letter-spacing:.08em;margin:0 0 clamp(17px,2.5vw,30px);color:var(--poster-ink,#fffaf0);text-shadow:0 1px 12px rgba(0,0,0,.2);overflow-wrap:anywhere}
+.poster2-title{font-family:var(--quote-font);font-size:var(--poster-title-size,clamp(42px,6.6vw,80px));font-weight:600;line-height:1.16;letter-spacing:.08em;margin:0 0 clamp(17px,2.5vw,30px);color:var(--poster-ink,#fffaf0);text-shadow:0 1px 12px rgba(0,0,0,.2);overflow-wrap:anywhere}
 .poster2-quote{max-width:100%;font-family:var(--quote-font);font-size:max(var(--poster-quote-size,16px),clamp(18px,2.15vw,28px));font-weight:400;line-height:1.85;letter-spacing:.1em;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--poster-ink,#fffaf0);text-shadow:0 1px 10px rgba(0,0,0,.28)}
 .poster2-footer{position:absolute;right:clamp(15px,3vw,30px);bottom:clamp(13px,2.5vw,23px);display:flex;align-items:center;justify-content:flex-end;gap:12px;max-width:calc(100% - 30px);font:10px/1.6 Arial,"Noto Sans SC",sans-serif;letter-spacing:.08em;color:var(--poster-ink,#fffaf0);opacity:.9;text-align:right;z-index:2}
 .poster2-mode.no-photo .poster2-footer{color:var(--ink)}
@@ -70,7 +70,7 @@ body{padding:8px}
 .poster-mode.no-photo:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(30,26,22,.14),transparent 75%);pointer-events:none}
 .poster-copy{position:relative;width:min(58%,650px);padding:clamp(25px,5.5vw,66px) clamp(22px,5vw,64px) clamp(82px,9vw,104px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
 .poster-kicker{font:10px/1.4 Arial,sans-serif;letter-spacing:3px;text-transform:uppercase;opacity:.72;margin-bottom:15px}
-.poster-title{font-family:var(--quote-font);font-size:clamp(25px,4.1vw,48px);font-weight:600;line-height:1.2;letter-spacing:.1em;margin:0 0 clamp(15px,2.2vw,26px);text-shadow:0 1px 9px rgba(0,0,0,.12);overflow-wrap:anywhere}
+.poster-title{font-family:var(--quote-font);font-size:var(--poster-title-size,clamp(25px,4.1vw,48px));font-weight:600;line-height:1.2;letter-spacing:.1em;margin:0 0 clamp(15px,2.2vw,26px);text-shadow:0 1px 9px rgba(0,0,0,.12);overflow-wrap:anywhere}
 .poster-quote{font-family:var(--quote-font);font-size:var(--poster-quote-size,16px);font-weight:400;line-height:1.8;letter-spacing:.12em;white-space:pre-wrap;overflow-wrap:anywhere;text-shadow:0 1px 8px rgba(0,0,0,.22)}
 .poster-meta{position:relative;margin-top:19px;font:400 11px/1.7 Arial,"Noto Sans SC",sans-serif;letter-spacing:.08em;opacity:.88;overflow-wrap:anywhere}
 .poster-footer{position:absolute;right:clamp(15px,3vw,30px);bottom:clamp(13px,2.5vw,23px);display:flex;align-items:center;justify-content:flex-end;gap:12px;max-width:calc(100% - 30px);font:10px/1.6 Arial,"Noto Sans SC",sans-serif;letter-spacing:.08em;opacity:.88;text-align:right;z-index:2}
@@ -100,12 +100,12 @@ body{padding:8px}
   .poster-mode,.poster2-mode{height:var(--display-height,360px);min-height:150px}
   .poster2-copy{width:78%;padding:20px 17px 76px;justify-content:center}
   .poster2-kicker{font-size:8px;letter-spacing:2px;margin-bottom:10px}
-  .poster2-title{font-size:clamp(34px,9vw,48px);line-height:1.18;margin-bottom:15px}
+  .poster2-title{font-size:var(--poster-title-size,clamp(34px,9vw,48px));line-height:1.18;margin-bottom:15px}
   .poster2-quote{max-width:100%;font-size:max(var(--poster-quote-size,16px),clamp(16px,4vw,22px));line-height:1.8;letter-spacing:.05em}
   .poster2-footer{right:12px;bottom:10px;gap:8px;font-size:9px}
   .poster-copy{width:78%;padding:20px 17px 76px}
   .poster-kicker{font-size:8px;letter-spacing:2px;margin-bottom:10px}
-  .poster-title{font-size:clamp(22px,7vw,32px);margin-bottom:12px}
+  .poster-title{font-size:var(--poster-title-size,clamp(22px,7vw,32px));margin-bottom:12px}
   .poster-quote{font-size:var(--poster-quote-size,16px);line-height:1.8;letter-spacing:.05em}
   .poster-footer{right:12px;bottom:10px;gap:8px;font-size:9px}
   .poster-role{max-width:34vw}
@@ -163,6 +163,9 @@ body{padding:8px}
               <option value="hand">手写体</option>
               <option value="custom">我的自定义字体</option>
             </select>
+          </label>
+          <label class="setting">剧名字号 · 海报展示（px）
+            <input id="posterTitleSize" class="size-input" type="number" inputmode="numeric" min="18" max="100" step="1" value="48">
           </label>
           <label class="setting">台词字号 · 简洁卡片（px）
             <input id="cardQuoteSize" class="size-input" type="number" inputmode="numeric" min="12" max="40" step="1" value="19">
@@ -260,8 +263,10 @@ body{padding:8px}
   var sizePresetSelect = document.getElementById("sizePreset");
   var cardQuoteSizeInput = document.getElementById("cardQuoteSize");
   var posterQuoteSizeInput = document.getElementById("posterQuoteSize");
+  var posterTitleSizeInput = document.getElementById("posterTitleSize");
   var cardQuoteSize = 19;
   var posterQuoteSize = 16;
+  var posterTitleSize = 48;
   var customTextureUrl = "";
   var items = [];
   var layout = "card";
@@ -373,6 +378,7 @@ body{padding:8px}
     root.style.setProperty("--display-height", displayHeight + "px");
     root.style.setProperty("--card-quote-size", cardQuoteSize + "px");
     root.style.setProperty("--poster-quote-size", posterQuoteSize + "px");
+    root.style.setProperty("--poster-title-size", posterTitleSize + "px");
     var fontMap = {
       serif:'Georgia,"Songti SC","Noto Serif SC",serif',
       kai:'"Kaiti SC","STKaiti","KaiTi",serif',
@@ -425,8 +431,10 @@ body{padding:8px}
   widgetWidthInput.value = widgetWidth; displayHeightInput.value = displayHeight;
   cardQuoteSize = Math.max(12, Math.min(40, parseInt(saved("card-quote-size", "19"), 10) || 19));
   posterQuoteSize = Math.max(12, Math.min(40, parseInt(saved("poster-quote-size", "16"), 10) || 16));
+  posterTitleSize = Math.max(18, Math.min(100, parseInt(saved("poster-title-size", "48"), 10) || 48));
   cardQuoteSizeInput.value = cardQuoteSize;
   posterQuoteSizeInput.value = posterQuoteSize;
+  posterTitleSizeInput.value = posterTitleSize;
   function matchingSizePreset() {
     return Object.keys(sizePresets).find(function(key) {
       return sizePresets[key].width === widgetWidth && sizePresets[key].height === displayHeight;
@@ -510,6 +518,12 @@ body{padding:8px}
   }
   bindQuoteSize(cardQuoteSizeInput, "card-quote-size", "card");
   bindQuoteSize(posterQuoteSizeInput, "poster-quote-size", "poster");
+  posterTitleSizeInput.addEventListener("change", function () {
+    posterTitleSize = Math.max(18, Math.min(100, parseInt(posterTitleSizeInput.value, 10) || 48));
+    posterTitleSizeInput.value = posterTitleSize;
+    remember("poster-title-size", posterTitleSize);
+    applyAppearance();
+  });
 
   textureSelect.addEventListener("change", function () {
     texture = textureSelect.value; customTextureUrl = ""; remember("custom-texture", ""); remember("texture", texture); applyAppearance();
