@@ -630,10 +630,40 @@ async function inspectImageSample(items, kind, env) {
   }
 }
 
+function workerCache() {
+  try {
+    return globalThis.caches && globalThis.caches.default
+      ? globalThis.caches.default
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+async function cacheMatch(key) {
+  const cache = workerCache();
+  if (!cache) return null;
+  try {
+    return await cache.match(key);
+  } catch {
+    // 缓存不可用时直接回源，不影响两个 API 的正常读取。
+    return null;
+  }
+}
+
+async function cachePut(key, response) {
+  const cache = workerCache();
+  if (!cache) return;
+  try {
+    await cache.put(key, response);
+  } catch {
+    // 缓存写入失败不应让图片或 JSON 接口失败。
+  }
+}
+
 async function proxyImage(request, env, id, kind) {
-  const cache = caches.default;
   const key = new Request(new URL("/__anyee_image/" + kind + "/" + id, request.url));
-  const cached = await cache.match(key);
+  const cached = await cacheMatch(key);
   if (cached) return withCors(cached);
 
   const sourceUrl = await getImageSourceUrl(id, env, kind);
@@ -648,20 +678,20 @@ async function proxyImage(request, env, id, kind) {
       "X-Content-Type-Options": "nosniff"
     }
   });
-  await cache.put(key, response.clone());
+  await cachePut(key, response.clone());
   return response;
 }
 
 async function cachedJson(request, keyName, create) {
-  const cache = caches.default;
   const key = new Request(new URL("/__anyee_json/" + keyName, request.url));
-  const cached = await cache.match(key);
+  const cached = await cacheMatch(key);
   if (cached) return withCors(cached);
+
   const response = await create();
   if (response.ok) {
     const copy = response.clone();
     copy.headers.set("Cache-Control", "public, max-age=" + CONFIG.jsonCacheSeconds);
-    await cache.put(key, copy);
+    await cachePut(key, copy);
   }
   return withCors(response);
 }
