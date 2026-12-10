@@ -42,6 +42,7 @@ function plainText(value) {
 
 function readTextProperty(property) {
   if (!property) return "";
+  if (typeof property === "string") return property;
   // Notion title and rich_text are the official API types.
   if (Array.isArray(property.title)) return plainText(property.title);
   if (Array.isArray(property.rich_text)) return plainText(property.rich_text);
@@ -166,6 +167,22 @@ function isAllowedNotionImageUrl(rawUrl) {
 
 async function queryNotion(env, origin) {
   const names = propertyNames(env);
+
+  // Resolve Notion property IDs first. Depending on the API response shape,
+  // page properties may be keyed by property ID rather than display name.
+  const dataSource = await notionFetch(
+    "https://api.notion.com/v1/data_sources/" +
+      encodeURIComponent(env.NOTION_DATA_SOURCE_ID),
+    env
+  );
+  const propertyIds = {};
+  for (const [propertyName, definition] of Object.entries(dataSource.properties || {})) {
+    propertyIds[propertyName] = definition.id;
+  }
+  const getProperty = (properties, propertyName) =>
+    properties[propertyName] ||
+    (propertyIds[propertyName] ? properties[propertyIds[propertyName]] : undefined);
+
   const items = [];
   let cursor = null;
   let pagesRead = 0;
@@ -186,15 +203,15 @@ async function queryNotion(env, origin) {
 
     for (const page of payload.results || []) {
       const props = page.properties || {};
-      const quote = readTextProperty(props[names.quote]);
+      const quote = readTextProperty(getProperty(props, names.quote));
       if (!quote.trim()) continue;
 
-      const originalImageUrl = imageFromProperty(props[names.image]);
+      const originalImageUrl = imageFromProperty(getProperty(props, names.image));
       items.push({
         id: page.id,
         quote,
-        work: readTextProperty(props[names.work]),
-        role: readPropertyValue(props[names.role]),
+        work: readTextProperty(getProperty(props, names.work)),
+        role: readPropertyValue(getProperty(props, names.role)),
         // Never expose expiring Notion S3 URLs in the public JSON.
         image: originalImageUrl
           ? origin + "/public/image/" + encodeURIComponent(page.id)
@@ -266,7 +283,7 @@ async function handleImage(request, env, pageId) {
       detectedType = "image/gif";
     } else if (bytes.length >= 12 && String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" && String.fromCharCode(...bytes.slice(8, 12)) === "WEBP") {
       detectedType = "image/webp";
-    } else if (bytes.length >= 12 && String.fromCharCode(...bytes.slice(4, 8)) === "ftyp" && String.fromCharCode(...bytes.slice(8, 12)).startsWith("avi")) {
+    } else if (bytes.length >= 12 && String.fromCharCode(...bytes.slice(4, 8)) === "ftyp" && String.fromCharCode(...bytes.slice(8, 12)).startsWith("avif")) {
       detectedType = "image/avif";
     }
 
