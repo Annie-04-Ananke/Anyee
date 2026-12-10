@@ -8,6 +8,7 @@ const DEFAULT_PROPERTIES = {
 const NOTION_VERSION_DEFAULT = "2026-12-01";
 const IMAGE_CACHE_SECONDS = 300;
 const JSON_CACHE_SECONDS = 30;
+// Deployment trigger: journal photo API and image proxy are included in this Worker build.
 
 function json(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), {
