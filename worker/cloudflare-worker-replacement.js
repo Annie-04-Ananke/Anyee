@@ -1,278 +1,408 @@
 /**
- * Anyee Notion Worker — Cloudflare replacement
- * Required secret: NOTION_TOKEN
- * Configure the IDs/property names in Worker Variables (wrangler.toml values below
- * are also used as defaults when the variables are present).
+ * ANYEE — Notion Quote + Journal Photo Worker
+ * Cloudflare Worker entry: worker/src/index.js
  *
- * Widget contracts:
- * GET /public/api/quotes
- *   { ok, items:[{id,quote,work,role,image,notionUrl,createdTime}] }
- * GET /public/api/journal-photos
- *   { ok, items:[{id,pageId,title,alt,image,notionUrl}] }
- * GET /public/image/{notionPageId}
- * GET /public/journal-image/{notionImageBlockId}
+ * Required Cloudflare Secret: NOTION_TOKEN
+ * Optional vars are defined in worker/wrangler.toml.
+ *
+ * Supports both database_id and data_source_id in the configured IDs:
+ * - First tries GET /v1/data_sources/{id}
+ * - If that is not a data source, resolves GET /v1/databases/{id}
+ *   and uses its data_sources[].id
  */
 
-const CFG = {
-  notionVersion: "2025-09-03",
-  quoteDataSource: "27f481e6-bf6e-8104-89c7-000b77108455",
-  journalDataSource: "431481e6-bf6e-8099-bbab-000b2b9c87c5",
-  quote: "句子",
-  work: "剧名",
-  role: "角色",
-  image: "配图",
-  journalTitle: "名称",
-  journalRelation: "🏰 阅读计划",
-  jsonCacheSeconds: 20,
-  imageCacheSeconds: 240,
-  maxQuotePages: 20,
-  maxJournalPages: 20,
+const CONFIG = {
+  notionVersion: "2026-03-11",
+  quoteDatabaseOrSourceId: "27f481e6-bf6e-8104-89c7-000b77108455",
+  journalDatabaseOrSourceId: "431481e6-bf6e-8099-bbab-000b2b9c87c5",
+  quoteProperty: "句子",
+  workProperty: "剧名",
+  roleProperty: "角色",
+  imageProperty: "配图",
+  journalTitleProperty: "名称",
+  journalRelationProperty: "🏰 阅读计划",
+  quoteSourceName: "台词𝑳𝒊𝒏𝒆𝒔",
+  journalSourceName: "𝑸𝒖𝒐𝒕𝒆",
+  jsonCacheSeconds: 10,
+  imageCacheSeconds: 180,
+  maxDatabasePages: 30,
   maxBlockPages: 10,
-  maxNestedDepth: 3
+  maxBlockDepth: 6
 };
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Accept",
+  "Access-Control-Allow-Headers": "Accept, Content-Type, Origin",
+  "Access-Control-Expose-Headers": "Content-Type, Cache-Control, X-Content-Type-Options",
   "Access-Control-Max-Age": "86400",
+  "Cross-Origin-Resource-Policy": "cross-origin",
   "Vary": "Origin"
 };
 
-function response(body, status = 200, headers = {}) {
-  const h = new Headers(CORS);
-  h.set("Content-Type", "application/json; charset=utf-8");
-  h.set("Cache-Control", "no-store");
-  for (const [k, v] of Object.entries(headers)) h.set(k, v);
-  return new Response(JSON.stringify(body), { status, headers: h });
+function json(data, status = 200, extra = {}) {
+  const headers = new Headers(CORS);
+  headers.set("Content-Type", "application/json; charset=utf-8");
+  headers.set("Cache-Control", "no-store");
+  for (const [key, value] of Object.entries(extra)) headers.set(key, value);
+  return new Response(JSON.stringify(data), { status, headers });
 }
 
-function corsResponse(res) {
-  const h = new Headers(res.headers);
-  for (const [k, v] of Object.entries(CORS)) h.set(k, v);
-  return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
+function withCors(response) {
+  const headers = new Headers(response.headers);
+  for (const [key, value] of Object.entries(CORS)) headers.set(key, value);
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers
+  });
 }
 
-function getConfig(env) {
+function cfg(env) {
   return {
-    notionVersion: CFG.notionVersion,
-    quoteDataSource: env.NOTION_DATA_SOURCE_ID || CFG.quoteDataSource,
-    journalDataSource: env.JOURNAL_DATA_SOURCE_ID || CFG.journalDataSource,
-    quote: env.QUOTE_PROPERTY || CFG.quote,
-    work: env.WORK_PROPERTY || CFG.work,
-    role: env.ROLE_PROPERTY || CFG.role,
-    image: env.IMAGE_PROPERTY || CFG.image,
-    journalTitle: env.JOURNAL_TITLE_PROPERTY || CFG.journalTitle,
-    journalRelation: env.JOURNAL_BOOK_RELATION_PROPERTY || CFG.journalRelation
+    notionVersion: env.NOTION_VERSION || CONFIG.notionVersion,
+    quoteId: env.NOTION_DATA_SOURCE_ID || CONFIG.quoteDatabaseOrSourceId,
+    journalId: env.JOURNAL_DATA_SOURCE_ID || CONFIG.journalDatabaseOrSourceId,
+    quoteProperty: env.QUOTE_PROPERTY || CONFIG.quoteProperty,
+    workProperty: env.WORK_PROPERTY || CONFIG.workProperty,
+    roleProperty: env.ROLE_PROPERTY || CONFIG.roleProperty,
+    imageProperty: env.IMAGE_PROPERTY || CONFIG.imageProperty,
+    journalTitleProperty: env.JOURNAL_TITLE_PROPERTY || CONFIG.journalTitleProperty,
+    journalRelationProperty: env.JOURNAL_BOOK_RELATION_PROPERTY || CONFIG.journalRelationProperty
   };
 }
 
 function notionHeaders(env) {
   return {
     Authorization: "Bearer " + env.NOTION_TOKEN,
-    "Notion-Version": getConfig(env).notionVersion,
+    "Notion-Version": cfg(env).notionVersion,
     "Content-Type": "application/json"
   };
 }
 
-async function notion(url, env, init = {}) {
-  const res = await fetch(url, {
-    ...init,
-    headers: { ...notionHeaders(env), ...(init.headers || {}) }
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const err = new Error(data.message || data.error || "Notion API request failed");
-    err.status = res.status;
-    err.code = data.code || "notion_api_error";
-    err.details = data;
-    throw err;
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+async function notionRequest(url, env, init = {}) {
+  const maxAttempts = 3;
+  let lastError = null;
+
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    let response;
+    try {
+      response = await fetch(url, {
+        ...init,
+        headers: { ...notionHeaders(env), ...(init.headers || {}) }
+      });
+    } catch (cause) {
+      lastError = new Error("连接 Notion API 失败：" + (cause?.message || "网络请求失败"));
+      lastError.code = "notion_network_error";
+      if (attempt + 1 < maxAttempts) {
+        await sleep(250 * (attempt + 1));
+        continue;
+      }
+      throw lastError;
+    }
+
+    const body = await response.json().catch(() => ({}));
+    if (response.ok) return body;
+
+    const retryable = response.status === 429 || response.status >= 500;
+    if (retryable && attempt + 1 < maxAttempts) {
+      const retryAfter = Number(response.headers.get("Retry-After"));
+      const delay = Number.isFinite(retryAfter) && retryAfter > 0
+        ? Math.min(3000, retryAfter * 1000)
+        : 250 * (2 ** attempt);
+      await sleep(delay);
+      continue;
+    }
+
+    const error = new Error(body.message || body.error || "Notion API 请求失败");
+    error.status = response.status;
+    error.code = body.code || "notion_api_error";
+    error.details = body;
+    throw error;
   }
-  return data;
+
+  throw lastError || new Error("Notion API 请求失败");
 }
 
-function textFromRich(value) {
+/* Resolve either a data source ID or a database ID. */
+async function resolveDataSource(id, env, preferredName) {
+  try {
+    const source = await notionRequest(
+      "https://api.notion.com/v1/data_sources/" + encodeURIComponent(id),
+      env
+    );
+    return { id: source.id || id, properties: source.properties || {}, name: source.title?.[0]?.plain_text || "" };
+  } catch (error) {
+    if (error.status !== 404) throw error;
+  }
+
+  const database = await notionRequest(
+    "https://api.notion.com/v1/databases/" + encodeURIComponent(id),
+    env
+  );
+  const sources = Array.isArray(database.data_sources) ? database.data_sources : [];
+  if (!sources.length) {
+    const error = new Error("数据库中没有可读取的数据源。请确认 Integration 已连接该数据库。");
+    error.code = "database_has_no_data_sources";
+    throw error;
+  }
+
+  let selected = null;
+  if (preferredName) {
+    selected = sources.find(item => String(item.name || "").includes(preferredName));
+  }
+  if (!selected && sources.length === 1) selected = sources[0];
+  if (!selected && sources.length > 1) {
+    const error = new Error("该数据库包含多个数据源，无法安全判断应读取哪一个。请提供正确的数据源 ID。");
+    error.code = "multiple_data_sources";
+    throw error;
+  }
+
+  const source = await notionRequest(
+    "https://api.notion.com/v1/data_sources/" + encodeURIComponent(selected.id),
+    env
+  );
+  return { id: source.id || selected.id, properties: source.properties || {}, name: selected.name || "" };
+}
+
+function richText(value) {
   if (!Array.isArray(value)) return "";
-  return value.map(x => x?.plain_text || x?.text?.content || "").join("");
+  return value.map(part => part?.plain_text || part?.text?.content || "").join("");
 }
 
-function readText(prop) {
-  if (!prop) return "";
-  if (Array.isArray(prop.title)) return textFromRich(prop.title);
-  if (Array.isArray(prop.rich_text)) return textFromRich(prop.rich_text);
-  if (typeof prop.title === "string") return prop.title;
-  if (typeof prop.rich_text === "string") return prop.rich_text;
-  return "";
+function propertyFrom(properties, schema, name) {
+  if (!properties || !name) return undefined;
+  if (properties[name]) return properties[name];
+  const definition = schema?.[name];
+  if (definition?.id && properties[definition.id]) return properties[definition.id];
+  return undefined;
 }
 
-function readValue(prop) {
-  if (!prop) return "";
-  if (Array.isArray(prop.title)) return textFromRich(prop.title);
-  if (Array.isArray(prop.rich_text)) return textFromRich(prop.rich_text);
-  if (prop.select?.name) return prop.select.name;
-  if (Array.isArray(prop.multi_select)) return prop.multi_select.map(x => x?.name).filter(Boolean).join("、");
-  if (prop.status?.name) return prop.status.name;
-  if (typeof prop.number === "number") return String(prop.number);
-  if (typeof prop.checkbox === "boolean") return prop.checkbox ? "是" : "否";
-  if (typeof prop.url === "string") return prop.url;
-  if (typeof prop.email === "string") return prop.email;
-  if (typeof prop.phone_number === "string") return prop.phone_number;
-  if (prop.formula) {
-    const f = prop.formula;
+function textFromProperty(property) {
+  if (!property) return "";
+  if (Array.isArray(property.title)) return richText(property.title);
+  if (Array.isArray(property.rich_text)) return richText(property.rich_text);
+  if (property.select?.name) return property.select.name;
+  if (property.status?.name) return property.status.name;
+  if (Array.isArray(property.multi_select)) return property.multi_select.map(x => x?.name).filter(Boolean).join("、");
+  if (typeof property.number === "number") return String(property.number);
+  if (typeof property.checkbox === "boolean") return property.checkbox ? "是" : "否";
+  if (typeof property.url === "string") return property.url;
+  if (property.formula) {
+    const f = property.formula;
     if (typeof f.string === "string") return f.string;
     if (typeof f.number === "number") return String(f.number);
     if (typeof f.boolean === "boolean") return f.boolean ? "是" : "否";
     if (f.date?.start) return f.date.start;
   }
-  return readText(prop);
-}
-
-function propValue(properties, name, schema) {
-  if (!properties) return undefined;
-  if (properties[name]) return properties[name];
-  const id = schema?.[name]?.id;
-  return id ? properties[id] : undefined;
-}
-
-function getFileUrl(fileLike) {
-  if (!fileLike) return "";
-  if (typeof fileLike === "string") return /^https:\/\//i.test(fileLike) ? fileLike : "";
-  if (Array.isArray(fileLike)) {
-    for (const item of fileLike) {
-      const u = getFileUrl(item);
-      if (u) return u;
-    }
-    return "";
+  if (property.rollup) {
+    const r = property.rollup;
+    if (typeof r.number === "number") return String(r.number);
+    if (Array.isArray(r.array)) return r.array.map(textFromProperty).filter(Boolean).join("、");
+    if (r.date?.start) return r.date.start;
   }
-  if (fileLike.type === "file" && fileLike.file?.url) return fileLike.file.url;
-  if (fileLike.type === "external" && fileLike.external?.url) return fileLike.external.url;
-  if (fileLike.file?.url) return fileLike.file.url;
-  if (fileLike.external?.url) return fileLike.external.url;
-  if (fileLike.url && /^https:\/\//i.test(fileLike.url)) return fileLike.url;
   return "";
 }
 
-function imagePropertyUrl(prop) {
-  if (!prop) return "";
-  return getFileUrl(prop.files || prop.file || prop);
+function getFileUrl(value) {
+  if (!value) return "";
+  if (typeof value === "string") return /^https:\/\//i.test(value) ? value : "";
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      const found = getFileUrl(item);
+      if (found) return found;
+    }
+    return "";
+  }
+  if (value.type === "file" && value.file?.url) return value.file.url;
+  if (value.type === "external" && value.external?.url) return value.external.url;
+  if (value.file?.url) return value.file.url;
+  if (value.external?.url) return value.external.url;
+  if (typeof value.url === "string" && /^https:\/\//i.test(value.url)) return value.url;
+  return "";
 }
 
-function allowedNotionFileUrl(raw) {
+function imageFromProperty(property) {
+  if (!property) return "";
+
+  // Notion REST represents a Files property as { type: "files", files: [...] }.
+  // Some adapters expose a single File object instead; support both shapes.
+  if (Array.isArray(property.files)) return getFileUrl(property.files);
+  if (property.type === "files") return getFileUrl(property.files || []);
+  if (property.type === "file" || property.file || property.external) {
+    return getFileUrl(property.file || property.external || property);
+  }
+  return getFileUrl(property);
+}
+
+function allowedNotionFileUrl(value) {
   try {
-    const u = new URL(raw);
-    if (u.protocol !== "https:" || u.username || u.password) return false;
-    const host = u.hostname.toLowerCase();
-    return host === "amazonaws.com" ||
-      host.endsWith(".amazonaws.com") ||
-      host === "notion.so" ||
-      host.endsWith(".notion.so") ||
-      host === "notion-static.com" ||
-      host.endsWith(".notion-static.com");
+    const url = new URL(value);
+    if (url.protocol !== "https:" || url.username || url.password) return false;
+
+    const host = url.hostname.toLowerCase().replace(/^\[|\]$/g, "");
+    if (!host || host === "localhost" || host.endsWith(".localhost") ||
+        host.endsWith(".local") || host.endsWith(".internal") ||
+        host === "metadata.google.internal" || host === "metadata") return false;
+
+    // Notion 上传文件通常使用 AWS S3 / Notion 文件域名；
+    // Notion 的 external 图片块也可能使用其他公开 HTTPS 图片 CDN。
+    // 拒绝本机、私网、链路本地和保留 IPv4 地址，避免把图片代理变成内网代理。
+    const ipv4 = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+    if (ipv4) {
+      const octets = ipv4.slice(1).map(Number);
+      if (octets.some(n => n < 0 || n > 255)) return false;
+      const [x, y] = octets;
+      if (x === 0 || x === 10 || x === 127 || x >= 224 ||
+          (x === 100 && y >= 64 && y <= 127) ||
+          (x === 169 && y === 254) ||
+          (x === 172 && y >= 16 && y <= 31) ||
+          (x === 192 && (y === 0 || y === 168)) ||
+          (x === 198 && (y === 18 || y === 19 || y === 51)) ||
+          (x === 203 && y === 0)) return false;
+    }
+    if (host.includes(":")) return false; // 不代理 IPv6 字面量地址
+
+    return true;
   } catch {
     return false;
   }
 }
 
-function absoluteWorkerUrl(origin, path, id) {
-  return origin + path + encodeURIComponent(id);
+function imageEndpoint(origin, route, id) {
+  return origin + route + encodeURIComponent(id);
 }
 
-async function getDataSourceSchema(id, env) {
-  return notion("https://api.notion.com/v1/data_sources/" + encodeURIComponent(id), env);
-}
-
-async function queryDataSource(id, env, maxPages) {
-  const all = [];
+async function querySource(sourceId, env) {
+  const results = [];
   let cursor = null;
   let hasMore = true;
-  let count = 0;
-  while (hasMore && count < maxPages) {
+  let pages = 0;
+
+  while (hasMore && pages < CONFIG.maxDatabasePages) {
     const body = { page_size: 100 };
     if (cursor) body.start_cursor = cursor;
-    const result = await notion(
-      "https://api.notion.com/v1/data_sources/" + encodeURIComponent(id) + "/query",
+    const data = await notionRequest(
+      "https://api.notion.com/v1/data_sources/" + encodeURIComponent(sourceId) + "/query",
       env,
       { method: "POST", body: JSON.stringify(body) }
     );
-    all.push(...(result.results || []));
-    hasMore = Boolean(result.has_more && result.next_cursor);
-    cursor = result.next_cursor || null;
-    count++;
+    results.push(...(data.results || []));
+    hasMore = Boolean(data.has_more && data.next_cursor);
+    cursor = data.next_cursor || null;
+    pages++;
   }
-  return { pages: all, truncated: hasMore };
-}
-
-async function getQuotes(env, origin) {
-  const c = getConfig(env);
-  const schema = await getDataSourceSchema(c.quoteDataSource, env);
-  const result = await queryDataSource(c.quoteDataSource, env, CFG.maxQuotePages);
-  const items = [];
-
-  for (const page of result.pages) {
-    const props = page.properties || {};
-    const quote = readText(propValue(props, c.quote, schema.properties));
-    if (!quote.trim()) continue;
-
-    const imageUrl = imagePropertyUrl(propValue(props, c.image, schema.properties));
-    items.push({
-      id: page.id,
-      quote,
-      work: readText(propValue(props, c.work, schema.properties)) || readValue(propValue(props, c.work, schema.properties)),
-      role: readValue(propValue(props, c.role, schema.properties)),
-      image: imageUrl ? absoluteWorkerUrl(origin, "/public/image/", page.id) : "",
-      notionUrl: page.url || "",
-      createdTime: page.created_time || ""
-    });
-  }
-
-  return { items, truncated: result.truncated };
+  return { results, truncated: hasMore };
 }
 
 async function getPageTitle(pageId, env) {
-  const page = await notion("https://api.notion.com/v1/pages/" + encodeURIComponent(pageId), env);
+  const page = await notionRequest(
+    "https://api.notion.com/v1/pages/" + encodeURIComponent(pageId),
+    env
+  );
   for (const prop of Object.values(page.properties || {})) {
     if (prop?.type === "title" || Array.isArray(prop?.title)) {
-      const value = readText(prop);
-      if (value) return value;
+      const title = richText(prop.title || []);
+      if (title) return title;
     }
   }
   return "";
 }
 
+async function readProperty(property, env, titleCache) {
+  if (!property) return "";
+  const basic = textFromProperty(property);
+  if (basic) return basic;
+
+  if (Array.isArray(property.relation) && property.relation.length) {
+    const names = [];
+    for (const item of property.relation) {
+      if (!item?.id) continue;
+      if (!titleCache.has(item.id)) {
+        try {
+          titleCache.set(item.id, await getPageTitle(item.id, env));
+        } catch {
+          titleCache.set(item.id, "");
+        }
+      }
+      const name = titleCache.get(item.id);
+      if (name) names.push(name);
+    }
+    return names.join("、");
+  }
+  return "";
+}
+
+async function getQuotes(env, origin) {
+  const c = cfg(env);
+  const source = await resolveDataSource(c.quoteId, env, CONFIG.quoteSourceName);
+  const query = await querySource(source.id, env);
+  const items = [];
+  const titleCache = new Map();
+
+  for (const page of query.results) {
+    const props = page.properties || {};
+    const quote = await readProperty(propertyFrom(props, source.properties, c.quoteProperty), env, titleCache);
+    if (!quote.trim()) continue;
+
+    const work = await readProperty(propertyFrom(props, source.properties, c.workProperty), env, titleCache);
+    const role = await readProperty(propertyFrom(props, source.properties, c.roleProperty), env, titleCache);
+    const imageProperty = propertyFrom(props, source.properties, c.imageProperty);
+    const sourceImage = imageFromProperty(imageProperty);
+
+    items.push({
+      id: page.id,
+      quote,
+      work,
+      role,
+      image: sourceImage ? imageEndpoint(origin, "/public/image/", page.id) : "",
+      notionUrl: page.url || "",
+      createdTime: page.created_time || ""
+    });
+  }
+  return { items, truncated: query.truncated, sourceId: source.id };
+}
+
 async function getBlockChildren(blockId, env) {
-  const blocks = [];
+  const results = [];
   let cursor = null;
   let hasMore = true;
   let pages = 0;
-  while (hasMore && pages < CFG.maxBlockPages) {
-    const u = new URL("https://api.notion.com/v1/blocks/" + encodeURIComponent(blockId) + "/children");
-    u.searchParams.set("page_size", "100");
-    if (cursor) u.searchParams.set("start_cursor", cursor);
-    const data = await notion(u.toString(), env);
-    blocks.push(...(data.results || []));
+
+  while (hasMore && pages < CONFIG.maxBlockPages) {
+    const url = new URL("https://api.notion.com/v1/blocks/" + encodeURIComponent(blockId) + "/children");
+    url.searchParams.set("page_size", "100");
+    if (cursor) url.searchParams.set("start_cursor", cursor);
+    const data = await notionRequest(url.toString(), env);
+    results.push(...(data.results || []));
     hasMore = Boolean(data.has_more && data.next_cursor);
     cursor = data.next_cursor || null;
     pages++;
   }
-  return blocks;
+  return results;
 }
 
 async function collectImages(blocks, pageId, title, pageUrl, env, origin, depth = 0, output = []) {
   for (const block of blocks) {
     if (block.type === "image" && block.image) {
-      const raw = getFileUrl(block.image);
-      if (raw && allowedNotionFileUrl(raw)) {
+      const sourceUrl = getFileUrl(block.image);
+      if (sourceUrl && allowedNotionFileUrl(sourceUrl)) {
         output.push({
           id: block.id,
           pageId,
           title: title || "札记照片",
-          alt: textFromRich(block.image.caption || []),
-          image: absoluteWorkerUrl(origin, "/public/journal-image/", block.id),
+          alt: richText(block.image.caption || []),
+          image: imageEndpoint(origin, "/public/journal-image/", block.id),
           notionUrl: pageUrl || ""
         });
       }
     }
-    if (depth < CFG.maxNestedDepth && block.has_children) {
+
+    if (block.has_children && depth < CONFIG.maxBlockDepth) {
       const children = await getBlockChildren(block.id, env);
       await collectImages(children, pageId, title, pageUrl, env, origin, depth + 1, output);
     }
@@ -281,186 +411,410 @@ async function collectImages(blocks, pageId, title, pageUrl, env, origin, depth 
 }
 
 async function getJournalPhotos(env, origin) {
-  const c = getConfig(env);
-  const schema = await getDataSourceSchema(c.journalDataSource, env);
-  const result = await queryDataSource(c.journalDataSource, env, CFG.maxJournalPages);
+  const c = cfg(env);
+  const source = await resolveDataSource(c.journalId, env, CONFIG.journalSourceName);
+  const query = await querySource(source.id, env);
   const items = [];
   const titleCache = new Map();
 
-  for (const page of result.pages) {
+  for (const page of query.results) {
     const props = page.properties || {};
-    const entryTitle = readText(propValue(props, c.journalTitle, schema.properties));
-    const relation = propValue(props, c.journalRelation, schema.properties);
-    const relationIds = Array.isArray(relation?.relation)
-      ? relation.relation.map(x => x?.id).filter(Boolean)
-      : [];
-
+    const entryTitle = await readProperty(propertyFrom(props, source.properties, c.journalTitleProperty), env, titleCache);
+    const relation = propertyFrom(props, source.properties, c.journalRelationProperty);
     let displayTitle = entryTitle;
-    if (relationIds.length) {
-      const bookId = relationIds[0];
-      if (!titleCache.has(bookId)) {
-        try {
-          titleCache.set(bookId, await getPageTitle(bookId, env));
-        } catch {
-          titleCache.set(bookId, "");
+
+    if (Array.isArray(relation?.relation) && relation.relation.length) {
+      const bookId = relation.relation[0]?.id;
+      if (bookId) {
+        if (!titleCache.has(bookId)) {
+          try {
+            titleCache.set(bookId, await getPageTitle(bookId, env));
+          } catch {
+            titleCache.set(bookId, "");
+          }
         }
+        displayTitle = titleCache.get(bookId) || entryTitle;
       }
-      displayTitle = titleCache.get(bookId) || entryTitle;
     }
 
     const blocks = await getBlockChildren(page.id, env);
-    const found = await collectImages(blocks, page.id, displayTitle, page.url, env, origin);
-    items.push(...found);
+    const photos = await collectImages(blocks, page.id, displayTitle, page.url, env, origin);
+    items.push(...photos);
   }
 
-  return { items, truncated: result.truncated };
+  return { items, truncated: query.truncated, sourceId: source.id };
 }
 
-async function cacheJson(request, keySuffix, seconds, makeResponse) {
-  const cache = caches.default;
-  const key = new Request(new URL("/__anyee_cache/" + keySuffix, request.url), { method: "GET" });
-  const cached = await cache.match(key);
-  if (cached) return corsResponse(cached);
-  const fresh = await makeResponse();
-  if (fresh.ok) {
-    const clone = fresh.clone();
-    clone.headers.set("Cache-Control", "public, max-age=" + seconds);
-    await cache.put(key, clone);
+
+async function deepHealth(env, origin) {
+  const checks = {};
+  let quoteData = null;
+  let journalData = null;
+
+  try {
+    quoteData = await getQuotes(env, origin);
+    checks.quotes = {
+      ok: true,
+      count: quoteData.items.length,
+      imageCount: quoteData.items.filter(item => Boolean(item.image)).length,
+      dataSourceId: quoteData.sourceId,
+      truncated: quoteData.truncated
+    };
+  } catch (error) {
+    checks.quotes = {
+      ok: false,
+      message: error?.message || "影视台词数据源读取失败",
+      code: error?.code || "unknown",
+      upstreamStatus: error?.status || null
+    };
   }
-  return corsResponse(fresh);
+
+  try {
+    journalData = await getJournalPhotos(env, origin);
+    checks.journalPhotos = {
+      ok: true,
+      count: journalData.items.length,
+      imageCount: journalData.items.length,
+      dataSourceId: journalData.sourceId,
+      truncated: journalData.truncated
+    };
+  } catch (error) {
+    checks.journalPhotos = {
+      ok: false,
+      message: error?.message || "札记照片数据源读取失败",
+      code: error?.code || "unknown",
+      upstreamStatus: error?.status || null
+    };
+  }
+
+  checks.quoteImage = quoteData
+    ? await inspectImageSample(quoteData.items, "quote", env)
+    : { ok: false, checked: false, reason: "quote_feed_unavailable" };
+
+  checks.journalImage = journalData
+    ? await inspectImageSample(journalData.items, "journal", env)
+    : { ok: false, checked: false, reason: "journal_feed_unavailable" };
+
+  const ok = checks.quotes.ok && checks.journalPhotos.ok &&
+    checks.quoteImage.ok && checks.journalImage.ok;
+
+  return {
+    ok,
+    worker: "anyee-notion-widget",
+    notionTokenConfigured: Boolean(env.NOTION_TOKEN),
+    notionVersion: cfg(env).notionVersion,
+    checks
+  };
 }
 
-function imageMime(bytes, header) {
-  const b = new Uint8Array(bytes);
+function detectImageType(buffer, header, sourceUrl = "") {
+  const b = new Uint8Array(buffer);
   if (b.length >= 8 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return "image/png";
   if (b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "image/jpeg";
   if (b.length >= 6 && String.fromCharCode(...b.slice(0, 3)) === "GIF") return "image/gif";
   if (b.length >= 12 && String.fromCharCode(...b.slice(0, 4)) === "RIFF" && String.fromCharCode(...b.slice(8, 12)) === "WEBP") return "image/webp";
   if (b.length >= 12 && String.fromCharCode(...b.slice(4, 8)) === "ftyp") return "image/avif";
   const type = String(header || "").split(";")[0].trim().toLowerCase();
+  try {
+    const path = new URL(sourceUrl).pathname.toLowerCase();
+    if (/\.jpe?g$/.test(path)) return "image/jpeg";
+    if (/\.png$/.test(path)) return "image/png";
+    if (/\.webp$/.test(path)) return "image/webp";
+    if (/\.gif$/.test(path)) return "image/gif";
+    if (/\.avif$/.test(path)) return "image/avif";
+  } catch {}
   return ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"].includes(type) ? type : "";
 }
 
-async function serveImage(request, env, id, kind) {
-  const isJournal = kind === "journal";
-  const cacheKey = new Request(new URL("/__anyee_img/" + kind + "/" + id, request.url));
-  const cached = await caches.default.match(cacheKey);
-  if (cached) return corsResponse(cached);
+async function fetchPublicImage(sourceUrl) {
+  let target = new URL(sourceUrl);
+  for (let attempt = 0; attempt < 4; attempt++) {
+    if (!allowedNotionFileUrl(target.toString())) {
+      throw new Error("图片地址不是受支持的公开 HTTPS 地址。");
+    }
+    const response = await fetch(target.toString(), { redirect: "manual" });
+    if (response.status >= 300 && response.status < 400) {
+      const location = response.headers.get("Location");
+      if (!location) return response;
+      target = new URL(location, target);
+      continue;
+    }
+    return response;
+  }
+  throw new Error("图片服务器重定向次数过多。");
+}
 
-  let rawUrl = "";
-  if (isJournal) {
-    const block = await notion("https://api.notion.com/v1/blocks/" + encodeURIComponent(id), env);
-    if (block.type !== "image" || !block.image) return response({ error: "image_not_found" }, 404);
-    rawUrl = getFileUrl(block.image);
+async function getImageSourceUrl(id, env, kind) {
+  let sourceUrl = "";
+
+  if (kind === "journal") {
+    const block = await notionRequest(
+      "https://api.notion.com/v1/blocks/" + encodeURIComponent(id),
+      env
+    );
+    if (block.type !== "image" || !block.image) {
+      const error = new Error("札记图片块不存在，或该内容不是图片块。");
+      error.code = "journal_image_not_found";
+      error.status = 404;
+      throw error;
+    }
+    sourceUrl = getFileUrl(block.image);
   } else {
-    const c = getConfig(env);
-    const page = await notion("https://api.notion.com/v1/pages/" + encodeURIComponent(id), env);
-    const schema = await getDataSourceSchema(c.quoteDataSource, env);
-    rawUrl = imagePropertyUrl(propValue(page.properties || {}, c.image, schema.properties));
+    const c = cfg(env);
+    const page = await notionRequest(
+      "https://api.notion.com/v1/pages/" + encodeURIComponent(id),
+      env
+    );
+    const source = await resolveDataSource(c.quoteId, env, CONFIG.quoteSourceName);
+    const prop = propertyFrom(page.properties || {}, source.properties, c.imageProperty);
+    sourceUrl = imageFromProperty(prop);
   }
 
-  if (!rawUrl || !allowedNotionFileUrl(rawUrl)) return response({ error: "image_not_found", message: "Notion 中没有可用的图片文件，或图片来源不在允许范围内。" }, 404);
+  if (!sourceUrl || !allowedNotionFileUrl(sourceUrl)) {
+    const error = new Error("Notion 图片文件不存在，或图片地址不是安全的公开 HTTPS 地址。");
+    error.code = "image_file_unavailable";
+    error.status = 404;
+    throw error;
+  }
+  return sourceUrl;
+}
 
-  const upstream = await fetch(rawUrl, { redirect: "follow" });
-  if (!upstream.ok) return response({ error: "image_upstream_failed", upstreamStatus: upstream.status }, 502);
+async function fetchImageBytes(sourceUrl) {
+  const upstream = await fetchPublicImage(sourceUrl);
+  if (!upstream.ok) {
+    const error = new Error("图片源服务器返回 HTTP " + upstream.status);
+    error.code = "image_upstream_failed";
+    error.status = upstream.status;
+    throw error;
+  }
+
   const bytes = await upstream.arrayBuffer();
-  const mime = imageMime(bytes, upstream.headers.get("Content-Type"));
-  if (!mime) return response({ error: "unsupported_image_type" }, 415);
+  const type = detectImageType(bytes, upstream.headers.get("Content-Type"), sourceUrl);
+  if (!type) {
+    const error = new Error("图片源返回的内容不是支持的图片格式。");
+    error.code = "unsupported_image_type";
+    error.status = 415;
+    throw error;
+  }
+  return { bytes, type };
+}
 
-  const out = new Response(bytes, {
+async function inspectImageSample(items, kind, env) {
+  const candidate = (items || []).find(item => item?.id && item?.image);
+  if (!candidate) {
+    return {
+      ok: true,
+      checked: false,
+      reason: "no_image_records",
+      message: "数据源可读取，但当前没有可抽查的图片记录。"
+    };
+  }
+
+  try {
+    const sourceUrl = await getImageSourceUrl(candidate.id, env, kind);
+    const result = await fetchImageBytes(sourceUrl);
+    return {
+      ok: true,
+      checked: true,
+      contentType: result.type,
+      bytes: result.bytes.byteLength
+    };
+  } catch (error) {
+    return {
+      ok: false,
+      checked: true,
+      message: error?.message || "图片读取失败",
+      code: error?.code || "image_probe_failed",
+      upstreamStatus: error?.status || null
+    };
+  }
+}
+
+function workerCache() {
+  try {
+    return globalThis.caches && globalThis.caches.default
+      ? globalThis.caches.default
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+async function cacheMatch(key) {
+  const cache = workerCache();
+  if (!cache) return null;
+  try {
+    return await cache.match(key);
+  } catch {
+    // 缓存不可用时直接回源，不影响两个 API 的正常读取。
+    return null;
+  }
+}
+
+async function cachePut(key, response) {
+  const cache = workerCache();
+  if (!cache) return;
+  try {
+    await cache.put(key, response);
+  } catch {
+    // 缓存写入失败不应让图片或 JSON 接口失败。
+  }
+}
+
+async function proxyImage(request, env, id, kind) {
+  const key = new Request(new URL("/__anyee_image/" + kind + "/" + id, request.url));
+  const cached = await cacheMatch(key);
+  if (cached) return withCors(cached);
+
+  const sourceUrl = await getImageSourceUrl(id, env, kind);
+  const result = await fetchImageBytes(sourceUrl);
+
+  const response = new Response(result.bytes, {
     status: 200,
     headers: {
       ...CORS,
-      "Content-Type": mime,
-      "Cache-Control": "public, max-age=" + CFG.imageCacheSeconds,
+      "Content-Type": result.type,
+      "Cache-Control": "public, max-age=" + CONFIG.imageCacheSeconds,
       "X-Content-Type-Options": "nosniff"
     }
   });
-  await caches.default.put(cacheKey, out.clone());
-  return out;
+  await cachePut(key, response.clone());
+  return response;
 }
 
-function errorPayload(error, endpoint) {
-  return response({
+async function cachedJson(request, keyName, create) {
+  const key = new Request(new URL("/__anyee_json/" + keyName, request.url));
+  const cached = await cacheMatch(key);
+  if (cached) return withCors(cached);
+
+  const response = await create();
+  if (response.ok) {
+    const copy = response.clone();
+    copy.headers.set("Cache-Control", "public, max-age=" + CONFIG.jsonCacheSeconds);
+    await cachePut(key, copy);
+  }
+  return withCors(response);
+}
+
+function errorResponse(error, route) {
+  return json({
     ok: false,
-    error: endpoint + "_failed",
-    message: error?.message || "Worker request failed",
+    error: route + "_failed",
+    message: error?.message || "Worker 执行失败",
     upstreamStatus: error?.status || null,
     code: error?.code || "unknown",
     detail: error?.details?.message || ""
   }, 502);
 }
 
+async function handle(request, env) {
+  const url = new URL(request.url);
+
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+  if (request.method !== "GET" && request.method !== "HEAD") return json({ ok: false, error: "method_not_allowed" }, 405);
+
+  if (url.pathname === "/healthz") {
+    const c = cfg(env);
+    if (url.searchParams.get("deep") === "1") {
+      if (!env.NOTION_TOKEN) {
+        return json({
+          ok: false,
+          worker: "anyee-notion-widget",
+          notionTokenConfigured: false,
+          message: "请在 Cloudflare Worker Secrets 中配置 NOTION_TOKEN。"
+        }, 503);
+      }
+      const result = await deepHealth(env, url.origin);
+      return json(result, result.ok ? 200 : 503);
+    }
+    return json({
+      ok: true,
+      worker: "anyee-notion-widget",
+      notionTokenConfigured: Boolean(env.NOTION_TOKEN),
+      quoteDatabaseOrSourceConfigured: Boolean(c.quoteId),
+      journalDatabaseOrSourceConfigured: Boolean(c.journalId),
+      notionVersion: c.notionVersion,
+      deepCheck: "/healthz?deep=1",
+      endpoints: [
+        "/public/api/quotes",
+        "/public/api/journal-photos",
+        "/public/image/{pageId}",
+        "/public/journal-image/{blockId}"
+      ]
+    });
+  }
+
+  if (!env.NOTION_TOKEN) {
+    return json({ ok: false, error: "not_configured", message: "Cloudflare Worker 尚未配置 NOTION_TOKEN Secret。" }, 503);
+  }
+
+  if (url.pathname === "/public/api/quotes") {
+    try {
+      return await cachedJson(request, "quotes", async () => {
+        const data = await getQuotes(env, url.origin);
+        return json({
+          ok: true,
+          source: "notion",
+          dataSourceName: "台词𝑳𝒊𝒏𝒆𝒔",
+          count: data.items.length,
+          truncated: data.truncated,
+          resolvedDataSourceId: data.sourceId,
+          retrievedAt: new Date().toISOString(),
+          items: data.items
+        });
+      });
+    } catch (error) {
+      return errorResponse(error, "quotes");
+    }
+  }
+
+  if (url.pathname === "/public/api/journal-photos") {
+    try {
+      return await cachedJson(request, "journal-photos", async () => {
+        const data = await getJournalPhotos(env, url.origin);
+        return json({
+          ok: true,
+          source: "notion",
+          dataSourceName: "札记·𝑸𝒖𝒐𝒕𝒆",
+          count: data.items.length,
+          truncated: data.truncated,
+          resolvedDataSourceId: data.sourceId,
+          retrievedAt: new Date().toISOString(),
+          items: data.items
+        });
+      });
+    } catch (error) {
+      return errorResponse(error, "journal_photos");
+    }
+  }
+
+  const journalImage = url.pathname.match(/^\/public\/journal-image\/([0-9a-f-]{32,36})$/i);
+  if (journalImage) {
+    try {
+      return await proxyImage(request, env, journalImage[1], "journal");
+    } catch (error) {
+      return errorResponse(error, "journal_image");
+    }
+  }
+
+  const quoteImage = url.pathname.match(/^\/public\/image\/([0-9a-f-]{32,36})$/i);
+  if (quoteImage) {
+    try {
+      return await proxyImage(request, env, quoteImage[1], "quote");
+    } catch (error) {
+      return errorResponse(error, "quote_image");
+    }
+  }
+
+  return json({ ok: false, error: "not_found", path: url.pathname }, 404);
+}
+
 export default {
   async fetch(request, env) {
-    const url = new URL(request.url);
-    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
-    if (request.method !== "GET" && request.method !== "HEAD") {
-      return response({ error: "method_not_allowed" }, 405);
-    }
-
     try {
-      if (url.pathname === "/healthz") {
-        const c = getConfig(env);
-        return response({
-          ok: true,
-          worker: "anyee-notion-widget",
-          notionTokenConfigured: Boolean(env.NOTION_TOKEN),
-          quoteDataSourceConfigured: Boolean(c.quoteDataSource),
-          journalDataSourceConfigured: Boolean(c.journalDataSource),
-          notionVersion: c.notionVersion,
-          endpoints: [
-            "/public/api/quotes",
-            "/public/api/journal-photos",
-            "/public/image/{pageId}",
-            "/public/journal-image/{blockId}"
-          ]
-        });
-      }
-
-      if (!env.NOTION_TOKEN) {
-        return response({ ok: false, error: "not_configured", message: "请在 Cloudflare Worker Secrets 中配置 NOTION_TOKEN。" }, 503);
-      }
-
-      if (url.pathname === "/public/api/quotes") {
-        return await cacheJson(request, "quotes_v2", CFG.jsonCacheSeconds, async () => {
-          const data = await getQuotes(env, url.origin);
-          return response({
-            ok: true,
-            source: "notion",
-            dataSourceName: "台词𝑳𝒊𝒏𝒆𝒔",
-            count: data.items.length,
-            truncated: data.truncated,
-            retrievedAt: new Date().toISOString(),
-            items: data.items
-          }, 200);
-        }).catch(error => errorPayload(error, "quotes"));
-      }
-
-      if (url.pathname === "/public/api/journal-photos") {
-        return await cacheJson(request, "journal_photos_v2", CFG.jsonCacheSeconds, async () => {
-          const data = await getJournalPhotos(env, url.origin);
-          return response({
-            ok: true,
-            source: "notion",
-            dataSourceName: "札记·𝑸𝒖𝒐𝒕𝒆",
-            count: data.items.length,
-            truncated: data.truncated,
-            retrievedAt: new Date().toISOString(),
-            items: data.items
-          }, 200);
-        }).catch(error => errorPayload(error, "journal_photos"));
-      }
-
-      const journalMatch = url.pathname.match(/^\/public\/journal-image\/([0-9a-f-]{32,36})$/i);
-      if (journalMatch) return await serveImage(request, env, journalMatch[1], "journal").catch(error => errorPayload(error, "journal_image"));
-
-      const quoteMatch = url.pathname.match(/^\/public\/image\/([0-9a-f-]{32,36})$/i);
-      if (quoteMatch) return await serveImage(request, env, quoteMatch[1], "quote").catch(error => errorPayload(error, "quote_image"));
-
-      return response({ error: "not_found", path: url.pathname }, 404);
+      return await handle(request, env);
     } catch (error) {
-      return errorPayload(error, "worker");
+      return errorResponse(error, "worker");
     }
   }
 };
