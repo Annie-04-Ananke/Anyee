@@ -12,3 +12,7 @@ IMAGE_PROPERTY = "配图"
 
 # Required Cloudflare Worker Secret: NOTION_TOKEN.
 # Keep this token in Cloudflare Secrets only; never place it in widget.html or GitHub.
+# Notion 札记照片库
+JOURNAL_DATA_SOURCE_ID = "431481e6-bf6e-8099-bbab-000b2b9c87c5"
+JOURNAL_TITLE_PROPERTY = "名称"
+JOURNAL_BOOK_RELATION_PROPERTY = "🏰 阅读计划"
