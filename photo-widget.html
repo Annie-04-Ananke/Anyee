@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f4efe7">
 <title>Anyee · 札记照片</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Cormorant+Garamond:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--paper:#f3eee6;--ink:#594d42;--muted:#a4988a;--photo-width:720px;--photo-height:520px;--wrinkle:url("./assets/texture-wrinkled-paper.webp");--theme-panel:#f8f4ec;--theme-text:#594d42;--theme-accent:#a4988a}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -137,6 +140,8 @@ body{padding:7px}
           <option value="kai">楷体</option>
           <option value="sans">黑体 / 无衬线</option>
           <option value="georgia">Georgia</option>
+          <option value="cormorant">英文优雅体 · Cormorant Garamond</option>
+          <option value="handwriting">手写体 · Caveat</option>
           <option value="custom">已导入的自定义字体</option>
         </select>
       </label>
@@ -206,7 +211,7 @@ body{padding:7px}
   };
   function applyTheme(){const t=themes[themeSelect.value]||themes["morandi-oat"];root.style.setProperty("--theme-panel",t.panel);root.style.setProperty("--theme-text",t.text);root.style.setProperty("--theme-accent",t.accent);root.style.setProperty("--paper",t.paper);root.style.setProperty("--ink",t.text);root.style.setProperty("--back-color",t.panel);root.style.setProperty("--back-ink",t.text);}
   function applyNoteTypography(){
-    const families={serif:'Georgia,"Songti SC","Noto Serif SC",serif',song:'"Noto Serif SC","Songti SC",STSong,serif',kai:'KaiTi,"楷体",STKaiti,serif',sans:'Arial,"Noto Sans SC","Microsoft YaHei",sans-serif',georgia:'Georgia,serif',custom:'"AnyeeCustomNote",Georgia,"Songti SC",serif'};
+    const families={serif:'Georgia,"Songti SC","Noto Serif SC",serif',song:'"Noto Serif SC","Songti SC",STSong,serif',kai:'KaiTi,"楷体",STKaiti,serif',sans:'Arial,"Noto Sans SC","Microsoft YaHei",sans-serif',georgia:'Georgia,serif',cormorant:'"Cormorant Garamond",Georgia,"Songti SC","Noto Serif SC",serif',handwriting:'"Caveat","Comic Sans MS","Songti SC","Noto Serif SC",cursive',custom:'"AnyeeCustomNote",Georgia,"Songti SC",serif'};
     root.style.setProperty("--note-font-family",families[noteFont.value]||families.serif);
     root.style.setProperty("--note-font-size",Math.max(12,Math.min(40,Number(noteFontSize.value)||20))+"px");
   }
