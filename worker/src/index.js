@@ -221,7 +221,7 @@ async function handleImage(request, env, pageId) {
   }
 
   const cache = caches.default;
-  const cacheKey = new Request(new URL("/__image_cache_v2/" + pageId, request.url));
+  const cacheKey = new Request(new URL("/__image_cache_v3/" + pageId, request.url));
   const cached = await cache.match(cacheKey);
   if (cached) return cached;
 
@@ -308,7 +308,7 @@ export default {
           message: "请在 Cloudflare Worker 中配置 NOTION_TOKEN 和 NOTION_DATA_SOURCE_ID。"
         }, 503);
       }
-      const cacheKey = new Request(new URL("/__quotes_cache_v2", url.origin));
+      const cacheKey = new Request(new URL("/__quotes_cache_v3", url.origin));
       const cached = await caches.default.match(cacheKey);
       if (cached) return cached;
 
