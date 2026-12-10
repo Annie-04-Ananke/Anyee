@@ -21,8 +21,8 @@ const CONFIG = {
   imageProperty: "配图",
   journalTitleProperty: "名称",
   journalRelationProperty: "🏰 阅读计划",
-  quoteSourceName: "台词",
-  journalSourceName: "札记",
+  quoteSourceName: "台词𝑳𝒊𝒏𝒆𝒔",
+  journalSourceName: "𝑸𝒖𝒐𝒕𝒆",
   jsonCacheSeconds: 10,
   imageCacheSeconds: 180,
   maxDatabasePages: 30,
@@ -209,16 +209,28 @@ function allowedNotionFileUrl(value) {
   try {
     const url = new URL(value);
     if (url.protocol !== "https:" || url.username || url.password) return false;
-    const host = url.hostname.toLowerCase();
-    return host === "amazonaws.com" ||
-      host.endsWith(".amazonaws.com") ||
-      host === "notion.so" ||
-      host.endsWith(".notion.so") ||
-      host === "file.notion.so" ||
-      host === "notion-static.com" ||
-      host.endsWith(".notion-static.com") ||
-      host === "notionusercontent.com" ||
-      host.endsWith(".notionusercontent.com");
+
+    const host = url.hostname.toLowerCase().replace(/^\[|\]$/g, "");
+    if (!host || host === "localhost" || host.endsWith(".localhost") ||
+        host.endsWith(".local") || host.endsWith(".internal") ||
+        host === "metadata.google.internal" || host === "metadata") return false;
+
+    // Notion 上传文件通常使用 AWS S3 / Notion 文件域名；
+    // Notion 的 external 图片块也可能使用其他公开 HTTPS 图片 CDN。
+    // 拒绝本机、私网、链路本地和保留 IPv4 地址，避免把图片代理变成内网代理。
+    const ipv4 = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+    if (ipv4) {
+      const octets = ipv4.slice(1).map(Number);
+      if (octets.some(n => n < 0 || n > 255)) return false;
+      const [x, y] = octets;
+      if (x === 0 || x === 10 || x === 127 || x >= 224 ||
+          (x === 169 && y === 254) ||
+          (x === 172 && y >= 16 && y <= 31) ||
+          (x === 192 && y === 168)) return false;
+    }
+    if (host.includes(":")) return false; // 不代理 IPv6 字面量地址
+
+    return true;
   } catch {
     return false;
   }
@@ -396,7 +408,55 @@ async function getJournalPhotos(env, origin) {
   return { items, truncated: query.truncated, sourceId: source.id };
 }
 
-function detectImageType(buffer, header) {
+
+async function deepHealth(env, origin) {
+  const checks = {};
+  try {
+    const data = await getQuotes(env, origin);
+    checks.quotes = {
+      ok: true,
+      count: data.items.length,
+      imageCount: data.items.filter(item => Boolean(item.image)).length,
+      dataSourceId: data.sourceId
+    };
+  } catch (error) {
+    checks.quotes = {
+      ok: false,
+      message: error?.message || "影视台词数据源读取失败",
+      code: error?.code || "unknown",
+      upstreamStatus: error?.status || null
+    };
+  }
+
+  try {
+    const data = await getJournalPhotos(env, origin);
+    checks.journalPhotos = {
+      ok: true,
+      count: data.items.length,
+      imageCount: data.items.length,
+      dataSourceId: data.sourceId,
+      truncated: data.truncated
+    };
+  } catch (error) {
+    checks.journalPhotos = {
+      ok: false,
+      message: error?.message || "札记照片数据源读取失败",
+      code: error?.code || "unknown",
+      upstreamStatus: error?.status || null
+    };
+  }
+
+  const ok = checks.quotes.ok && checks.journalPhotos.ok;
+  return {
+    ok,
+    worker: "anyee-notion-widget",
+    notionTokenConfigured: Boolean(env.NOTION_TOKEN),
+    notionVersion: cfg(env).notionVersion,
+    checks
+  };
+}
+
+function detectImageType(buffer, header, sourceUrl = "") {
   const b = new Uint8Array(buffer);
   if (b.length >= 8 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return "image/png";
   if (b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "image/jpeg";
@@ -404,7 +464,33 @@ function detectImageType(buffer, header) {
   if (b.length >= 12 && String.fromCharCode(...b.slice(0, 4)) === "RIFF" && String.fromCharCode(...b.slice(8, 12)) === "WEBP") return "image/webp";
   if (b.length >= 12 && String.fromCharCode(...b.slice(4, 8)) === "ftyp") return "image/avif";
   const type = String(header || "").split(";")[0].trim().toLowerCase();
+  try {
+    const path = new URL(sourceUrl).pathname.toLowerCase();
+    if (/\.jpe?g$/.test(path)) return "image/jpeg";
+    if (/\.png$/.test(path)) return "image/png";
+    if (/\.webp$/.test(path)) return "image/webp";
+    if (/\.gif$/.test(path)) return "image/gif";
+    if (/\.avif$/.test(path)) return "image/avif";
+  } catch {}
   return ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"].includes(type) ? type : "";
+}
+
+async function fetchPublicImage(sourceUrl) {
+  let target = new URL(sourceUrl);
+  for (let attempt = 0; attempt < 4; attempt++) {
+    if (!allowedNotionFileUrl(target.toString())) {
+      throw new Error("图片地址不是受支持的公开 HTTPS 地址。");
+    }
+    const response = await fetch(target.toString(), { redirect: "manual" });
+    if (response.status >= 300 && response.status < 400) {
+      const location = response.headers.get("Location");
+      if (!location) return response;
+      target = new URL(location, target);
+      continue;
+    }
+    return response;
+  }
+  throw new Error("图片服务器重定向次数过多。");
 }
 
 async function proxyImage(request, env, id, kind) {
@@ -430,13 +516,13 @@ async function proxyImage(request, env, id, kind) {
     return json({ ok: false, error: "image_file_unavailable", message: "Notion 图片文件不存在，或图片地址不是受支持的 Notion 文件地址。" }, 404);
   }
 
-  const upstream = await fetch(sourceUrl, { redirect: "follow" });
+  const upstream = await fetchPublicImage(sourceUrl);
   if (!upstream.ok) {
     return json({ ok: false, error: "image_upstream_failed", upstreamStatus: upstream.status }, 502);
   }
 
   const bytes = await upstream.arrayBuffer();
-  const type = detectImageType(bytes, upstream.headers.get("Content-Type"));
+  const type = detectImageType(bytes, upstream.headers.get("Content-Type"), sourceUrl);
   if (!type) return json({ ok: false, error: "unsupported_image_type" }, 415);
 
   const response = new Response(bytes, {
@@ -485,6 +571,18 @@ async function handle(request, env) {
 
   if (url.pathname === "/healthz") {
     const c = cfg(env);
+    if (url.searchParams.get("deep") === "1") {
+      if (!env.NOTION_TOKEN) {
+        return json({
+          ok: false,
+          worker: "anyee-notion-widget",
+          notionTokenConfigured: false,
+          message: "请在 Cloudflare Worker Secrets 中配置 NOTION_TOKEN。"
+        }, 503);
+      }
+      const result = await deepHealth(env, url.origin);
+      return json(result, result.ok ? 200 : 503);
+    }
     return json({
       ok: true,
       worker: "anyee-notion-widget",
@@ -492,6 +590,7 @@ async function handle(request, env) {
       quoteDatabaseOrSourceConfigured: Boolean(c.quoteId),
       journalDatabaseOrSourceConfigured: Boolean(c.journalId),
       notionVersion: c.notionVersion,
+      deepCheck: "/healthz?deep=1",
       endpoints: [
         "/public/api/quotes",
         "/public/api/journal-photos",
