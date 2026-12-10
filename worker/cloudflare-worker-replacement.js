@@ -5,6 +5,7 @@
  * Required Cloudflare Secret: NOTION_TOKEN
  * Optional vars are defined in worker/wrangler.toml.
  *
+ * Uses the stable Notion 2025-09-03 data-source API.
  * Supports both database_id and data_source_id in the configured IDs:
  * - First tries GET /v1/data_sources/{id}
  * - If that is not a data source, resolves GET /v1/databases/{id}
@@ -12,7 +13,7 @@
  */
 
 const CONFIG = {
-  notionVersion: "2026-03-11",
+  notionVersion: "2025-09-03",
   quoteDatabaseOrSourceId: "27f481e6-bf6e-8104-89c7-000b77108455",
   journalDatabaseOrSourceId: "431481e6-bf6e-8099-bbab-000b2b9c87c5",
   quoteProperty: "句子",
@@ -32,8 +33,9 @@ const CONFIG = {
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Private-Network": "true",
   "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS",
-  "Access-Control-Allow-Headers": "Accept, Content-Type, Origin",
+  "Access-Control-Allow-Headers": "Accept, Content-Type, Origin, X-Requested-With, Cache-Control, Pragma",
   "Access-Control-Expose-Headers": "Content-Type, Cache-Control, X-Content-Type-Options",
   "Access-Control-Max-Age": "86400",
   "Cross-Origin-Resource-Policy": "cross-origin",
@@ -60,7 +62,7 @@ function withCors(response) {
 
 function cfg(env) {
   return {
-    notionVersion: env.NOTION_VERSION || CONFIG.notionVersion,
+    notionVersion: CONFIG.notionVersion,
     quoteId: env.NOTION_DATA_SOURCE_ID || CONFIG.quoteDatabaseOrSourceId,
     journalId: env.JOURNAL_DATA_SOURCE_ID || CONFIG.journalDatabaseOrSourceId,
     quoteProperty: env.QUOTE_PROPERTY || CONFIG.quoteProperty,
@@ -359,7 +361,9 @@ async function getQuotes(env, origin) {
       quote,
       work,
       role,
-      image: sourceImage ? imageEndpoint(origin, "/public/image/", page.id) : "",
+      image: sourceImage && allowedNotionFileUrl(sourceImage)
+        ? imageEndpoint(origin, "/public/image/", page.id)
+        : "",
       notionUrl: page.url || "",
       createdTime: page.created_time || ""
     });
@@ -689,8 +693,15 @@ async function cachedJson(request, keyName, create) {
 
   const response = await create();
   if (response.ok) {
-    const copy = response.clone();
-    copy.headers.set("Cache-Control", "public, max-age=" + CONFIG.jsonCacheSeconds);
+    // Build a fresh Response rather than mutating cloned response headers;
+    // this avoids immutable-header failures on some Workers runtimes.
+    const headers = new Headers(response.headers);
+    headers.set("Cache-Control", "public, max-age=" + CONFIG.jsonCacheSeconds);
+    const copy = new Response(response.clone().body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers
+    });
     await cachePut(key, copy);
   }
   return withCors(response);
@@ -710,10 +721,16 @@ function errorResponse(error, route) {
 async function handle(request, env) {
   const url = new URL(request.url);
 
-  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+  if (request.method === "OPTIONS") {
+    const headers = new Headers(CORS);
+    const requestedHeaders = request.headers.get("Access-Control-Request-Headers");
+    if (requestedHeaders) headers.set("Access-Control-Allow-Headers", requestedHeaders);
+    headers.set("Content-Length", "0");
+    return new Response(null, { status: 204, headers });
+  }
   if (request.method !== "GET" && request.method !== "HEAD") return json({ ok: false, error: "method_not_allowed" }, 405);
 
-  if (url.pathname === "/healthz") {
+  if (url.pathname === "/healthz" || url.pathname === "/health") {
     const c = cfg(env);
     if (url.searchParams.get("deep") === "1") {
       if (!env.NOTION_TOKEN) {
