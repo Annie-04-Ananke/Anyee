@@ -18,7 +18,7 @@
 html,body{margin:0;min-height:100%;background:transparent;color:var(--ink);font-family:Georgia,"Songti SC","Noto Serif SC",serif}
 body{padding:8px}
 .widget{position:relative;width:100%;max-width:var(--display-width,980px);margin:0 auto;padding:12px 13px 10px;border:1px solid color-mix(in srgb,var(--surface-color),var(--ink) 18%);border-radius:14px;background-color:var(--surface-color);background-image:var(--texture-image);background-size:cover;background-position:center;background-repeat:no-repeat;box-shadow:0 4px 16px rgba(42,35,26,.045);overflow:visible}
-.widget.layout-poster{max-width:var(--display-width,1100px)}
+.widget.layout-poster,.widget.layout-poster2{max-width:var(--display-width,1100px)}
 .top{position:relative;display:flex;align-items:center;justify-content:flex-start!important;width:100%;min-height:25px;margin-bottom:8px;z-index:30}.settings-menu{margin-left:0}
 .settings-menu{position:relative}
 .brand-mark{display:flex;align-items:center;gap:5px;cursor:pointer;list-style:none;font:italic 16px/1 Georgia,serif;letter-spacing:.6px;color:var(--muted);padding:4px 7px;border-radius:14px;user-select:none}
@@ -81,6 +81,9 @@ body{padding:8px}
 .widget.layout-poster{max-width:var(--display-width,1100px);padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
 .widget.layout-poster .top{margin-bottom:5px}
 .widget.layout-poster .brand-mark{color:#8c857b}
+.widget.layout-poster2{max-width:var(--display-width,1100px);padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.widget.layout-poster2 .top{margin-bottom:5px}
+.widget.layout-poster2 .brand-mark{color:#8c857b}
 .widget.texture-paper{--texture-image:url("./assets/texture-wrinkled-paper.webp")}
 .widget.texture-kraft{--texture-image:url("./assets/texture-vintage-parchment.webp")}
 .widget.texture-linen{--texture-image:repeating-linear-gradient(0deg,rgba(70,65,57,.09) 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,rgba(255,255,255,.3) 0 1px,transparent 1px 4px),linear-gradient(135deg,rgba(255,255,255,.18),rgba(50,45,40,.05))}
@@ -90,7 +93,12 @@ body{padding:8px}
   .widget{padding:9px;border-radius:12px}
   .card-mode{padding:18px 15px;height:var(--display-height,210px);min-height:145px}
   .quote{font-size:var(--card-quote-size,19px);line-height:1.7}
-  .poster-mode{height:var(--display-height,360px);min-height:150px}
+  .poster-mode,.poster2-mode{height:var(--display-height,360px);min-height:150px}
+  .poster2-copy{padding:25px 22px 72px}
+  .poster2-kicker{font-size:8px;letter-spacing:2.5px;margin-bottom:18px}
+  .poster2-title{font-size:clamp(24px,7vw,36px);margin-bottom:18px}
+  .poster2-quote{max-width:82%;font-size:var(--poster-quote-size,16px);line-height:1.85;letter-spacing:.07em}
+  .poster2-footer{right:13px;bottom:10px;gap:8px;font-size:9px}
   .poster-copy{width:78%;padding:20px 17px 76px}
   .poster-kicker{font-size:8px;letter-spacing:2px;margin-bottom:10px}
   .poster-title{font-size:clamp(22px,7vw,32px);margin-bottom:12px}
@@ -350,9 +358,10 @@ body{padding:8px}
     return /^#[0-9a-fA-F]{6}$/.test(value || "") ? value : fallback;
   }
   function applyAppearance() {
-    root.classList.remove("layout-poster","texture-paper","texture-kraft","texture-linen","texture-plain");
+    root.classList.remove("layout-poster","layout-poster2","texture-paper","texture-kraft","texture-linen","texture-plain");
     root.classList.add("texture-" + texture);
     if (layout === "poster") root.classList.add("layout-poster");
+    if (layout === "poster2") root.classList.add("layout-poster2");
     root.style.setProperty("--surface-color", backgroundColor.value);
     root.style.setProperty("--ink", textColor.value);
     root.style.setProperty("--poster-ink", posterTextColor.value);
