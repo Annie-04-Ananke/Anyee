@@ -66,7 +66,7 @@ body{padding:7px}
 .handout-note{position:absolute;z-index:2;left:49%;top:12%;width:41%;height:76%;padding:8% 4%;display:flex;align-items:center;justify-content:center;text-align:center;background-color:var(--theme-panel);background-image:linear-gradient(rgba(255,255,255,.48),rgba(255,255,255,.48)),var(--wrinkle);background-size:auto,cover;background-position:center;border:1px solid rgba(255,255,255,.82);border-radius:14px;box-shadow:0 7px 19px rgba(64,52,39,.13);transform:translateX(-20%) rotate(3deg);transition:transform .68s cubic-bezier(.2,.72,.18,1);overflow:hidden}
 .handout-scene.caption-open .handout-note{transform:translateX(0) rotate(3deg)}
 .note-decorative{display:none}
-.note-actual{position:absolute;inset:10% 8%;overflow:auto;display:flex;align-items:center;justify-content:center;opacity:0;transform:translateX(22px);transition:opacity .28s .24s,transform .48s .12s;font:clamp(13px,1.8vw,20px)/1.9 Georgia,"Songti SC","Noto Serif SC",serif;letter-spacing:.035em;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--theme-text)}
+.note-actual{position:absolute;inset:10% 8%;overflow:auto;display:flex;align-items:center;justify-content:center;opacity:0;transform:translateX(22px);transition:opacity .28s .24s,transform .48s .12s;font-family:var(--note-font-family,Georgia,"Songti SC","Noto Serif SC",serif);font-size:var(--note-font-size,20px);line-height:1.9;letter-spacing:.035em;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--theme-text)}
 .caption-open .note-actual{opacity:1;transform:translateX(0)}
 .handout-polaroid{position:absolute;z-index:3;left:10%;top:7%;width:65%;height:82%;padding:12px 12px 58px;background:linear-gradient(145deg,#fffefa,#f2ede4);border:1px solid rgba(255,255,255,.96);border-radius:4px;box-shadow:0 14px 28px rgba(58,47,35,.2);transform:rotate(-5deg);cursor:pointer;transition:left .68s cubic-bezier(.2,.72,.18,1),width .68s cubic-bezier(.2,.72,.18,1),transform .68s;outline:none}
 .handout-polaroid:hover{transform:translateY(-2px) rotate(-5deg)}
@@ -128,6 +128,23 @@ body{padding:7px}
         <span>侧滑札记背景</span>
         <span><input id="removeHandoutBackground" type="checkbox"> 去掉背景图</span>
       </label>
+      <label class="setting wide" id="noteFontSetting">札记字体
+        <select id="noteFont">
+          <option value="serif">宋体 / 衬线</option>
+          <option value="song">思源宋体风格</option>
+          <option value="kai">楷体</option>
+          <option value="sans">黑体 / 无衬线</option>
+          <option value="georgia">Georgia</option>
+          <option value="custom">已导入的自定义字体</option>
+        </select>
+      </label>
+      <label class="setting" id="noteFontSizeSetting">札记字号（px）
+        <input id="noteFontSize" type="number" min="12" max="40" step="1" value="20">
+      </label>
+      <label class="setting" id="customFontSetting">导入自定义字体
+        <input id="customFontFile" type="file" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2">
+      </label>
+      <div class="setting wide" id="customFontStatus" aria-live="polite">支持 TTF、OTF、WOFF、WOFF2；字体仅保存在当前浏览器中。</div>
       <label class="setting">宽度（px）<input id="width" type="number" min="180" max="1200" step="10" value="720"></label>
       <label class="setting">高度（px）<input id="height" type="number" min="160" max="900" step="10" value="520"></label>
       <label class="setting wide">主题配色<select id="theme"><optgroup label="莫兰迪色系"><option value="morandi-sage">雾松灰绿</option><option value="morandi-rose">灰调豆沙</option><option value="morandi-oat">燕麦奶茶</option><option value="morandi-blue">雾霾蓝</option><option value="morandi-lilac">藕粉灰紫</option><option value="morandi-stone">岩灰米褐</option></optgroup><optgroup label="洛可可色系"><option value="rococo-pearl">珍珠粉晶</option><option value="rococo-champagne">香槟奶油</option><option value="rococo-lavender">薰衣草雾</option><option value="rococo-mint">薄荷青瓷</option><option value="rococo-rose">蔷薇玫瑰</option><option value="rococo-sky">天青贝母</option></optgroup></select></label>
@@ -150,6 +167,7 @@ body{padding:7px}
   const widthInput=document.getElementById("width"),heightInput=document.getElementById("height"),count=document.getElementById("count"),themeSelect=document.getElementById("theme");
   const handoutNext=document.getElementById("handoutNext"),dots=document.getElementById("handoutDots"),footer=document.getElementById("handoutFooter");
   const handoutBackgroundSetting=document.getElementById("handoutBackgroundSetting"),removeHandoutBackground=document.getElementById("removeHandoutBackground");
+  const noteFont=document.getElementById("noteFont"),noteFontSize=document.getElementById("noteFontSize"),customFontFile=document.getElementById("customFontFile"),customFontStatus=document.getElementById("customFontStatus");
   const WORKER="https://anyee-notion-widget.2070482654.workers.dev";
   let items=[],index=0,flipped=false,activeDay="";
   const params=new URLSearchParams(location.search),slot=params.get("slot")||"reading-notes";
@@ -185,9 +203,14 @@ body{padding:7px}
     "rococo-sky":{panel:"#E1EDF2",text:"#587181",accent:"#91AFBF",paper:"#EDF5F8"}
   };
   function applyTheme(){const t=themes[themeSelect.value]||themes["morandi-oat"];root.style.setProperty("--theme-panel",t.panel);root.style.setProperty("--theme-text",t.text);root.style.setProperty("--theme-accent",t.accent);root.style.setProperty("--paper",t.paper);root.style.setProperty("--ink",t.text);root.style.setProperty("--back-color",t.panel);root.style.setProperty("--back-ink",t.text);}
+  function applyNoteTypography(){
+    const families={serif:'Georgia,"Songti SC","Noto Serif SC",serif',song:'"Noto Serif SC","Songti SC",STSong,serif',kai:'KaiTi,"楷体",STKaiti,serif',sans:'Arial,"Noto Sans SC","Microsoft YaHei",sans-serif',georgia:'Georgia,serif',custom:'"AnyeeCustomNote",Georgia,"Songti SC",serif'};
+    root.style.setProperty("--note-font-family",families[noteFont.value]||families.serif);
+    root.style.setProperty("--note-font-size",Math.max(12,Math.min(40,Number(noteFontSize.value)||20))+"px");
+  }
   function applySettings(){
     const w=Math.max(180,Math.min(1200,Number(widthInput.value)||720)),h=Math.max(160,Math.min(900,Number(heightInput.value)||520));
-    root.style.setProperty("--photo-width",w+"px");root.style.setProperty("--photo-height",h+"px");applyTheme();
+    root.style.setProperty("--photo-width",w+"px");root.style.setProperty("--photo-height",h+"px");applyTheme();applyNoteTypography();
     root.classList.toggle("pure",mode.value==="pure");root.classList.toggle("paper",mode.value==="paper");root.classList.toggle("handout",mode.value==="handout");
     handoutBackgroundSetting.classList.toggle("visible",mode.value==="handout");
     root.classList.toggle("handout-no-bg",mode.value==="handout"&&removeHandoutBackground.checked);
@@ -229,12 +252,18 @@ body{padding:7px}
   handoutNext.addEventListener("click",()=>move(1));
   mode.addEventListener("change",()=>{applySettings();if(items.length)render()});
   removeHandoutBackground.addEventListener("change",()=>{try{localStorage.setItem("anyee-photo-handout-no-bg",String(removeHandoutBackground.checked))}catch(e){}applySettings()});
+  noteFont.addEventListener("change",()=>{try{localStorage.setItem("anyee-photo-note-font",noteFont.value)}catch(e){}applyNoteTypography()});
+  noteFontSize.addEventListener("change",()=>{noteFontSize.value=String(Math.max(12,Math.min(40,Number(noteFontSize.value)||20)));try{localStorage.setItem("anyee-photo-note-font-size",noteFontSize.value)}catch(e){}applyNoteTypography()});
+  const fontDbPromise=new Promise((resolve,reject)=>{if(!("indexedDB" in window)){reject(new Error("当前浏览器不支持本地字体存储"));return}const req=indexedDB.open("AnyeePhotoWidget",1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains("fonts"))req.result.createObjectStore("fonts")};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error("字体存储初始化失败"))});
+  async function saveCustomFont(file){const db=await fontDbPromise,buffer=await file.arrayBuffer();await new Promise((resolve,reject)=>{const tx=db.transaction("fonts","readwrite");tx.objectStore("fonts").put({buffer,type:file.type||"font/woff2",name:file.name},"note-font");tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error("字体保存失败"))});}
+  async function restoreCustomFont(){try{const db=await fontDbPromise,record=await new Promise((resolve,reject)=>{const req=db.transaction("fonts","readonly").objectStore("fonts").get("note-font");req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});if(!record)return false;const blob=new Blob([record.buffer],{type:record.type}),url=URL.createObjectURL(blob),face=new FontFace("AnyeeCustomNote",'url("'+url+'")');await face.load();document.fonts.add(face);customFontStatus.textContent="已载入自定义字体："+record.name;return true}catch(e){customFontStatus.textContent="尚未导入自定义字体。";return false}}
+  customFontFile.addEventListener("change",async()=>{const file=customFontFile.files&&customFontFile.files[0];if(!file)return;try{customFontStatus.textContent="正在导入字体……";await saveCustomFont(file);await restoreCustomFont();noteFont.value="custom";localStorage.setItem("anyee-photo-note-font","custom");applyNoteTypography();customFontStatus.textContent="已导入并保存："+file.name+"（仅此浏览器可用）"}catch(e){customFontStatus.textContent="字体导入失败："+(e.message||"请更换字体文件") }});
   themeSelect.addEventListener("change",()=>{try{localStorage.setItem("anyee-photo-theme",themeSelect.value)}catch(e){}applyTheme();if(items.length&&mode.value==="handout")render()});
   widthInput.addEventListener("change",applySettings);heightInput.addEventListener("change",applySettings);
   document.addEventListener("click",e=>{if(!settings.hidden&&!settings.contains(e.target)&&e.target!==brand)settings.hidden=true});
-  try{mode.value=localStorage.getItem("anyee-photo-mode")||"paper";widthInput.value=localStorage.getItem("anyee-photo-width")||"720";heightInput.value=localStorage.getItem("anyee-photo-height")||"520";themeSelect.value=localStorage.getItem("anyee-photo-theme")||"morandi-oat";removeHandoutBackground.checked=localStorage.getItem("anyee-photo-handout-no-bg")==="true"}catch(e){}
+  try{mode.value=localStorage.getItem("anyee-photo-mode")||"paper";widthInput.value=localStorage.getItem("anyee-photo-width")||"720";heightInput.value=localStorage.getItem("anyee-photo-height")||"520";themeSelect.value=localStorage.getItem("anyee-photo-theme")||"morandi-oat";removeHandoutBackground.checked=localStorage.getItem("anyee-photo-handout-no-bg")==="true";noteFont.value=localStorage.getItem("anyee-photo-note-font")||"serif";noteFontSize.value=localStorage.getItem("anyee-photo-note-font-size")||"20"}catch(e){}
   [mode,widthInput,heightInput].forEach(el=>el.addEventListener("change",()=>{try{localStorage.setItem("anyee-photo-"+(el===mode?"mode":el===widthInput?"width":"height"),el.value)}catch(e){}}));
-  applySettings();
+  applySettings();restoreCustomFont();
   fetch(WORKER+"/public/api/journal-photos?slot="+encodeURIComponent(slot),{cache:"no-store",headers:{"Accept":"application/json"}}).then(r=>{if(!r.ok)throw new Error("照片数据暂不可用（"+r.status+"）");return r.json()}).then(data=>{
     if(!data.ok)throw new Error(data.message||"照片同步尚未完成");
     items=Array.isArray(data.items)?data.items:[];
