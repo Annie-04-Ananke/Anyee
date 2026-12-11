@@ -72,16 +72,7 @@ body.theme-dark{--paper:#232720;--ink:#eee9df;--muted:#aaa398;--line:#44483f;bac
         <div class="setting-block"><h3>配色方案</h3><div id="colors" class="color-row"></div><p class="setting-hint">莫兰迪 · 马卡龙 · 复古 · 极简 · 自定义</p></div>
         <div class="setting-block"><label for="font">字体选择</label><div class="font-select-row"><select id="font"><option value="serif">思源宋体 / 衬线体</option><option value="huiwen">汇文明朝体</option><option value="dongguan">上图东观体</option><option value="hand">手写体</option><option value="jinghua">京华老宋体</option><option value="sans">现代黑体 / 无衬线</option><option value="mono">打字机字体</option></select><button class="font-preview" type="button" id="fontManageShortcut" title="上传字体">Aa</button></div><p class="setting-hint">新字体优先调用设备已安装字体；若设备未安装，可在「样式」中上传对应字体文件。</p></div>
         <div class="setting-block"><label>卡片比例</label><div class="ratio-options" id="ratioOptions"><button class="ratio-chip active" data-ratio="3:4" type="button">3:4</button><button class="ratio-chip" data-ratio="4:5" type="button">4:5</button><button class="ratio-chip" data-ratio="1:1" type="button">1:1</button><button class="ratio-chip" data-ratio="4:3" type="button">4:3</button><button class="ratio-chip" data-ratio="16:9" type="button">16:9</button><button class="ratio-chip" data-ratio="custom" type="button">自定义</button></div><div class="custom-size hidden" id="customSizeFields"><input id="customWidth" type="number" min="240" max="2400" value="900" aria-label="自定义宽度"><span>×</span><input id="customHeight" type="number" min="240" max="3200" value="1200" aria-label="自定义高度"></div><select id="ratio" class="sr-only" aria-label="画布比例"><option value="3:4">3:4</option><option value="4:5">4:5</option><option value="1:1">1:1</option><option value="4:3">4:3</option><option value="16:9">16:9</option><option value="9:16">9:16</option><option value="custom">自定义</option></select></div>
-        <div class="setting-block hidden" id="classicPaperTemplateSettings">
- <div class="setting-heading-row"><h3>复古文学纸页 · 专属设置</h3><span>只作用于本系列</span></div>
- <p class="setting-hint">上方六个模板分别对应六种纸张材质。这里调整的是整组模板的配色与字体，不会改变纸张纹理。</p>
- <div class="setting-block" style="padding:12px 0 0">
-  <div class="setting-heading-row"><h3>本系列配色方案</h3><span>纸张纹理保持不变</span></div>
-  <div id="classicPaperColorways" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"></div>
-  <p class="setting-hint">更换配色只改变纸张色调、文字墨色和细线颜色，原有纤维、颗粒、划痕及斑驳肌理都会保留。</p>
- </div>
- <div class="setting-block" style="padding:12px 0 0"><p class="setting-hint">本系列与其他全部系列共用上方「字体选择」。在任意系列切换字体，都会同步应用到当前卡片；也可在「样式」中上传自定义字体。</p></div>
-</div><div class="setting-block"><div class="setting-heading-row"><h3>更多设置</h3><span>控制卡片显示内容</span></div><div id="fieldChecks" class="field-toggles"></div></div>
+        <div class="setting-block"><div class="setting-heading-row"><h3>更多设置</h3><span>控制卡片显示内容</span></div><div id="fieldChecks" class="field-toggles"></div></div>
       </section>
       <section class="editor-page" id="page-content">
         <div class="setting-block"><h3>摘录内容</h3><div class="field"><label for="quote">摘录 / 台词正文</label><textarea id="quote">如果爱一个人，那就爱整个的他，实事求是地照他本来的面目去爱他，而不是脱离实际希望他变成你想要的样子。</textarea></div><div class="field"><label for="thought">个人感想</label><textarea id="thought" placeholder="写下此刻的感受（选填）"></textarea></div></div>
@@ -118,7 +109,6 @@ body.theme-dark{--paper:#232720;--ink:#eee9df;--muted:#aaa398;--line:#44483f;bac
 <div class="modal-backdrop hidden" id="worksDialog"><section class="works-modal" role="dialog" aria-modal="true" aria-labelledby="worksTitle"><div class="modal-head"><div><span class="rail-kicker">YOUR COLLECTION</span><h2 id="worksTitle">我的作品</h2></div><button id="closeWorks" class="icon-button" type="button" aria-label="关闭">×</button></div><div id="savedWorksList" class="saved-works-list"></div></section></div>
 <script>
 const series=[
- {id:'cat',kind:'book',name:'猫猫',count:6,desc:'一只猫，陪你读完这一段',sub:'清新、可爱与一点陪伴',variants:['清新风','手账风','场景风','野餐风','几何风','波普风']},
  {id:'mood',kind:'book',name:'氛围',count:9,desc:'山、海、黄昏和空旷',sub:'自然摄影与文学留白',variants:['暗调森林','雾林手写','蓝紫花影','海岸拍立得','粉色手记','山景留白','绿意剪影','蓝天留白','暗色海边']},
  {id:'journal',kind:'book',name:'手账',count:6,desc:'像贴过胶带的一页',sub:'纸张、邮票与复古拼贴',variants:['植物邮品','蝴蝶邮戳','磁带牛皮纸','撕纸花叶','信纸鸢尾','蓝色拼贴']},
  {id:'mag',kind:'book',name:'杂志',count:6,desc:'像杂志内页那样排',sub:'现代编辑设计与图文穿插',variants:['咖啡遮罩','活页手记','杂志专栏','档案书页','READO版式','倾斜便签']},
@@ -134,7 +124,7 @@ const palettes=[
  {name:'复古',colors:['#b8a18a','#d7c5a6','#6d7768','#9a6c58','#e7dfcf']},
  {name:'极简',colors:['#f5f1e8','#ffffff','#202020','#a93425','#1d3157']}
 ];
-let kind='book',activeSeries=series[0],variant=0,uploadedImage=null,uploadedImageDataUrl=null,customFont=null,selectedColor=palettes[0].colors[0],customFields=[],customTextColor=null;
+let kind='book',activeSeries=series.find(item=>item.kind==='book'),variant=0,uploadedImage=null,uploadedImageDataUrl=null,customFont=null,selectedColor=palettes[0].colors[0],customFields=[],customTextColor=null;
 function loadCustomFields(){try{return JSON.parse(localStorage.getItem('anyee-custom-fields-v1-'+kind)||'[]')}catch(e){return []}}
 customFields=loadCustomFields();
 const $=id=>document.getElementById(id);
@@ -142,7 +132,7 @@ const $=id=>document.getElementById(id);
 const classicIvoryTexture=new Image();
 classicIvoryTexture.onload=()=>{if(activeSeries.id==='classicPaper'&&variant===0)render()};
 classicIvoryTexture.src='data:image/webp;base64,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';
-let expandedSeriesId='cat';
+let expandedSeriesId='mood';
 let paletteOverride=false;
 let classicPaperPalette='plum';
 function swatchFor(seriesId,index){
@@ -217,7 +207,6 @@ function drawSeries(){
  $('railHeading').innerHTML=activeSeries.name+' <span>· '+activeSeries.count+' 种模板</span>';
  $('railDescription').textContent=activeSeries.desc+' · '+activeSeries.sub;
  $('editorTitle').textContent=activeSeries.name+' · '+activeSeries.sub;
- $('classicPaperTemplateSettings').classList.toggle('hidden',activeSeries.id!=='classicPaper');
  $('templateCount').textContent=activeSeries.count+' 款版式';
  $('previewMeta').textContent=(kind==='book'?'书籍摘录':'影视台词')+' · '+activeSeries.name+'系列';
  $('previewTitle').textContent=activeSeries.name;
@@ -241,7 +230,6 @@ function updateRatioButtons(){
  $('customSizeFields').classList.toggle('hidden',$('ratio').value!=='custom');
 }
 function drawTemplates(){
- $('classicPaperTemplateSettings').classList.toggle('hidden',activeSeries.id!=='classicPaper');
  const host=$('templateRow');
  if(host)host.innerHTML=activeSeries.variants.map((v,i)=>'<button class="tpl '+(i===variant?'active':'')+'" data-i="'+i+'">'+v+'</button>').join('');
  if(host)host.querySelectorAll('.tpl').forEach(button=>button.onclick=()=>{variant=+button.dataset.i;setTemplateRatio();drawSeries();drawTemplates();render()});
@@ -255,36 +243,23 @@ function drawColors(){
  });
  $('openCustomColor').onclick=()=>{document.querySelector('[data-page="style"]').click();$('customColor').focus()};
 }
-const classicPaperColorways=[
- {id:'plum',name:'深梅紫',light:{ink:'#541B37',muted:'#70465A',line:'#8A6878',paper:null},dark:{ink:'#F0E8E0',muted:'#D5C4BA',line:'#BFAE9F',paper:null}},
- {id:'morandi',name:'莫兰迪',light:{ink:'#625767',muted:'#817786',line:'#A99DA8',paper:'#D8D4D7'},dark:{ink:'#E5DCE5',muted:'#CFC2D0',line:'#B5A6B5',paper:'#8C8490'}},
- {id:'rococo',name:'洛可可',light:{ink:'#81445D',muted:'#9A687D',line:'#B58A9B',paper:'#EAD5DE'},dark:{ink:'#F4DDE6',muted:'#E0BECD',line:'#CBA7B7',paper:'#916C7D'}},
- {id:'blue',name:'墨蓝',light:{ink:'#344C68',muted:'#61758A',line:'#91A0AE',paper:'#D2DCE7'},dark:{ink:'#E0E8F0',muted:'#C2D0DE',line:'#9EAFBF',paper:'#667B91'}},
- {id:'olive',name:'灰橄榄',light:{ink:'#4D5945',muted:'#707C65',line:'#9AA18C',paper:'#D9DFD1'},dark:{ink:'#E4E9DC',muted:'#C9D2BE',line:'#AEBBA1',paper:'#77836E'}},
- {id:'sepia',name:'古籍棕',light:{ink:'#65472F',muted:'#82664C',line:'#A88C6C',paper:'#E7D7BE'},dark:{ink:'#F0E2CD',muted:'#DCC6A7',line:'#BCA17D',paper:'#88745B'}},
- {id:'rose',name:'雾粉',light:{ink:'#704B59',muted:'#8B6B78',line:'#B99AA5',paper:'#E8D6D9'},dark:{ink:'#F1E1E4',muted:'#D8BEC5',line:'#C5AAB2',paper:'#8B6B76'}},
- {id:'lavender',name:'灰紫',light:{ink:'#554A66',muted:'#756A84',line:'#A59BAF',paper:'#DCD6E5'},dark:{ink:'#E9E3F0',muted:'#CFC5DC',line:'#B9ADC9',paper:'#777087'}},
- {id:'sage',name:'鼠尾草绿',light:{ink:'#46584D',muted:'#6D7C70',line:'#A2ADA1',paper:'#D9E1D6'},dark:{ink:'#E3EADF',muted:'#C6D1C4',line:'#AEBEAE',paper:'#728276'}},
- {id:'cream',name:'奶油米杏',light:{ink:'#66513C',muted:'#8A7259',line:'#BBA58B',paper:'#EDE2CC'},dark:{ink:'#F2E8D6',muted:'#D9C9AD',line:'#C2AE8E',paper:'#89765D'}},
- {id:'dustblue',name:'雾霾蓝',light:{ink:'#40566B',muted:'#687D91',line:'#9EAFBD',paper:'#D7E1E8'},dark:{ink:'#E3ECF2',muted:'#C6D5E0',line:'#AFC1CE',paper:'#6D8294'}}
-];
-function drawClassicPaperColorways(){
- const host=$('classicPaperColorways');if(!host)return;
- host.innerHTML=classicPaperColorways.map(item=>'<button type="button" data-classic-palette="'+item.id+'" aria-pressed="'+(classicPaperPalette===item.id)+'" style="display:flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid '+(classicPaperPalette===item.id?'#806071':'#d8d0c8')+';border-radius:999px;background:'+(classicPaperPalette===item.id?'#f4edf0':'transparent')+';color:#51464b;font:inherit;cursor:pointer"><span style="display:inline-block;width:17px;height:17px;border-radius:50%;background:'+(item.light.paper||'#F5F2EB')+';border:1px solid rgba(0,0,0,.16)"></span><span style="font-size:12px">'+item.name+'</span></button>').join('');
- host.querySelectorAll('[data-classic-palette]').forEach(button=>button.addEventListener('click',()=>{
-  classicPaperPalette=button.dataset.classicPalette;
-  try{localStorage.setItem('anyee-classic-paper-palette',classicPaperPalette)}catch(e){}
-  drawClassicPaperColorways();render();
- }));
-}
 function wrapText(ctx,text,maxWidth){
  let lines=[],line='';for(const ch of [...text]){if(ctx.measureText(line+ch).width>maxWidth&&line){lines.push(line);line=ch}else line+=ch}if(line)lines.push(line);return lines;
 }
 function roundRect(ctx,x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}}
+function applyTextColorPatch(ctx){
+ if(ctx.__anyeeTextColorPatch)return;
+ const nativeFillText=ctx.fillText.bind(ctx);
+ ctx.fillText=function(...args){
+  if(customTextColor){const old=this.fillStyle;this.fillStyle=customTextColor;nativeFillText(...args);this.fillStyle=old}
+  else nativeFillText(...args);
+ };
+ ctx.__anyeeTextColorPatch=true;
+}
 function renderCore(){
  const c=$('preview'),ctx=c.getContext('2d');
-  if(!ctx.__anyeeTextColorPatch){const nativeFillText=ctx.fillText.bind(ctx);ctx.fillText=function(...args){if(customTextColor){const old=this.fillStyle;this.fillStyle=customTextColor;nativeFillText(...args);this.fillStyle=old}else nativeFillText(...args)};ctx.__anyeeTextColorPatch=true;}
   let W=900,H=1200;const ratioValue=$('ratio').value;if(ratioValue==='custom'){const cw=Math.max(240,Math.min(2400,Number($('customWidth').value)||900));const ch=Math.max(240,Math.min(3200,Number($('customHeight').value)||1200));H=Math.round(900*ch/cw)}else{const ratio=ratioValue.split(':').map(Number);H=Math.round(900*ratio[1]/ratio[0])}c.width=W;c.height=H;
+ applyTextColorPatch(ctx);
  const bg=$('customColor').value||selectedColor;const s=activeSeries.id,v=variant;
  const cat=s==='cat',ticket=s==='ticket',poster=s==='poster',minimal=s==='minimal',classicPaper=s==='classicPaper';
  let base=cat?['#d8e4f2','#f7ca37','#ead7c8','#f5e7d8','#3168c9','#172d59'][v]:minimal?['#f1eee7','#e7e3dc','#e8dfd1','#fff','#f5e9da','#fff','#080808','#fff'][v]:bg;
@@ -314,10 +289,8 @@ function renderCore(){
    kraft:{bg:'#746052',light:'#8A7561'},parchment:{bg:'#E8D4A9',light:'#F2E2BD'},
    aged:{bg:'#D9B879',light:'#E8CD98'},cool:{bg:'#E4E3DF',light:'#F0EFEB'}
   };
-  const chosenColorway=classicPaperColorways.find(item=>item.id===classicPaperPalette)||classicPaperColorways[0];
   const isDarkPaper=paperKey==='dark'||paperKey==='kraft';
-  const p={...(paperBase[paperKey]||paperBase.ivory),...(isDarkPaper?chosenColorway.dark:chosenColorway.light)};
-  if(!p.paper)p.paper=isDarkPaper?'#343039':'#F1E9E4';
+  const p={...(paperBase[paperKey]||paperBase.ivory),ink:isDarkPaper?'#F0E8E0':'#4B4035',muted:isDarkPaper?'#D5C4BA':'#806D5A',line:isDarkPaper?'#BFAE9F':'#A99A86',paper:paletteOverride?selectedColor:null};
 
   let seed=paperKey.split('').reduce((a,ch)=>a+ch.charCodeAt(0),37);
   const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
@@ -329,7 +302,7 @@ function renderCore(){
   const lineHeight=72,quoteTop=325;
   const quoteBottom=quoteTop+Math.max(1,lines.length)*lineHeight;
   const authorY=quoteBottom+112,dateY=authorY+62;
-  H=Math.max(H,dateY+210);c.height=H;
+  H=Math.max(H,dateY+210);c.height=H;applyTextColorPatch(ctx);
   // 纸张底色与细腻颗粒；不同材质使用不同密度和沉淀方式。
   const gradient=ctx.createLinearGradient(0,0,W,H);
   if(paperKey==='dark'){gradient.addColorStop(0,'#373430');gradient.addColorStop(.68,'#242321');gradient.addColorStop(1,'#151514')}
@@ -366,7 +339,7 @@ function renderCore(){
   }
   if(paperKey==='aged'){const edge=ctx.createLinearGradient(0,0,0,H);edge.addColorStop(0,'rgba(105,65,28,.2)');edge.addColorStop(.13,'transparent');edge.addColorStop(.87,'transparent');edge.addColorStop(1,'rgba(105,65,28,.22)');ctx.fillStyle=edge;ctx.fillRect(0,0,W,H)}
   // 配色为纸面轻微着色，同时保留原有颗粒、纤维与斑驳纹理。
-  if(p.paper){ctx.save();ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=(paperKey==='dark'||paperKey==='kraft')?.42:.36;ctx.fillStyle=p.paper;ctx.fillRect(0,0,W,H);ctx.restore()}
+  if(p.paper){ctx.save();ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=(paperKey==='dark'||paperKey==='kraft')?.62:.58;ctx.fillStyle=p.paper;ctx.fillRect(0,0,W,H);ctx.restore()}
 
   // 版式：10% 左右边距、统一左对齐、顶部和底部细线。
   ctx.strokeStyle=p.line;ctx.lineWidth=1.15;ctx.beginPath();ctx.moveTo(90,205);ctx.lineTo(810,205);ctx.stroke();
@@ -751,7 +724,7 @@ function renderSavedWorks(){
   if(item.selectedColor){selectedColor=item.selectedColor;$('customColor').value=item.customColor||item.selectedColor;paletteOverride=!!item.paletteOverride;drawColors()}
   if(Number.isInteger(item.classicPaperVariant)){variant=Math.max(0,Math.min(5,item.classicPaperVariant));}
   else if(item.classicPaperTexture){variant=({ivory:0,dark:1,kraft:2,parchment:3,aged:4,cool:5})[item.classicPaperTexture]??0;}
-  if(item.classicPaperPalette){classicPaperPalette=item.classicPaperPalette;drawClassicPaperColorways()}
+  
 
   if(item.font&&document.querySelector('#font option[value="'+item.font+'"]'))$('font').value=item.font;
    customTextColor=item.textColor||null;$('textColor').value=customTextColor||'#38352f';
@@ -771,7 +744,7 @@ function saveCurrentWork(){
   title:$('work').value||$('quote').value.slice(0,24)||'Anyee 卡片',
   kind:kind,seriesId:activeSeries.id,seriesName:activeSeries.name,variant:variant,
   quote:$('quote').value,work:$('work').value,creator:$('creator').value,role:$('role').value,date:$('date').value,thought:$('thought').value,extra:$('extra').value,ratio:$('ratio').value,
-  image:canvas.toDataURL('image/jpeg',.72),uploadedImage:savedUpload,classicPaperVariant:activeSeries.id==='classicPaper'?variant:null,classicPaperPalette:classicPaperPalette,font:$('font').value,customFields:customFields,visibleFields:[...document.querySelectorAll('#fieldChecks input')].map(input=>input.checked),paletteOverride:paletteOverride,selectedColor:selectedColor,customColor:$('customColor').value,font:$('font').value,createdAt:new Date().toLocaleDateString()
+  image:canvas.toDataURL('image/jpeg',.72),uploadedImage:savedUpload,classicPaperVariant:activeSeries.id==='classicPaper'?variant:null,textColor:customTextColor,font:$('font').value,customFields:customFields,visibleFields:[...document.querySelectorAll('#fieldChecks input')].map(input=>input.checked),paletteOverride:paletteOverride,selectedColor:selectedColor,customColor:$('customColor').value,font:$('font').value,createdAt:new Date().toLocaleDateString()
  };
  try{
   const items=readSavedWorks();items.unshift(item);localStorage.setItem('anyee-saved-works-v1',JSON.stringify(items.slice(0,8)));
@@ -786,8 +759,7 @@ document.querySelectorAll('.tab').forEach(button=>button.onclick=()=>{
 });
 document.querySelectorAll('.editor-tab').forEach(button=>button.addEventListener('click',()=>setEditorPage(button.dataset.page)));
 $('fontManageShortcut').onclick=()=>setEditorPage('style');
- try{classicPaperPalette=localStorage.getItem('anyee-classic-paper-palette')||'plum';customTextColor=localStorage.getItem('anyee-text-color')||null;$('textColor').value=customTextColor||'#38352f'}catch(e){}
-drawClassicPaperColorways();
+ try{customTextColor=localStorage.getItem('anyee-text-color')||null;$('textColor').value=customTextColor||'#38352f'}catch(e){}
 $('fontUploadShortcut').onclick=()=>$('fontUpload').click();
 $('ratioOptions').querySelectorAll('.ratio-chip').forEach(button=>button.addEventListener('click',()=>{
  const value=button.dataset.ratio;
@@ -796,7 +768,7 @@ $('ratioOptions').querySelectorAll('.ratio-chip').forEach(button=>button.addEven
 }));
 ['customWidth','customHeight'].forEach(id=>$(id).addEventListener('input',()=>{if($('ratio').value!=='custom'){$('ratio').value='custom';updateRatioButtons()}render()}));
 ['quote','thought','work','creator','role','date','extra','ratio','font','customColor'].forEach(id=>$(id).addEventListener('input',render));
- $('font').addEventListener('change',async()=>{const map={huiwen:'Huiwen-mincho',dongguan:'STDongGuanTi',hand:'DymonShouXieTi',jinghua:'KingHwaOldSong'};const family=map[$('font').value];if(family){try{await document.fonts.load('32px "'+family+'"')}catch(e){}}render()});
+ $('font').addEventListener('change',async()=>{const map={huiwen:'Huiwen-mincho',dongguan:'STDongGuanTi',hand:'DymonShouXieTi',jinghua:'KingHwaOldSong'};const family=map[$('font').value];if(family){try{await document.fonts.load('32px "'+family+'"','书摘摘录文字 Anyee');await document.fonts.ready}catch(e){}}render()});
  $('textColor').addEventListener('input',()=>{customTextColor=$('textColor').value;try{localStorage.setItem('anyee-text-color',customTextColor)}catch(e){}render()});
 $('customColor').oninput=()=>{selectedColor=$('customColor').value;paletteOverride=true;render()};
 $('fieldChecks').addEventListener('change',render);
