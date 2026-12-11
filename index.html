@@ -129,7 +129,7 @@ function loadCustomFields(){try{return JSON.parse(localStorage.getItem('anyee-cu
 customFields=loadCustomFields();
 const $=id=>document.getElementById(id);
 const ivoryPaperTexture=new Image();
-ivoryPaperTexture.src='./assets/classic-paper-warm-ivory.svg';
+ivoryPaperTexture.src='./assets/classic-paper-warm-ivory-v2.svg';
 ivoryPaperTexture.onload=()=>{if(activeSeries&&activeSeries.id==='classicPaper'&&variant===0)renderCore()};
 
 // Legacy ivory bitmap removed; the original ivory paper is freshly drawn in renderCore().
