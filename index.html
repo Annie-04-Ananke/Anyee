@@ -260,10 +260,8 @@ function applyTextColorPatch(ctx){
 const ivoryRelief=new Image();
 ivoryRelief.src='./assets/classic-paper-3d-relief.svg?v=20261211-relief-reset-2';
 ivoryRelief.onload=()=>{if(activeSeries&&activeSeries.id==='classicPaper'&&variant===0)renderCore()};
-function renderCore(){
- const c=$('preview'),ctx=c.getContext('2d');
-  let W=900,H=1200;const ratioValue=$('ratio').value;if(ratioValue==='custom'){const cw=Math.max(240,Math.min(2400,Number($('customWidth').value)||900));const ch=Math.max(240,Math.min(3200,Number($('customHeight').value)||1200));H=Math.round(900*ch/cw)}else{const ratio=ratioValue.split(':').map(Number);H=Math.round(900*ratio[1]/ratio[0])}c.width=W;c.height=H;
- // 统一拦截模板的整画布纯色底层：只替换不透明整张底色，不碰照片、文字、局部色块和半透明纹理。
+function installPaletteFillRectPatch(ctx,W,H){
+ // 保存原生方法一次；Canvas 尺寸重置后重新挂载拦截器，避免模板内改高画布时失效。
  if(!ctx.__anyeeNativeFillRect)ctx.__anyeeNativeFillRect=ctx.fillRect.bind(ctx);
  const nativeFillRect=ctx.__anyeeNativeFillRect;
  ctx.fillRect=function(x,y,w,h){
@@ -274,6 +272,12 @@ function renderCore(){
   }
   nativeFillRect(x,y,w,h);
  };
+}
+function renderCore(){
+ const c=$('preview'),ctx=c.getContext('2d');
+ let W=900,H=1200;const ratioValue=$('ratio').value;if(ratioValue==='custom'){const cw=Math.max(240,Math.min(2400,Number($('customWidth').value)||900));const ch=Math.max(240,Math.min(3200,Number($('customHeight').value)||1200));H=Math.round(900*ch/cw)}else{const ratio=ratioValue.split(':').map(Number);H=Math.round(900*ratio[1]/ratio[0])}c.width=W;c.height=H;
+ // 统一拦截模板的整画布纯色底层：只替换不透明整张底色，不碰照片、文字、局部色块和半透明纹理。
+ installPaletteFillRectPatch(ctx,W,H);
  applyTextColorPatch(ctx);
  const bg=paletteOverride?selectedColor:$('customColor').value;const s=activeSeries.id,v=variant;
  const cat=s==='cat',ticket=s==='ticket',poster=s==='poster',minimal=s==='minimal',classicPaper=s==='classicPaper';
@@ -314,7 +318,7 @@ function renderCore(){
   const lineHeight=72,quoteTop=325;
   const quoteBottom=quoteTop+Math.max(1,lines.length)*lineHeight;
   const authorY=quoteBottom+112,dateY=authorY+62;
-  H=Math.max(H,dateY+210);c.height=H;applyTextColorPatch(ctx);
+  H=Math.max(H,dateY+210);c.height=H;installPaletteFillRectPatch(ctx,W,H);applyTextColorPatch(ctx);
   // 模板一使用独立的立体纸张纹理底图（纤维高光、投影与纸浆浮雕）。
   if(paperKey==='ivory'){
    ctx.globalCompositeOperation='source-over';
@@ -354,12 +358,11 @@ function renderCore(){
    for(let y=0;y<H;y+=7){ctx.strokeStyle='rgba(90,92,90,.018)';ctx.lineWidth=.35;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
   }
   if(paperKey==='aged'){const edge=ctx.createLinearGradient(0,0,0,H);edge.addColorStop(0,'rgba(105,65,28,.2)');edge.addColorStop(.13,'transparent');edge.addColorStop(.87,'transparent');edge.addColorStop(1,'rgba(105,65,28,.22)');ctx.fillStyle=edge;ctx.fillRect(0,0,W,H)}
-  // 配色直接以半透明颜色层覆盖纸面：避免 soft-light 对浅色纸张几乎不起作用。
-  // 在纹理绘制之后叠色，保留纸张颗粒、纤维、污渍与浮雕的明暗起伏。
+  // 配色在纸张纹理完成后应用。象牙白模板使用 color 混合：改变纸张色相/饱和度，同时保留浮雕纤维的明暗层次。
   if(p.paper){
    ctx.save();
-   ctx.globalCompositeOperation='source-over';
-   ctx.globalAlpha=paperKey==='ivory'?.32:(paperKey==='dark'||paperKey==='kraft')?.38:.36;
+   ctx.globalCompositeOperation=paperKey==='ivory'?'color':'source-over';
+   ctx.globalAlpha=paperKey==='ivory'?.92:(paperKey==='dark'||paperKey==='kraft')?.38:.36;
    ctx.fillStyle=p.paper;
    ctx.fillRect(0,0,W,H);
    ctx.restore();
