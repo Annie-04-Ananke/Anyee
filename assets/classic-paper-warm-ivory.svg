@@ -1,41 +1,54 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1817" height="1200" viewBox="0 0 1817 1200">
   <defs>
-    <filter id="paper" x="-3%" y="-3%" width="106%" height="106%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="3" seed="18" stitchTiles="stitch" result="broad"/>
-      <feColorMatrix in="broad" type="saturate" values="0" result="mono"/>
-      <feComponentTransfer in="mono" result="soft">
-        <feFuncA type="table" tableValues="0 0.10"/>
-      </feComponentTransfer>
-      <feTurbulence type="fractalNoise" baseFrequency="0.075 0.12" numOctaves="2" seed="37" stitchTiles="stitch" result="fine"/>
-      <feColorMatrix in="fine" type="saturate" values="0" result="fineMono"/>
-      <feComponentTransfer in="fineMono" result="fineAlpha">
-        <feFuncA type="table" tableValues="0 0.12"/>
-      </feComponentTransfer>
-      <feBlend in="SourceGraphic" in2="soft" mode="multiply" result="broadPaper"/>
-      <feBlend in="broadPaper" in2="fineAlpha" mode="soft-light"/>
-    </filter>
-    <filter id="fibers" x="-5%" y="-5%" width="110%" height="110%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.018 0.21" numOctaves="2" seed="9" result="fiberNoise"/>
+    <!-- 1. 细长纤维：对应原始 CSS 的 baseFrequency="0.015 0.65" -->
+    <filter id="paper-fiber" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.015 0.65" numOctaves="3" seed="18" stitchTiles="stitch" result="fiberNoise"/>
       <feColorMatrix in="fiberNoise" type="matrix" values="
-        0 0 0 0 0.48
-        0 0 0 0 0.43
-        0 0 0 0 0.35
-        0 0 0 .13 0" />
+        1 0 0 0 0
+        0 1 0 0 0
+        0 0 1 0 0
+        0 0 0 .04 0" />
     </filter>
-    <radialGradient id="light">
-      <stop offset="0" stop-color="#fffefa" stop-opacity=".34"/>
-      <stop offset=".62" stop-color="#fffdf7" stop-opacity=".10"/>
-      <stop offset="1" stop-color="#9e907d" stop-opacity=".08"/>
+
+    <!-- 2. 细颗粒凹凸：对应原始 CSS 的 0.65 颗粒度与 1.0 立体感 -->
+    <filter id="paper-bump" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="4" seed="37" stitchTiles="stitch" result="bumpNoise"/>
+      <feDiffuseLighting in="bumpNoise" lighting-color="#ffffff" surfaceScale="1.0" result="bumpLight">
+        <feDistantLight azimuth="45" elevation="60"/>
+      </feDiffuseLighting>
+      <feComponentTransfer in="bumpLight">
+        <feFuncA type="table" tableValues="0 .16"/>
+      </feComponentTransfer>
+    </filter>
+
+    <pattern id="fiber-layer" width="200" height="200" patternUnits="userSpaceOnUse">
+      <rect width="200" height="200" filter="url(#paper-fiber)" opacity="1"/>
+    </pattern>
+    <pattern id="bump-layer" width="200" height="200" patternUnits="userSpaceOnUse">
+      <rect width="200" height="200" filter="url(#paper-bump)" opacity=".55"/>
+    </pattern>
+
+    <!-- 3. 极轻的交织纹理 -->
+    <pattern id="weave-a" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(15)">
+      <path d="M0 2.5H3" stroke="#000000" stroke-opacity=".008" stroke-width="1"/>
+    </pattern>
+    <pattern id="weave-b" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)">
+      <path d="M0 3.5H4" stroke="#ffffff" stroke-opacity=".015" stroke-width="1"/>
+    </pattern>
+
+    <!-- 4. 暖灰褐色自然暗角 -->
+    <radialGradient id="warm-vignette" cx="50%" cy="50%" rx="70%" ry="70%">
+      <stop offset="30%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="75%" stop-color="#a09178" stop-opacity=".08"/>
+      <stop offset="100%" stop-color="#8c7d64" stop-opacity=".18"/>
     </radialGradient>
   </defs>
-  <rect width="1817" height="1200" fill="#f4f0e7" filter="url(#paper)"/>
-  <rect width="1817" height="1200" fill="url(#light)"/>
-  <rect width="1817" height="1200" filter="url(#fibers)" opacity=".26"/>
-  <g fill="none" stroke-linecap="round">
-    <path d="M-40 205 C220 170 380 248 610 211 S1020 166 1250 212 S1600 250 1860 194" stroke="#fffdf7" stroke-opacity=".20" stroke-width="2"/>
-    <path d="M-30 710 C250 665 440 747 690 706 S1110 665 1360 715 S1630 738 1850 690" stroke="#a99d8b" stroke-opacity=".075" stroke-width="3"/>
-    <path d="M170 -30 C140 210 222 335 180 560 S135 930 205 1230" stroke="#fffdf8" stroke-opacity=".16" stroke-width="2"/>
-    <path d="M1390 -30 C1340 210 1445 420 1398 640 S1370 990 1435 1230" stroke="#a99d8b" stroke-opacity=".06" stroke-width="2"/>
-  </g>
+
+  <rect width="1817" height="1200" fill="#f2e9db"/>
+  <rect width="1817" height="1200" fill="url(#fiber-layer)" style="mix-blend-mode:multiply"/>
+  <rect width="1817" height="1200" fill="url(#bump-layer)" style="mix-blend-mode:soft-light"/>
+  <rect width="1817" height="1200" fill="url(#weave-a)"/>
+  <rect width="1817" height="1200" fill="url(#weave-b)"/>
+  <rect width="1817" height="1200" fill="url(#warm-vignette)"/>
 </svg>
