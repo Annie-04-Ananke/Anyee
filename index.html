@@ -304,34 +304,32 @@ function renderCore(){
   H=Math.max(H,dateY+210);c.height=H;applyTextColorPatch(ctx);
   // 纸张底色与细腻颗粒；不同材质使用不同密度和沉淀方式。
   if(paperKey==='ivory'){
-   // RESET: original ivory background rebuilt from a clean base; no legacy bitmap or previous texture layers.
-   ctx.fillStyle='#F6F2E9';ctx.fillRect(0,0,W,H);
-   const light=ctx.createLinearGradient(0,0,W,H);
-   light.addColorStop(0,'rgba(255,255,252,.22)');
-   light.addColorStop(.5,'rgba(255,255,250,.035)');
-   light.addColorStop(1,'rgba(139,126,106,.055)');
-   ctx.fillStyle=light;ctx.fillRect(0,0,W,H);
-   const scale=(W*H)/900000;
-   // Fine pulp grain, distributed edge-to-edge.
-   for(let i=0,n=Math.round(36000*scale);i<n;i++){
-    const x=rnd()*W,y=rnd()*H,v=rnd(),d=.45+rnd()*1.05;
-    ctx.fillStyle=v>.52?'rgba(255,255,250,.24)':'rgba(119,106,88,.13)';
+   // 原始象牙白彻底重置：单一暖象牙白底色 + 一套完整纸张肌理。
+   ctx.fillStyle='#F5F1E8';ctx.fillRect(0,0,W,H);
+   const ivoryLight=ctx.createRadialGradient(W*.47,H*.43,Math.min(W,H)*.08,W*.5,H*.5,Math.max(W,H)*.82);
+   ivoryLight.addColorStop(0,'rgba(255,255,252,.10)');
+   ivoryLight.addColorStop(.7,'rgba(255,255,250,.015)');
+   ivoryLight.addColorStop(1,'rgba(139,127,108,.025)');
+   ctx.fillStyle=ivoryLight;ctx.fillRect(0,0,W,H);
+   const ivoryScale=Math.max(.75,(W*H)/900000);
+   for(let i=0,n=Math.round(27000*ivoryScale);i<n;i++){
+    const x=rnd()*W,y=rnd()*H,v=rnd(),d=.38+rnd()*.82;
+    ctx.fillStyle=v>.5?'rgba(255,255,250,.22)':'rgba(119,108,92,.105)';
     ctx.fillRect(x,y,d,d);
    }
-   // Clearly perceptible short natural fibers, still fine enough for comfortable reading.
-   for(let i=0,n=Math.round(8200*scale);i<n;i++){
-    const x=rnd()*W,y=rnd()*H,len=7+rnd()*31,angle=(rnd()-.5)*.46;
-    ctx.strokeStyle=rnd()>.48?'rgba(255,255,250,.34)':'rgba(119,106,88,.22)';
-    ctx.lineWidth=.55+rnd()*.55;
-    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(angle)*len,y+Math.sin(angle)*len);ctx.stroke();
-   }
-   // A smaller number of longer pulp threads creates the handmade-paper character.
-   for(let i=0,n=Math.round(1250*scale);i<n;i++){
-    const x=rnd()*W,y=rnd()*H,len=20+rnd()*58,angle=(rnd()-.5)*.30;
-    ctx.strokeStyle=rnd()>.5?'rgba(255,255,252,.19)':'rgba(126,113,94,.12)';
-    ctx.lineWidth=.35+rnd()*.45;
+   for(let i=0,n=Math.round(6200*ivoryScale);i<n;i++){
+    const x=rnd()*W,y=rnd()*H,len=5+rnd()*23,angle=(rnd()-.5)*.42;
+    ctx.strokeStyle=rnd()>.5?'rgba(255,255,252,.30)':'rgba(121,110,94,.17)';
+    ctx.lineWidth=.42+rnd()*.42;
     ctx.beginPath();ctx.moveTo(x,y);
-    ctx.quadraticCurveTo(x+len*.45,y+(rnd()-.5)*3,x+Math.cos(angle)*len,y+Math.sin(angle)*len);ctx.stroke();
+    ctx.lineTo(x+Math.cos(angle)*len,y+Math.sin(angle)*len);ctx.stroke();
+   }
+   for(let i=0,n=Math.round(650*ivoryScale);i<n;i++){
+    const x=rnd()*W,y=rnd()*H,len=15+rnd()*42,angle=(rnd()-.5)*.25;
+    ctx.strokeStyle=rnd()>.5?'rgba(255,255,252,.17)':'rgba(128,116,98,.095)';
+    ctx.lineWidth=.28+rnd()*.28;
+    ctx.beginPath();ctx.moveTo(x,y);
+    ctx.quadraticCurveTo(x+len*.45,y+(rnd()-.5)*2,x+Math.cos(angle)*len,y+Math.sin(angle)*len);ctx.stroke();
    }
   }else{
    const gradient=ctx.createLinearGradient(0,0,W,H);
