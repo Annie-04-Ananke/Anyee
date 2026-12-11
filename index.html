@@ -128,6 +128,10 @@ let kind='book',activeSeries=series.find(item=>item.kind==='book'),variant=0,upl
 function loadCustomFields(){try{return JSON.parse(localStorage.getItem('anyee-custom-fields-v1-'+kind)||'[]')}catch(e){return []}}
 customFields=loadCustomFields();
 const $=id=>document.getElementById(id);
+const ivoryPaperTexture=new Image();
+ivoryPaperTexture.src='./assets/classic-paper-warm-ivory.svg';
+ivoryPaperTexture.onload=()=>{if(activeSeries&&activeSeries.id==='classicPaper'&&variant===0)renderCore()};
+
 // Legacy ivory bitmap removed; the original ivory paper is freshly drawn in renderCore().
 
 let expandedSeriesId='mood';
@@ -304,46 +308,15 @@ function renderCore(){
   H=Math.max(H,dateY+210);c.height=H;applyTextColorPatch(ctx);
   // 原始象牙白背景：清除旧版叠加与旧化效果，仅保留一套完整、独立的手工书纸纹理。
   if(paperKey==='ivory'){
-   // 底色：温润的暖象牙白，不偏冷白，也不明显泛黄。
-   ctx.fillStyle='#F5F2EA';
-   ctx.fillRect(0,0,W,H);
-
-   // 轻微而连续的自然光感变化，避免出现脏斑、污渍或明显暗角。
-   const paperLight=ctx.createRadialGradient(W*.46,H*.40,Math.min(W,H)*.06,W*.5,H*.5,Math.max(W,H)*.86);
-   paperLight.addColorStop(0,'rgba(255,255,252,.13)');
-   paperLight.addColorStop(.58,'rgba(255,255,250,.035)');
-   paperLight.addColorStop(1,'rgba(139,128,110,.035)');
-   ctx.fillStyle=paperLight;
-   ctx.fillRect(0,0,W,H);
-
-   // 均匀铺满全画面的细微纸浆颗粒，尺寸有细小变化。
-   const paperScale=Math.max(.8,(W*H)/900000);
-   for(let i=0,n=Math.round(19000*paperScale);i<n;i++){
-    const x=rnd()*W,y=rnd()*H,v=rnd(),d=.45+rnd()*.9;
-    ctx.fillStyle=v>.5?'rgba(255,255,250,.20)':'rgba(117,106,91,.085)';
-    ctx.fillRect(x,y,d,d);
-   }
-
-   // 自然短纤维：密度均匀、方向略有变化，近看可辨，远看不干扰文字。
-   for(let i=0,n=Math.round(4200*paperScale);i<n;i++){
-    const x=rnd()*W,y=rnd()*H,len=6+rnd()*25,angle=(rnd()-.5)*.38;
-    ctx.strokeStyle=rnd()>.5?'rgba(255,255,252,.27)':'rgba(119,108,93,.15)';
-    ctx.lineWidth=.42+rnd()*.42;
-    ctx.beginPath();
-    ctx.moveTo(x,y);
-    ctx.lineTo(x+Math.cos(angle)*len,y+Math.sin(angle)*len);
-    ctx.stroke();
-   }
-
-   // 极细的纸浆丝理，形成高级书纸的天然层次，不模拟粗糙牛皮纸。
-   for(let i=0,n=Math.round(520*paperScale);i<n;i++){
-    const x=rnd()*W,y=rnd()*H,len=16+rnd()*42,angle=(rnd()-.5)*.22;
-    ctx.strokeStyle=rnd()>.5?'rgba(255,255,255,.12)':'rgba(128,116,99,.075)';
-    ctx.lineWidth=.28+rnd()*.28;
-    ctx.beginPath();
-    ctx.moveTo(x,y);
-    ctx.quadraticCurveTo(x+len*.45,y+(rnd()-.5)*2,x+Math.cos(angle)*len,y+Math.sin(angle)*len);
-    ctx.stroke();
+   // 模板一专用暖象牙白手工纸背景；仅替换背景图层，不改变文字与版式。
+   if(ivoryPaperTexture.complete&&ivoryPaperTexture.naturalWidth){
+    ctx.drawImage(ivoryPaperTexture,0,0,W,H);
+   }else{
+    ctx.fillStyle='#F4F0E7';ctx.fillRect(0,0,W,H);
+    const fallbackLight=ctx.createRadialGradient(W*.46,H*.4,Math.min(W,H)*.06,W*.5,H*.5,Math.max(W,H)*.86);
+    fallbackLight.addColorStop(0,'rgba(255,255,252,.18)');
+    fallbackLight.addColorStop(1,'rgba(139,128,110,.045)');
+    ctx.fillStyle=fallbackLight;ctx.fillRect(0,0,W,H);
    }
   }else{
    const gradient=ctx.createLinearGradient(0,0,W,H);
