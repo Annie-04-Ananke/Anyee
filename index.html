@@ -263,8 +263,19 @@ ivoryRelief.onload=()=>{if(activeSeries&&activeSeries.id==='classicPaper'&&varia
 function renderCore(){
  const c=$('preview'),ctx=c.getContext('2d');
   let W=900,H=1200;const ratioValue=$('ratio').value;if(ratioValue==='custom'){const cw=Math.max(240,Math.min(2400,Number($('customWidth').value)||900));const ch=Math.max(240,Math.min(3200,Number($('customHeight').value)||1200));H=Math.round(900*ch/cw)}else{const ratio=ratioValue.split(':').map(Number);H=Math.round(900*ratio[1]/ratio[0])}c.width=W;c.height=H;
+ // 统一拦截模板的整画布纯色底层：只替换不透明整张底色，不碰照片、文字、局部色块和半透明纹理。
+ if(!ctx.__anyeeNativeFillRect)ctx.__anyeeNativeFillRect=ctx.fillRect.bind(ctx);
+ const nativeFillRect=ctx.__anyeeNativeFillRect;
+ ctx.fillRect=function(x,y,w,h){
+  const isFullCanvas=x<=0&&y<=0&&w>=W&&h>=H;
+  const isOpaqueHex=typeof this.fillStyle==='string'&&/^#[0-9a-f]{3,8}$/i.test(this.fillStyle);
+  if(paletteOverride&&isFullCanvas&&isOpaqueHex&&this.globalAlpha>=.98&&this.globalCompositeOperation==='source-over'){
+   const previous=this.fillStyle;this.fillStyle=selectedColor;nativeFillRect(x,y,w,h);this.fillStyle=previous;return;
+  }
+  nativeFillRect(x,y,w,h);
+ };
  applyTextColorPatch(ctx);
- const bg=$('customColor').value||selectedColor;const s=activeSeries.id,v=variant;
+ const bg=paletteOverride?selectedColor:$('customColor').value;const s=activeSeries.id,v=variant;
  const cat=s==='cat',ticket=s==='ticket',poster=s==='poster',minimal=s==='minimal',classicPaper=s==='classicPaper';
  let base=cat?['#d8e4f2','#f7ca37','#ead7c8','#f5e7d8','#3168c9','#172d59'][v]:minimal?['#f1eee7','#e7e3dc','#e8dfd1','#fff','#f5e9da','#fff','#080808','#fff'][v]:bg;
  if(s==='mood')base=['#243d3a','#d5dce0','#535f89','#eaf0f7','#f0e9ec','#6c819e','#1e6542','#7188a8','#121212'][v];
@@ -393,7 +404,7 @@ function renderCore(){
  }
  // 手账、杂志、文学、极简：逐款独立版式绘制（44 款书籍模板中的其余 29 款）
  if(['journal','mag','lit','minimal'].includes(s)){
-  const paper=(c)=>{ctx.fillStyle=c;ctx.fillRect(0,0,W,H);if(bg&&bg.toLowerCase()!=='#d9e4f0'){ctx.save();ctx.globalAlpha=.16;ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);ctx.restore()}};
+  const paper=(c)=>{ctx.fillStyle=paletteOverride?selectedColor:c;ctx.fillRect(0,0,W,H)};
   const text=(t,x,y,size=28,color='#40382f',font=serif)=>{ctx.fillStyle=color;ctx.font=String(font).includes('px')?font:size+'px '+font;ctx.fillText(t,x,y)};
   const para=(x,y,w,lh,size=30,color='#40382f',center=false)=>{ctx.fillStyle=color;ctx.font=size+'px '+serif;drawParagraph(ctx,quote,x,y,w,lh,center)};
   const stamp=(x,y)=>{ctx.save();ctx.translate(x,y);ctx.rotate(-.08);ctx.fillStyle='#f2e7d4';ctx.fillRect(0,0,150,175);ctx.strokeStyle='#b58b6c';ctx.lineWidth=3;ctx.strokeRect(9,9,132,157);ctx.fillStyle='#a94c3c';ctx.beginPath();ctx.arc(75,75,30,0,7);ctx.fill();ctx.fillStyle='#f8e6c8';ctx.font='18px Georgia';ctx.textAlign='center';ctx.fillText('POST',75,135);ctx.textAlign='left';ctx.restore()};
@@ -706,13 +717,7 @@ function drawCustomFieldOverlay(){
 }
 function render(){
  renderCore();
- // 配色在模板完整绘制后统一应用，避免模板内部固定底色覆盖用户选择。
- // 柔光着色保留照片、文字及纸张纤维/浮雕细节。
- if(paletteOverride&&activeSeries.id!=='classicPaper'){
-  const canvas=$('preview'),ctx=canvas.getContext('2d');
-  ctx.save();ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=.46;
-  ctx.fillStyle=selectedColor;ctx.fillRect(0,0,canvas.width,canvas.height);ctx.restore();
- }
+ // 模板底色已在 renderCore 绘制阶段统一替换；这里不再覆盖整张卡片，避免污染照片和文字。
  drawCustomFieldOverlay();
 }
 
