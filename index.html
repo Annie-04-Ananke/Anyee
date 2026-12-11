@@ -378,7 +378,7 @@ function renderCore(){
   }
   if(paperKey==='aged'){const edge=ctx.createLinearGradient(0,0,0,H);edge.addColorStop(0,'rgba(105,65,28,.2)');edge.addColorStop(.13,'transparent');edge.addColorStop(.87,'transparent');edge.addColorStop(1,'rgba(105,65,28,.22)');ctx.fillStyle=edge;ctx.fillRect(0,0,W,H)}
   // 配色为纸面轻微着色，同时保留原有颗粒、纤维与斑驳纹理。
-  if(p.paper){ctx.save();ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=(paperKey==='dark'||paperKey==='kraft')?.22:.18;ctx.fillStyle=p.paper;ctx.fillRect(0,0,W,H);ctx.restore()}
+  if(p.paper){ctx.save();ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=(paperKey==='dark'||paperKey==='kraft')?.34:.28;ctx.fillStyle=p.paper;ctx.fillRect(0,0,W,H);ctx.restore()}
 
   // 版式：10% 左右边距、统一左对齐、顶部和底部细线。
   ctx.strokeStyle=p.line;ctx.lineWidth=1.15;ctx.beginPath();ctx.moveTo(90,205);ctx.lineTo(810,205);ctx.stroke();
