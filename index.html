@@ -288,7 +288,7 @@ function renderCore(){
   const paperKeys=['ivory','dark','kraft','parchment','aged','cool'];
   const paperKey=paperKeys[variant]||'ivory';
   const paperBase={
-   ivory:{bg:'#F6F2E9',light:'#F8F6F0'},dark:{bg:'#242321',light:'#34312E'},
+   ivory:{bg:'#f2e9db',light:'#f2e9db'},dark:{bg:'#242321',light:'#34312E'},
    kraft:{bg:'#746052',light:'#8A7561'},parchment:{bg:'#E8D4A9',light:'#F2E2BD'},
    aged:{bg:'#D9B879',light:'#E8CD98'},cool:{bg:'#E4E3DF',light:'#F0EFEB'}
   };
@@ -312,7 +312,7 @@ function renderCore(){
    if(ivoryPaperTexture.complete&&ivoryPaperTexture.naturalWidth){
     ctx.drawImage(ivoryPaperTexture,0,0,W,H);
    }else{
-    ctx.fillStyle='#F4F0E7';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#f2e9db';ctx.fillRect(0,0,W,H);
     const fallbackLight=ctx.createRadialGradient(W*.46,H*.4,Math.min(W,H)*.06,W*.5,H*.5,Math.max(W,H)*.86);
     fallbackLight.addColorStop(0,'rgba(255,255,252,.18)');
     fallbackLight.addColorStop(1,'rgba(139,128,110,.045)');
