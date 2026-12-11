@@ -272,9 +272,9 @@ function renderCore(){
  if(poster)base='#242323';
  if(classicPaper&&v===0&&!paletteOverride)base='#F6F2E9';
  if(paletteOverride)base=selectedColor;
- ctx.fillStyle=base;ctx.fillRect(0,0,W,H);
+ if(!classicPaper){ctx.fillStyle=base;ctx.fillRect(0,0,W,H)}
  // gentle paper texture / graphic shapes
- // Legacy ivory bitmap layer removed; classicPaper now uses the reset paper renderer.
+ // 复古文学纸页不使用通用底色；六种纸张均由下方独立材质渲染器完整绘制。
  if(['cat','journal','mag','lit','minimal'].includes(s)){ctx.globalAlpha=.10;for(let i=0;i<90;i++){ctx.fillStyle='#ffffff';ctx.fillRect((i*97)%W,(i*151)%H,2,2)}ctx.globalAlpha=1}
  if(uploadedImage && s!=='mood'){ctx.save();ctx.globalAlpha=.58;let im=uploadedImage,scale=Math.max(W/im.width,H/im.height);ctx.drawImage(im,(W-im.width*scale)/2,(H-im.height*scale)/2,im.width*scale,im.height*scale);ctx.restore()}
  const fontChoice=$('font').value;
