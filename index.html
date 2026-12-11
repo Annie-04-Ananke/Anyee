@@ -310,30 +310,30 @@ function renderCore(){
    ctx.fillStyle='#F8F6F0';
    ctx.fillRect(0,0,W,H);
    // 细密纸浆底纹：低对比随机微粒，避免看起来像数字噪点。
-   for(let i=0;i<14500;i++){
+   for(let i=0;i<19000;i++){
     const x=rnd()*W,y=rnd()*H,r=.22+rnd()*.72;
-    ctx.fillStyle=rnd()>.48?'rgba(255,255,250,.22)':'rgba(139,128,111,.105)';
+    ctx.fillStyle=rnd()>.48?'rgba(255,255,250,.38)':'rgba(139,128,111,.18)';
     ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
    }
    // 长短不一、方向自然变化的纸纤维。
-   for(let i=0;i<6200;i++){
-    const x=rnd()*W,y=rnd()*H,len=2.5+rnd()*17,ang=(rnd()-.5)*1.45;
+   for(let i=0;i<7800;i++){
+    const x=rnd()*W,y=rnd()*H,len=3+rnd()*20,ang=(rnd()-.5)*1.45;
     const dx=Math.cos(ang)*len,dy=Math.sin(ang)*len;
     ctx.lineWidth=.35+rnd()*.9;
-    ctx.strokeStyle=rnd()>.46?'rgba(255,255,255,.48)':'rgba(145,133,115,.20)';
+    ctx.strokeStyle=rnd()>.46?'rgba(255,255,255,.68)':'rgba(135,123,105,.34)';
     ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+dx*.48+(rnd()-.5)*1.8,y+dy*.48+(rnd()-.5)*1.8,x+dx,y+dy);ctx.stroke();
    }
    // 交织的极细横纵纤维，产生纸浆压制后的细密织理。
-   for(let i=0;i<2300;i++){
+   for(let i=0;i<3400;i++){
     const x=rnd()*W,y=rnd()*H,len=3+rnd()*12,slant=(rnd()-.5)*.65;
     ctx.lineWidth=.3+rnd()*.45;
-    ctx.strokeStyle=rnd()>.5?'rgba(255,255,255,.30)':'rgba(153,143,127,.13)';
+    ctx.strokeStyle=rnd()>.5?'rgba(255,255,255,.48)':'rgba(139,128,112,.24)';
     ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+len,y+slant*len);ctx.stroke();
    }
    // 极轻的压纹高光与阴影点，让纸面有细微凹凸，而不是平面色块。
-   for(let i=0;i<4200;i++){
+   for(let i=0;i<6000;i++){
     const x=rnd()*W,y=rnd()*H,rx=.45+rnd()*1.25,ry=.3+rnd()*.8;
-    ctx.fillStyle=rnd()>.5?'rgba(255,255,255,.25)':'rgba(130,120,105,.075)';
+    ctx.fillStyle=rnd()>.5?'rgba(255,255,255,.42)':'rgba(125,114,98,.16)';
     ctx.beginPath();ctx.ellipse(x,y,rx,ry,(rnd()-.5)*.8,0,Math.PI*2);ctx.fill();
    }
   }else{
