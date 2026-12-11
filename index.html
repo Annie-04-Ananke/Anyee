@@ -270,7 +270,7 @@ function renderCore(){
  if(paletteOverride)base=selectedColor;
  ctx.fillStyle=base;ctx.fillRect(0,0,W,H);
  // gentle paper texture / graphic shapes
- if(classicPaper&&v===0&&warmIvoryTexture.complete&&warmIvoryTexture.naturalWidth){ctx.save();ctx.globalAlpha=.34;ctx.drawImage(warmIvoryTexture,0,0,W,H);ctx.restore()}
+ // Legacy ivory bitmap layer removed; classicPaper now uses the reset paper renderer.
  if(['cat','journal','mag','lit','minimal'].includes(s)){ctx.globalAlpha=.10;for(let i=0;i<90;i++){ctx.fillStyle='#ffffff';ctx.fillRect((i*97)%W,(i*151)%H,2,2)}ctx.globalAlpha=1}
  if(uploadedImage && s!=='mood'){ctx.save();ctx.globalAlpha=.58;let im=uploadedImage,scale=Math.max(W/im.width,H/im.height);ctx.drawImage(im,(W-im.width*scale)/2,(H-im.height*scale)/2,im.width*scale,im.height*scale);ctx.restore()}
  const fontChoice=$('font').value;
