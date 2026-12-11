@@ -271,12 +271,12 @@ function drawColors(){
  $('openCustomColor').onclick=()=>{document.querySelector('[data-page="style"]').click();$('customColor').focus()};
 }
 const classicPaperColorways=[
- {id:'plum',name:'深梅紫',light:{ink:'#541B37',muted:'#70465A',line:'#8A6878'},dark:{ink:'#F0E8E0',muted:'#D5C4BA',line:'#BFAE9F'}},
- {id:'morandi',name:'莫兰迪',light:{ink:'#625767',muted:'#817786',line:'#A99DA8'},dark:{ink:'#E5DCE5',muted:'#CFC2D0',line:'#B5A6B5'}},
- {id:'rococo',name:'洛可可',light:{ink:'#81445D',muted:'#9A687D',line:'#B58A9B'},dark:{ink:'#F4DDE6',muted:'#E0BECD',line:'#CBA7B7'}},
- {id:'blue',name:'墨蓝',light:{ink:'#344C68',muted:'#61758A',line:'#91A0AE'},dark:{ink:'#E0E8F0',muted:'#C2D0DE',line:'#9EAFBF'}},
- {id:'olive',name:'灰橄榄',light:{ink:'#4D5945',muted:'#707C65',line:'#9AA18C'},dark:{ink:'#E4E9DC',muted:'#C9D2BE',line:'#AEBBA1'}},
- {id:'sepia',name:'古籍棕',light:{ink:'#65472F',muted:'#82664C',line:'#A88C6C'},dark:{ink:'#F0E2CD',muted:'#DCC6A7',line:'#BCA17D'}}
+ {id:'plum',name:'深梅紫',light:{ink:'#541B37',muted:'#70465A',line:'#8A6878',paper:null},dark:{ink:'#F0E8E0',muted:'#D5C4BA',line:'#BFAE9F',paper:null}},
+ {id:'morandi',name:'莫兰迪',light:{ink:'#625767',muted:'#817786',line:'#A99DA8',paper:'#D8D4D7'},dark:{ink:'#E5DCE5',muted:'#CFC2D0',line:'#B5A6B5',paper:'#8C8490'}},
+ {id:'rococo',name:'洛可可',light:{ink:'#81445D',muted:'#9A687D',line:'#B58A9B',paper:'#EAD5DE'},dark:{ink:'#F4DDE6',muted:'#E0BECD',line:'#CBA7B7',paper:'#916C7D'}},
+ {id:'blue',name:'墨蓝',light:{ink:'#344C68',muted:'#61758A',line:'#91A0AE',paper:'#D2DCE7'},dark:{ink:'#E0E8F0',muted:'#C2D0DE',line:'#9EAFBF',paper:'#667B91'}},
+ {id:'olive',name:'灰橄榄',light:{ink:'#4D5945',muted:'#707C65',line:'#9AA18C',paper:'#D9DFD1'},dark:{ink:'#E4E9DC',muted:'#C9D2BE',line:'#AEBBA1',paper:'#77836E'}},
+ {id:'sepia',name:'古籍棕',light:{ink:'#65472F',muted:'#82664C',line:'#A88C6C',paper:'#E7D7BE'},dark:{ink:'#F0E2CD',muted:'#DCC6A7',line:'#BCA17D',paper:'#88745B'}}
 ];
 function drawClassicPaperColorways(){
  const host=$('classicPaperColorways');if(!host)return;
@@ -372,6 +372,9 @@ function renderCore(){
    for(let y=0;y<H;y+=7){ctx.strokeStyle='rgba(90,92,90,.018)';ctx.lineWidth=.35;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
   }
   if(paperKey==='aged'){const edge=ctx.createLinearGradient(0,0,0,H);edge.addColorStop(0,'rgba(105,65,28,.2)');edge.addColorStop(.13,'transparent');edge.addColorStop(.87,'transparent');edge.addColorStop(1,'rgba(105,65,28,.22)');ctx.fillStyle=edge;ctx.fillRect(0,0,W,H)}
+  // 配色为纸面轻微着色，同时保留原有颗粒、纤维与斑驳纹理。
+  if(p.paper){ctx.save();ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=paperKey==='dark'||paperKey==='kraft'?.22:.18;ctx.fillStyle=p.paper;ctx.fillRect(0,0,W,H);ctx.restore()}
+
   // 版式：10% 左右边距、统一左对齐、顶部和底部细线。
   ctx.strokeStyle=p.line;ctx.lineWidth=1.15;ctx.beginPath();ctx.moveTo(90,205);ctx.lineTo(810,205);ctx.stroke();
   ctx.fillStyle=p.ink;ctx.font=`400 34px ${family}`;ctx.fillText(title,90,145);
