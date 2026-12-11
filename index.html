@@ -225,7 +225,7 @@ function drawSeries(){
  $('railHeading').innerHTML=activeSeries.name+' <span>· '+activeSeries.count+' 种模板</span>';
  $('railDescription').textContent=activeSeries.desc+' · '+activeSeries.sub;
  $('editorTitle').textContent=activeSeries.name+' · '+activeSeries.sub;
- $('classicPaperSettings').classList.toggle('hidden',activeSeries.id!=='classicPaper');
+ $('classicPaperTemplateSettings').classList.toggle('hidden',activeSeries.id!=='classicPaper');
  $('templateCount').textContent=activeSeries.count+' 款版式';
  $('previewMeta').textContent=(kind==='book'?'书籍摘录':'影视台词')+' · '+activeSeries.name+'系列';
  $('previewTitle').textContent=activeSeries.name;
