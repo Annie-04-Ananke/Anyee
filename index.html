@@ -131,42 +131,24 @@ const $=id=>document.getElementById(id);
 // 模板一专用：将用户提供的 .paper-texture CSS 作为唯一背景源，生成可绘制到 Canvas 的图像。
 // 这样实时预览、缩略图、保存作品和 PNG 导出都会使用同一张背景，不会只在 CSS 层显示。
 const ivoryPaperTexture=new Image();
-// 模板一背景：使用原生 SVG 图层和滤镜，避免 foreignObject 在 Canvas 中被忽略。
-const ivoryPaperSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200" viewBox="0 0 900 1200" preserveAspectRatio="none">
-<defs>
-  <filter id="fiber" x="-5%" y="-5%" width="110%" height="110%">
-    <feTurbulence type="fractalNoise" baseFrequency="0.015 0.65" numOctaves="3" seed="8" result="noise"/>
-    <feColorMatrix in="noise" type="matrix" values="1 0 0 0 0, 0 1 0 0 0, 0 0 1 0 0, 0 0 0 0.18 0"/>
-  </filter>
-  <filter id="bump" x="-5%" y="-5%" width="110%" height="110%">
-    <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="4" seed="13" result="noise"/>
-    <feDiffuseLighting in="noise" lighting-color="#ffffff" surfaceScale="1.25" result="light">
-      <feDistantLight azimuth="45" elevation="60"/>
-    </feDiffuseLighting>
-    <feColorMatrix type="matrix" values="1 0 0 0 0, 0 1 0 0 0, 0 0 1 0 0, 0 0 0 0.22 0"/>
-  </filter>
-  <pattern id="weave-a" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(15)">
-    <path d="M0 2.5H3" stroke="#655b4d" stroke-opacity="0.035" stroke-width="0.65"/>
-  </pattern>
-  <pattern id="weave-b" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)">
-    <path d="M0 3.5H4" stroke="#ffffff" stroke-opacity="0.12" stroke-width="0.7"/>
-  </pattern>
-  <radialGradient id="vignette" cx="50%" cy="50%" r="70%">
-    <stop offset="30%" stop-color="#ffffff" stop-opacity="0"/>
-    <stop offset="75%" stop-color="#a09178" stop-opacity="0.08"/>
-    <stop offset="100%" stop-color="#8c7d64" stop-opacity="0.18"/>
-  </radialGradient>
-</defs>
-<rect width="900" height="1200" fill="#f2e9db"/>
-<rect width="900" height="1200" filter="url(#fiber)" opacity="0.72" style="mix-blend-mode:multiply"/>
-<rect width="900" height="1200" filter="url(#bump)" opacity="0.62" style="mix-blend-mode:overlay"/>
-<rect width="900" height="1200" fill="url(#weave-a)"/>
-<rect width="900" height="1200" fill="url(#weave-b)"/>
-<rect width="900" height="1200" fill="url(#vignette)"/>
-</svg>`;
-const ivoryPaperTexture=new Image();
+const ivoryPaperTextureCss = String.raw`
+.paper-texture {
+    width: 100%;
+    height: 100vh;
+    position: relative;
+    background-color: #f2e9db;
+    background-blend-mode: multiply, overlay, soft-light, normal;
+    background-image:
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='fiber'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.015 0.65' numOctaves='3' result='noise'/%3E%3CfeColorMatrix type='matrix' values='1 0 0 0 0, 0 1 0 0 0, 0 0 1 0 0, 0 0 0.04 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23fiber)'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='bump'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' result='noise'/%3E%3CfeDiffuseLighting in='noise' lighting-color='%23ffffff' surfaceScale='1.0' result='light'%3E%3CfeDistantLight azimuth='45' elevation='60'/%3E%3C/feDiffuseLighting%3E%3CfeComposite in='light' in2='SourceGraphic' operator='in'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23bump)'/%3E%3C/svg%3E"),
+        repeating-linear-gradient(15deg, transparent, transparent 2px, rgba(0,0,0,0.008) 2px, rgba(0,0,0,0.008) 3px),
+        repeating-linear-gradient(-30deg, transparent, transparent 3px, rgba(255,255,255,0.015) 3px, rgba(255,255,255,0.015) 4px),
+        radial-gradient(ellipse at center, rgba(255,255,255,0) 30%, rgba(160, 145, 120, 0.08) 75%, rgba(140, 125, 100, 0.18) 100%);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}`;
+const ivoryPaperSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200" viewBox="0 0 900 1200"><foreignObject x="0" y="0" width="900" height="1200"><div xmlns="http://www.w3.org/1999/xhtml" style="width:900px;height:1200px;overflow:hidden"><style>'+ivoryPaperTextureCss+'</style><div class="paper-texture"></div></div></foreignObject></svg>';
 ivoryPaperTexture.onload=()=>{if(activeSeries&&activeSeries.id==='classicPaper'&&variant===0)renderCore()};
-ivoryPaperTexture.onerror=()=>{console.warn('模板一 SVG 纸张纹理载入失败')};
+ivoryPaperTexture.onerror=()=>{console.warn('模板一 CSS 纸张背景载入失败')};
 ivoryPaperTexture.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(ivoryPaperSvg);
 
 let expandedSeriesId='mood';
