@@ -69,32 +69,25 @@ body.theme-dark{--paper:#232720;--ink:#eee9df;--muted:#aaa398;--line:#44483f;bac
         <div class="setting-block"><label for="font">字体选择</label><div class="font-select-row"><select id="font"><option value="serif">思源宋体 / 衬线体</option><option value="huiwen">汇文明朝体</option><option value="dongguan">上图东观体</option><option value="hand">手写体</option><option value="jinghua">京华老宋体</option><option value="sans">现代黑体 / 无衬线</option><option value="mono">打字机字体</option></select><button class="font-preview" type="button" id="fontManageShortcut" title="上传字体">Aa</button></div><p class="setting-hint">新字体优先调用设备已安装字体；若设备未安装，可在「样式」中上传对应字体文件。</p></div>
         <div class="setting-block"><label>卡片比例</label><div class="ratio-options" id="ratioOptions"><button class="ratio-chip active" data-ratio="3:4" type="button">3:4</button><button class="ratio-chip" data-ratio="4:5" type="button">4:5</button><button class="ratio-chip" data-ratio="1:1" type="button">1:1</button><button class="ratio-chip" data-ratio="4:3" type="button">4:3</button><button class="ratio-chip" data-ratio="16:9" type="button">16:9</button><button class="ratio-chip" data-ratio="custom" type="button">自定义</button></div><div class="custom-size hidden" id="customSizeFields"><input id="customWidth" type="number" min="240" max="2400" value="900" aria-label="自定义宽度"><span>×</span><input id="customHeight" type="number" min="240" max="3200" value="1200" aria-label="自定义高度"></div><select id="ratio" class="sr-only" aria-label="画布比例"><option value="3:4">3:4</option><option value="4:5">4:5</option><option value="1:1">1:1</option><option value="4:3">4:3</option><option value="16:9">16:9</option><option value="9:16">9:16</option><option value="custom">自定义</option></select></div>
         <div class="setting-block hidden" id="classicPaperTemplateSettings">
- <div class="setting-heading-row"><h3>复古文学纸页 · 背景材质</h3><span>仅此模板使用</span></div>
- <label for="classicPaperTexture">选择纸张背景</label>
- <select id="classicPaperTexture">
-  <option value="ivory">原始暖象牙白 · 参考纸纹</option>
-  <option value="dark">01 · 暗黑做旧皮革 / 石板风</option>
-  <option value="kraft">02 · 复古牛皮纸 / 粗布纹理</option>
-  <option value="parchment">03 · 明亮羊皮纸 / 护眼模式</option>
-  <option value="aged">04 · 泛黄宣纸 / 岁月斑驳感</option>
-  <option value="cool">05 · 冷灰棉麻纸 / 极简现代风</option>
- </select>
- <p class="setting-hint">背景材质与配色可独立组合：切换颜色不会抹掉纸张原有的纹理。</p>
+ <div class="setting-heading-row"><h3>复古文学纸页 · 专属设置</h3><span>只作用于本系列</span></div>
+ <p class="setting-hint">上方六个模板分别对应六种纸张材质。这里调整的是整组模板的配色与字体，不会改变纸张纹理。</p>
  <div class="setting-block" style="padding:12px 0 0">
-  <div class="setting-heading-row"><h3>本模板配色方案</h3><span>纸纹保持不变</span></div>
+  <div class="setting-heading-row"><h3>本系列配色方案</h3><span>纸张纹理保持不变</span></div>
   <div id="classicPaperColorways" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"></div>
-  <p class="setting-hint">选择配色后，纸张会改变为对应色调，同时保留当前材质的纤维、颗粒、划痕与斑驳纹理；文字和细线会自动适配对比度。</p>
+  <p class="setting-hint">更换配色只改变纸张色调、文字墨色和细线颜色，原有纤维、颗粒、划痕及斑驳肌理都会保留。</p>
  </div>
  <div class="setting-block" style="padding:12px 0 0">
-  <label for="classicPaperFont">本模板字体</label>
+  <label for="classicPaperFont">本系列字体</label>
   <select id="classicPaperFont">
-   <option value="serif">思源宋体 / 默认衬线体</option>
+   <option value="serif">默认宋体 / 衬线体</option>
    <option value="huiwen">汇文明朝体</option>
    <option value="dongguan">上图东观体</option>
    <option value="hand">手写体</option>
    <option value="jinghua">京华老宋体</option>
+   <option value="custom">已上传的自定义字体</option>
   </select>
-  <p class="setting-hint">字体选择仅作用于「复古文学纸页」。设备未安装对应字体时，请通过「样式」上传字体文件。</p>
+  <button class="upload-shortcut" id="classicPaperFontUpload" type="button" style="margin-top:9px">上传 / 更换本系列字体</button>
+  <p class="setting-hint">字体选择只影响「复古文学纸页」。若设备没有对应字体，可上传该字体的 TTF、OTF、WOFF 或 WOFF2 文件，预览与导出都会使用它。</p>
  </div>
 </div><div class="setting-block"><div class="setting-heading-row"><h3>更多设置</h3><span>控制卡片显示内容</span></div><div id="fieldChecks" class="field-toggles"></div></div>
       </section>
@@ -139,7 +132,7 @@ const series=[
  {id:'mag',kind:'book',name:'杂志',count:6,desc:'像杂志内页那样排',sub:'现代编辑设计与图文穿插',variants:['咖啡遮罩','活页手记','杂志专栏','档案书页','READO版式','倾斜便签']},
  {id:'lit',kind:'book',name:'文学',count:9,desc:'纸和铅字的味道',sub:'书页实景与暖调光影',variants:['书页特写','咖啡书页','手写信纸','暖光书页','白玫瑰书页','牛皮纸条','灰纸印字','暗调开卷','床品书封']},
  {id:'minimal',kind:'book',name:'极简',count:8,desc:'只留最重要的那几句',sub:'留白、色块与强对比',variants:['光影引号','红字纸纹','竖排水印','档案留白','红白色块','信笺排版','黑底红字','蓝字水印']},
- {id:'classicPaper',kind:'book',name:'复古文学纸页',count:1,desc:'像一页值得珍藏的旧书纸页',sub:'明朝体、细横线与六种纸张材质',variants:['复古文学纸页']},
+ {id:'classicPaper',kind:'book',name:'复古文学纸页',count:6,desc:'像一页值得珍藏的旧书纸页',sub:'明朝体、细横线与六种纸张材质',variants:['原始象牙白','暗黑做旧皮革','复古牛皮纸','明亮羊皮纸','泛黄宣纸','冷灰棉麻纸']},
  {id:'ticket',kind:'film',name:'影视票根',count:5,desc:'把一场故事留作纪念',sub:'票券、齿孔与观影档案',variants:['黑色场记板长票','竖版影院票','横版复古电影票','黑底收藏票','可撕双联票']},
  {id:'poster',kind:'film',name:'影视海报台词',count:2,desc:'让喜欢的台词成为海报',sub:'剧照、蒙版与中英文字',variants:['半透明色块','暗部留白']}
 ];
@@ -155,7 +148,7 @@ customFields=loadCustomFields();
 const $=id=>document.getElementById(id);
 // 用户提供的象牙白纸纹参考图：压缩内嵌，离线可用。
 const classicIvoryTexture=new Image();
-classicIvoryTexture.onload=()=>{if(activeSeries.id==='classicPaper'&&$('classicPaperTexture').value==='ivory')render()};
+classicIvoryTexture.onload=()=>{if(activeSeries.id==='classicPaper'&&variant===0)render()};
 classicIvoryTexture.src='data:image/jpeg;base64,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';
 let expandedSeriesId='cat';
 let paletteOverride=false;
@@ -168,7 +161,7 @@ function swatchFor(seriesId,index){
   mag:['linear-gradient(145deg,#d9c4ab,#f4eee2)','linear-gradient(145deg,#f5efe4,#c8c0b3)','linear-gradient(145deg,#fff,#d8d5ce)','linear-gradient(145deg,#e8dfd0,#b7a88e)','linear-gradient(145deg,#fff,#e9e8e2)','linear-gradient(145deg,#f4ead9,#b9b5a9)'],
   lit:['linear-gradient(145deg,#f0e4d1,#87765f)','linear-gradient(145deg,#b8a991,#eee8dc)','linear-gradient(145deg,#343638,#ddd9cd)','linear-gradient(145deg,#e8d2ad,#f6e9ce)','linear-gradient(145deg,#e7e6e0,#fff)','linear-gradient(145deg,#c3a16d,#564332)','linear-gradient(145deg,#d2d4d0,#6d786e)','linear-gradient(145deg,#111,#cbbfa8)','linear-gradient(145deg,#eee,#c4c2b8)'],
   minimal:['linear-gradient(145deg,#f5f1e8,#d1c5b4)','linear-gradient(145deg,#fff,#dbd8d1)','linear-gradient(145deg,#e8dfd1,#c9bba4)','linear-gradient(145deg,#fff,#eee)','linear-gradient(145deg,#a83a29,#f5e6d2)','linear-gradient(145deg,#f9f8f3,#d6d2c9)','linear-gradient(145deg,#050505,#303030)','linear-gradient(145deg,#fff,#bcd0ec)'],
-  classicPaper:['linear-gradient(145deg,#f5f2eb,#e8e0d3)'],
+  classicPaper:['linear-gradient(145deg,#F5F2EB,#E8E0D3)','linear-gradient(145deg,#171716,#49433D)','linear-gradient(145deg,#746052,#9A806C)','linear-gradient(145deg,#F5E6C4,#E3CEA4)','linear-gradient(145deg,#E6CB91,#C7A365)','linear-gradient(145deg,#F0EFEB,#DCDCD7)'],
   ticket:['linear-gradient(145deg,#050505,#272727)','linear-gradient(145deg,#95c2d0,#f7f5eb)','linear-gradient(145deg,#dfd1b0,#f8f0de)','linear-gradient(145deg,#050505,#f8f7f0)','linear-gradient(145deg,#303744,#f1e7d2)'],
   poster:['linear-gradient(145deg,#17212b,#73777b)','linear-gradient(145deg,#151515,#555b61)']
  };
@@ -320,7 +313,8 @@ function renderCore(){
  const quote=$('quote').value||'在这里写下值得收藏的一句话。',work=isShown(0)?$('work').value:'',creator=isShown(1)?$('creator').value:'',thought=isShown(4)?$('thought').value:'',date=isShown(dateIndex)?$('date').value:'',extra=isShown(5)?$('extra').value:'',role=isShown(roleIndex)?$('role').value:'';
  // 复古文学纸页：独立的文学书页版式，六种可切换纸张材质。
  if(classicPaper){
-  const paperKey=$('classicPaperTexture').value||'ivory';
+  const paperKeys=['ivory','dark','kraft','parchment','aged','cool'];
+  const paperKey=paperKeys[variant]||'ivory';
   const paperBase={
    ivory:{bg:'#F5F2EB',light:'#FAF8F2'},dark:{bg:'#242321',light:'#34312E'},
    kraft:{bg:'#746052',light:'#8A7561'},parchment:{bg:'#E8D4A9',light:'#F2E2BD'},
@@ -329,6 +323,7 @@ function renderCore(){
   const chosenColorway=classicPaperColorways.find(item=>item.id===classicPaperPalette)||classicPaperColorways[0];
   const isDarkPaper=paperKey==='dark'||paperKey==='kraft';
   const p={...(paperBase[paperKey]||paperBase.ivory),...(isDarkPaper?chosenColorway.dark:chosenColorway.light)};
+  if(!p.paper)p.paper=isDarkPaper?'#343039':'#F1E9E4';
 
   let seed=paperKey.split('').reduce((a,ch)=>a+ch.charCodeAt(0),37);
   const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
@@ -378,7 +373,7 @@ function renderCore(){
   }
   if(paperKey==='aged'){const edge=ctx.createLinearGradient(0,0,0,H);edge.addColorStop(0,'rgba(105,65,28,.2)');edge.addColorStop(.13,'transparent');edge.addColorStop(.87,'transparent');edge.addColorStop(1,'rgba(105,65,28,.22)');ctx.fillStyle=edge;ctx.fillRect(0,0,W,H)}
   // 配色为纸面轻微着色，同时保留原有颗粒、纤维与斑驳纹理。
-  if(p.paper){ctx.save();ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=(paperKey==='dark'||paperKey==='kraft')?.34:.28;ctx.fillStyle=p.paper;ctx.fillRect(0,0,W,H);ctx.restore()}
+  if(p.paper){ctx.save();ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=(paperKey==='dark'||paperKey==='kraft')?.42:.36;ctx.fillStyle=p.paper;ctx.fillRect(0,0,W,H);ctx.restore()}
 
   // 版式：10% 左右边距、统一左对齐、顶部和底部细线。
   ctx.strokeStyle=p.line;ctx.lineWidth=1.15;ctx.beginPath();ctx.moveTo(90,205);ctx.lineTo(810,205);ctx.stroke();
@@ -761,7 +756,8 @@ function renderSavedWorks(){
   $('quote').value=item.quote||'';$('work').value=item.work||'';$('creator').value=item.creator||'';$('role').value=item.role||'';$('date').value=item.date||'';$('thought').value=item.thought||'';$('extra').value=item.extra||'';
   if(Array.isArray(item.customFields)){customFields=item.customFields;saveCustomFields();drawCustomFieldControls()}
   if(item.selectedColor){selectedColor=item.selectedColor;$('customColor').value=item.customColor||item.selectedColor;paletteOverride=!!item.paletteOverride;drawColors()}
-  if(item.classicPaperTexture){$('classicPaperTexture').value=item.classicPaperTexture;}
+  if(Number.isInteger(item.classicPaperVariant)){variant=Math.max(0,Math.min(5,item.classicPaperVariant));}
+  else if(item.classicPaperTexture){variant=({ivory:0,dark:1,kraft:2,parchment:3,aged:4,cool:5})[item.classicPaperTexture]??0;}
   if(item.classicPaperPalette){classicPaperPalette=item.classicPaperPalette;drawClassicPaperColorways()}
   if(item.classicPaperFont){$('classicPaperFont').value=item.classicPaperFont;}
   if(item.font&&document.querySelector('#font option[value="'+item.font+'"]'))$('font').value=item.font;
@@ -781,7 +777,7 @@ function saveCurrentWork(){
   title:$('work').value||$('quote').value.slice(0,24)||'Anyee 卡片',
   kind:kind,seriesId:activeSeries.id,seriesName:activeSeries.name,variant:variant,
   quote:$('quote').value,work:$('work').value,creator:$('creator').value,role:$('role').value,date:$('date').value,thought:$('thought').value,extra:$('extra').value,ratio:$('ratio').value,
-  image:canvas.toDataURL('image/jpeg',.72),uploadedImage:savedUpload,classicPaperTexture:$('classicPaperTexture').value,classicPaperPalette:classicPaperPalette,classicPaperFont:$('classicPaperFont').value,customFields:customFields,visibleFields:[...document.querySelectorAll('#fieldChecks input')].map(input=>input.checked),paletteOverride:paletteOverride,selectedColor:selectedColor,customColor:$('customColor').value,font:$('font').value,createdAt:new Date().toLocaleDateString()
+  image:canvas.toDataURL('image/jpeg',.72),uploadedImage:savedUpload,classicPaperVariant:activeSeries.id==='classicPaper'?variant:null,classicPaperPalette:classicPaperPalette,classicPaperFont:$('classicPaperFont').value,customFields:customFields,visibleFields:[...document.querySelectorAll('#fieldChecks input')].map(input=>input.checked),paletteOverride:paletteOverride,selectedColor:selectedColor,customColor:$('customColor').value,font:$('font').value,createdAt:new Date().toLocaleDateString()
  };
  try{
   const items=readSavedWorks();items.unshift(item);localStorage.setItem('anyee-saved-works-v1',JSON.stringify(items.slice(0,8)));
@@ -796,9 +792,9 @@ document.querySelectorAll('.tab').forEach(button=>button.onclick=()=>{
 });
 document.querySelectorAll('.editor-tab').forEach(button=>button.addEventListener('click',()=>setEditorPage(button.dataset.page)));
 $('fontManageShortcut').onclick=()=>setEditorPage('style');
-$('classicPaperTexture').addEventListener('change',()=>{try{localStorage.setItem('anyee-classic-paper-texture',$('classicPaperTexture').value)}catch(e){}render()});
+$('classicPaperFontUpload').onclick=()=>$('fontUpload').click();
 $('classicPaperFont').addEventListener('change',()=>{try{localStorage.setItem('anyee-classic-paper-font',$('classicPaperFont').value)}catch(e){}render()});
-try{$('classicPaperTexture').value=localStorage.getItem('anyee-classic-paper-texture')||'ivory';classicPaperPalette=localStorage.getItem('anyee-classic-paper-palette')||'plum';$('classicPaperFont').value=localStorage.getItem('anyee-classic-paper-font')||'serif'}catch(e){}
+try{classicPaperPalette=localStorage.getItem('anyee-classic-paper-palette')||'plum';$('classicPaperFont').value=localStorage.getItem('anyee-classic-paper-font')||'serif'}catch(e){}
 drawClassicPaperColorways();
 $('fontUploadShortcut').onclick=()=>$('fontUpload').click();
 $('ratioOptions').querySelectorAll('.ratio-chip').forEach(button=>button.addEventListener('click',()=>{
@@ -811,7 +807,7 @@ $('ratioOptions').querySelectorAll('.ratio-chip').forEach(button=>button.addEven
 $('customColor').oninput=()=>{selectedColor=$('customColor').value;paletteOverride=true;render()};
 $('fieldChecks').addEventListener('change',render);
 $('imageUpload').onchange=e=>{const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{uploadedImageDataUrl=String(reader.result||'');const image=new Image();image.onload=()=>{uploadedImage=image;render();showToast('图片已载入')};image.src=uploadedImageDataUrl};reader.readAsDataURL(file)};
-$('fontUpload').onchange=e=>{const file=e.target.files[0];if(!file)return;const url=URL.createObjectURL(file),face=new FontFace('AnyeeCustom','url('+url+')');face.load().then(fontFace=>{document.fonts.add(fontFace);customFont='AnyeeCustom';let option=document.querySelector('#font option[value=custom]');if(!option){option=document.createElement('option');option.value='custom';option.textContent='已上传字体';$('font').appendChild(option)}$('font').value='custom';render();showToast('字体已载入并应用')}).catch(()=>showToast('字体载入失败，请尝试 TTF、OTF 或 WOFF'))};
+$('fontUpload').onchange=e=>{const file=e.target.files[0];if(!file)return;const url=URL.createObjectURL(file),face=new FontFace('AnyeeCustom','url('+url+')');face.load().then(fontFace=>{document.fonts.add(fontFace);customFont='AnyeeCustom';let option=document.querySelector('#font option[value=custom]');if(!option){option=document.createElement('option');option.value='custom';option.textContent='已上传字体';$('font').appendChild(option)}let classicOption=$('classicPaperFont').querySelector('option[value=custom]');if(!classicOption){classicOption=document.createElement('option');classicOption.value='custom';classicOption.textContent='已上传的自定义字体';$('classicPaperFont').appendChild(classicOption)}$('font').value='custom';$('classicPaperFont').value='custom';try{localStorage.setItem('anyee-classic-paper-font','custom')}catch(e){}render();showToast('字体已载入并应用')}).catch(()=>showToast('字体载入失败，请尝试 TTF、OTF 或 WOFF'))};
 $('exportBtn').onclick=()=>{render();const src=$('preview'),out=document.createElement('canvas');out.width=src.width*2;out.height=src.height*2;out.getContext('2d').drawImage(src,0,0,out.width,out.height);const link=document.createElement('a');link.download='Anyee-card-2x.png';link.href=out.toDataURL('image/png');link.click();showToast('高清图片已生成')};
 $('generateBtn').onclick=()=>{render();showToast('卡片已更新')};
 $('saveBtn').onclick=saveCurrentWork;
