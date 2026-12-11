@@ -327,10 +327,38 @@ function renderCore(){
    ctx.fillStyle=tone;ctx.fillRect(0,0,W,H);
   }
   const hasIvoryTexture=paperKey==='ivory'&&warmIvoryTexture.complete&&warmIvoryTexture.naturalWidth;
-  const grain=paperKey==='dark'||paperKey==='aged'?2500:paperKey==='kraft'?2200:paperKey==='parchment'?1000:paperKey==='ivory'?2400:1500;
-  for(let i=0;i<grain;i++){const x=rnd()*W,y=rnd()*H,a=rnd();ctx.fillStyle=paperKey==='dark'?(a>.5?'rgba(225,215,198,.12)':'rgba(0,0,0,.16)'):paperKey==='ivory'?(a>.5?'rgba(255,255,250,.075)':'rgba(112,103,91,.025)'):(a>.5?'rgba(255,255,255,.13)':'rgba(65,52,39,.07)');const dot=paperKey==='ivory'?.3+rnd()*.55:.5+rnd()*1.3;ctx.fillRect(x,y,dot,dot)}
-  const fibers=paperKey==='kraft'?240:paperKey==='dark'?110:paperKey==='aged'?175:paperKey==='cool'?145:paperKey==='ivory'?230:110;
-  for(let i=0;i<fibers;i++){const x=rnd()*W,y=rnd()*H;ctx.strokeStyle=paperKey==='dark'?'rgba(220,210,194,.13)':paperKey==='ivory'?'rgba(126,116,101,.038)':'rgba(112,92,65,.12)';ctx.lineWidth=paperKey==='ivory'?.18+rnd()*.22:.35+rnd()*.7;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(rnd()-.5)*(paperKey==='kraft'?36:paperKey==='ivory'?24:16),y+(rnd()-.5)*(paperKey==='ivory'?1.8:6));ctx.stroke()}
+  // 象牙白：高级手工书纸的细腻纸浆层次。全幅均匀铺开，纹理清晰但保持低对比。
+  if(paperKey==='ivory'){
+   // 细小纸浆颗粒：比原版更丰富，颗粒大小有自然差异，不形成污点。
+   for(let i=0;i<6200;i++){
+    const x=rnd()*W,y=rnd()*H,a=rnd(),d=.22+rnd()*.62;
+    ctx.fillStyle=a>.53?'rgba(255,255,250,.105)':'rgba(119,108,92,.052)';
+    ctx.fillRect(x,y,d,d);
+   }
+   // 细短、方向略有变化的植物纤维，分布于整张纸面。
+   for(let i=0;i<1450;i++){
+    const x=rnd()*W,y=rnd()*H,len=5+rnd()*27,angle=(rnd()-.5)*.34;
+    const light=rnd()>.48;
+    ctx.strokeStyle=light?'rgba(255,255,250,.20)':'rgba(123,111,94,.105)';
+    ctx.lineWidth=.22+rnd()*.34;
+    ctx.beginPath();ctx.moveTo(x,y);
+    ctx.lineTo(x+Math.cos(angle)*len,y+Math.sin(angle)*len);
+    ctx.stroke();
+   }
+   // 极淡的纸浆云纹，只提供轻微明暗起伏，不出现旧纸污渍或折痕。
+   for(let i=0;i<34;i++){
+    const x=rnd()*W,y=rnd()*H,rx=24+rnd()*105,ry=10+rnd()*48;
+    const cloud=ctx.createRadialGradient(x,y,0,x,y,Math.max(rx,ry));
+    cloud.addColorStop(0,rnd()>.5?'rgba(255,255,255,.035)':'rgba(151,137,116,.018)');
+    cloud.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.fillStyle=cloud;ctx.beginPath();ctx.ellipse(x,y,rx,ry,rnd()*.5,0,Math.PI*2);ctx.fill();
+   }
+  }else{
+   const grain=paperKey==='dark'||paperKey==='aged'?2500:paperKey==='kraft'?2200:paperKey==='parchment'?1000:1500;
+   for(let i=0;i<grain;i++){const x=rnd()*W,y=rnd()*H,a=rnd();ctx.fillStyle=paperKey==='dark'?(a>.5?'rgba(225,215,198,.12)':'rgba(0,0,0,.16)'):(a>.5?'rgba(255,255,255,.13)':'rgba(65,52,39,.07)');const dot=.5+rnd()*1.3;ctx.fillRect(x,y,dot,dot)}
+   const fibers=paperKey==='kraft'?240:paperKey==='dark'?110:paperKey==='aged'?175:paperKey==='cool'?145:110;
+   for(let i=0;i<fibers;i++){const x=rnd()*W,y=rnd()*H;ctx.strokeStyle=paperKey==='dark'?'rgba(220,210,194,.13)':'rgba(112,92,65,.12)';ctx.lineWidth=.35+rnd()*.7;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(rnd()-.5)*(paperKey==='kraft'?36:16),y+(rnd()-.5)*6);ctx.stroke()}
+  }
   if(paperKey==='dark'){for(let i=0;i<125;i++){const x=rnd()*W,y=rnd()*H;ctx.strokeStyle='rgba(215,205,187,.19)';ctx.lineWidth=.5+rnd();ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(rnd()-.5)*95,y+(rnd()-.5)*34);ctx.stroke()}const edge=ctx.createRadialGradient(W/2,H/2,260,W/2,H/2,760);edge.addColorStop(0,'transparent');edge.addColorStop(1,'rgba(0,0,0,.55)');ctx.fillStyle=edge;ctx.fillRect(0,0,W,H)}
   if(paperKey==='kraft'||paperKey==='aged'){for(let i=0;i<(paperKey==='aged'?300:175);i++){const x=rnd()*W,y=rnd()*H,r=paperKey==='aged'?5+rnd()*65:14+rnd()*95;ctx.fillStyle=paperKey==='aged'?'rgba(104,65,29,.12)':'rgba(44,33,25,.075)';ctx.beginPath();ctx.ellipse(x,y,r,r*(.35+rnd()*.7),rnd(),0,Math.PI*2);ctx.fill()}}
   // 依照用户五张材质参考图强化真实纸面层次，而非单纯底色滤镜。
