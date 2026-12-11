@@ -122,7 +122,9 @@ const palettes=[
  {name:'莫兰迪',colors:['#d9e2eb','#d7d0c5','#aeb9b1','#c6b8b0','#b9c3d2']},
  {name:'马卡龙',colors:['#f7dce3','#f8e8b9','#d7e9dc','#d8e5f6','#eadcf5']},
  {name:'复古',colors:['#b8a18a','#d7c5a6','#6d7768','#9a6c58','#e7dfcf']},
- {name:'极简',colors:['#f5f1e8','#ffffff','#202020','#a93425','#1d3157']}
+ {name:'极简',colors:['#f5f1e8','#ffffff','#202020','#a93425','#1d3157']},
+ {name:'洛可可',colors:['#ead9d2','#d9c7d5','#c8d3df','#e9dfc8','#b9c4b0']},
+ {name:'莫兰迪·柔雾',colors:['#c9c5bd','#b8c4c0','#c8b8b2','#b9c3d0','#d8cfc2']}
 ];
 let kind='book',activeSeries=series.find(item=>item.kind==='book'),variant=0,uploadedImage=null,uploadedImageDataUrl=null,customFont=null,selectedColor=palettes[0].colors[0],customFields=[],customTextColor=null;
 function loadCustomFields(){try{return JSON.parse(localStorage.getItem('anyee-custom-fields-v1-'+kind)||'[]')}catch(e){return []}}
@@ -704,7 +706,13 @@ function drawCustomFieldOverlay(){
 }
 function render(){
  renderCore();
- if(paletteOverride&&activeSeries.id!=='classicPaper'){const canvas=$('preview'),ctx=canvas.getContext('2d');ctx.save();ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=.24;ctx.fillStyle=selectedColor;ctx.fillRect(0,0,canvas.width,canvas.height);ctx.restore()}
+ // 配色在模板完整绘制后统一应用，避免模板内部固定底色覆盖用户选择。
+ // 柔光着色保留照片、文字及纸张纤维/浮雕细节。
+ if(paletteOverride&&activeSeries.id!=='classicPaper'){
+  const canvas=$('preview'),ctx=canvas.getContext('2d');
+  ctx.save();ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=.46;
+  ctx.fillStyle=selectedColor;ctx.fillRect(0,0,canvas.width,canvas.height);ctx.restore();
+ }
  drawCustomFieldOverlay();
 }
 
