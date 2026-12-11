@@ -128,9 +128,7 @@ let kind='book',activeSeries=series.find(item=>item.kind==='book'),variant=0,upl
 function loadCustomFields(){try{return JSON.parse(localStorage.getItem('anyee-custom-fields-v1-'+kind)||'[]')}catch(e){return []}}
 customFields=loadCustomFields();
 const $=id=>document.getElementById(id);
-const ivoryPaperTexture=new Image();
-ivoryPaperTexture.src='./assets/classic-paper-warm-ivory-v2.svg';
-ivoryPaperTexture.onload=()=>{if(activeSeries&&activeSeries.id==='classicPaper'&&variant===0)renderCore()};
+// 模板一纸张纹理由 Canvas 直接绘制，避免外部背景资源加载失败。
 
 // Legacy ivory bitmap removed; the original ivory paper is freshly drawn in renderCore().
 
@@ -306,17 +304,37 @@ function renderCore(){
   const quoteBottom=quoteTop+Math.max(1,lines.length)*lineHeight;
   const authorY=quoteBottom+112,dateY=authorY+62;
   H=Math.max(H,dateY+210);c.height=H;applyTextColorPatch(ctx);
-  // 原始象牙白背景：清除旧版叠加与旧化效果，仅保留一套完整、独立的手工书纸纹理。
+  // 模板一：直接在画布上重置并绘制纸张肌理，不依赖外部 SVG/图片加载。
   if(paperKey==='ivory'){
-   // 模板一专用暖象牙白手工纸背景；仅替换背景图层，不改变文字与版式。
-   if(ivoryPaperTexture.complete&&ivoryPaperTexture.naturalWidth){
-    ctx.drawImage(ivoryPaperTexture,0,0,W,H);
-   }else{
-    ctx.fillStyle='#F8F6F0';ctx.fillRect(0,0,W,H);
-    const fallbackLight=ctx.createRadialGradient(W*.46,H*.4,Math.min(W,H)*.06,W*.5,H*.5,Math.max(W,H)*.86);
-    fallbackLight.addColorStop(0,'rgba(255,255,252,.18)');
-    fallbackLight.addColorStop(1,'rgba(139,128,110,.045)');
-    ctx.fillStyle=fallbackLight;ctx.fillRect(0,0,W,H);
+   ctx.globalCompositeOperation='source-over';
+   ctx.fillStyle='#F8F6F0';
+   ctx.fillRect(0,0,W,H);
+   // 细密纸浆底纹：低对比随机微粒，避免看起来像数字噪点。
+   for(let i=0;i<14500;i++){
+    const x=rnd()*W,y=rnd()*H,r=.22+rnd()*.72;
+    ctx.fillStyle=rnd()>.48?'rgba(255,255,250,.22)':'rgba(139,128,111,.105)';
+    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+   }
+   // 长短不一、方向自然变化的纸纤维。
+   for(let i=0;i<6200;i++){
+    const x=rnd()*W,y=rnd()*H,len=2.5+rnd()*17,ang=(rnd()-.5)*1.45;
+    const dx=Math.cos(ang)*len,dy=Math.sin(ang)*len;
+    ctx.lineWidth=.35+rnd()*.9;
+    ctx.strokeStyle=rnd()>.46?'rgba(255,255,255,.48)':'rgba(145,133,115,.20)';
+    ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+dx*.48+(rnd()-.5)*1.8,y+dy*.48+(rnd()-.5)*1.8,x+dx,y+dy);ctx.stroke();
+   }
+   // 交织的极细横纵纤维，产生纸浆压制后的细密织理。
+   for(let i=0;i<2300;i++){
+    const x=rnd()*W,y=rnd()*H,len=3+rnd()*12,slant=(rnd()-.5)*.65;
+    ctx.lineWidth=.3+rnd()*.45;
+    ctx.strokeStyle=rnd()>.5?'rgba(255,255,255,.30)':'rgba(153,143,127,.13)';
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+len,y+slant*len);ctx.stroke();
+   }
+   // 极轻的压纹高光与阴影点，让纸面有细微凹凸，而不是平面色块。
+   for(let i=0;i<4200;i++){
+    const x=rnd()*W,y=rnd()*H,rx=.45+rnd()*1.25,ry=.3+rnd()*.8;
+    ctx.fillStyle=rnd()>.5?'rgba(255,255,255,.25)':'rgba(130,120,105,.075)';
+    ctx.beginPath();ctx.ellipse(x,y,rx,ry,(rnd()-.5)*.8,0,Math.PI*2);ctx.fill();
    }
   }else{
    const gradient=ctx.createLinearGradient(0,0,W,H);
