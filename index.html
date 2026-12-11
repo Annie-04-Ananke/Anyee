@@ -128,28 +128,11 @@ let kind='book',activeSeries=series.find(item=>item.kind==='book'),variant=0,upl
 function loadCustomFields(){try{return JSON.parse(localStorage.getItem('anyee-custom-fields-v1-'+kind)||'[]')}catch(e){return []}}
 customFields=loadCustomFields();
 const $=id=>document.getElementById(id);
-// 模板一专用：将用户提供的 .paper-texture CSS 作为唯一背景源，生成可绘制到 Canvas 的图像。
-// 这样实时预览、缩略图、保存作品和 PNG 导出都会使用同一张背景，不会只在 CSS 层显示。
 const ivoryPaperTexture=new Image();
-const ivoryPaperTextureCss = String.raw`
-.paper-texture {
-    width: 100%;
-    height: 100vh;
-    position: relative;
-    background-color: #f2e9db;
-    background-blend-mode: multiply, overlay, soft-light, normal;
-    background-image:
-        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='fiber'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.015 0.65' numOctaves='3' result='noise'/%3E%3CfeColorMatrix type='matrix' values='1 0 0 0 0, 0 1 0 0 0, 0 0 1 0 0, 0 0 0.04 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23fiber)'/%3E%3C/svg%3E"),
-        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='bump'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' result='noise'/%3E%3CfeDiffuseLighting in='noise' lighting-color='%23ffffff' surfaceScale='1.0' result='light'%3E%3CfeDistantLight azimuth='45' elevation='60'/%3E%3C/feDiffuseLighting%3E%3CfeComposite in='light' in2='SourceGraphic' operator='in'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23bump)'/%3E%3C/svg%3E"),
-        repeating-linear-gradient(15deg, transparent, transparent 2px, rgba(0,0,0,0.008) 2px, rgba(0,0,0,0.008) 3px),
-        repeating-linear-gradient(-30deg, transparent, transparent 3px, rgba(255,255,255,0.015) 3px, rgba(255,255,255,0.015) 4px),
-        radial-gradient(ellipse at center, rgba(255,255,255,0) 30%, rgba(160, 145, 120, 0.08) 75%, rgba(140, 125, 100, 0.18) 100%);
-    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-}`;
-const ivoryPaperSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200" viewBox="0 0 900 1200"><foreignObject x="0" y="0" width="900" height="1200"><div xmlns="http://www.w3.org/1999/xhtml" style="width:900px;height:1200px;overflow:hidden"><style>'+ivoryPaperTextureCss+'</style><div class="paper-texture"></div></div></foreignObject></svg>';
+ivoryPaperTexture.src='./assets/classic-paper-warm-ivory.svg';
 ivoryPaperTexture.onload=()=>{if(activeSeries&&activeSeries.id==='classicPaper'&&variant===0)renderCore()};
-ivoryPaperTexture.onerror=()=>{console.warn('模板一 CSS 纸张背景载入失败')};
-ivoryPaperTexture.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(ivoryPaperSvg);
+
+// Legacy ivory bitmap removed; the original ivory paper is freshly drawn in renderCore().
 
 let expandedSeriesId='mood';
 let paletteOverride=false;
@@ -323,12 +306,17 @@ function renderCore(){
   const quoteBottom=quoteTop+Math.max(1,lines.length)*lineHeight;
   const authorY=quoteBottom+112,dateY=authorY+62;
   H=Math.max(H,dateY+210);c.height=H;applyTextColorPatch(ctx);
-  // 模板一只绘制用户提供的 .paper-texture CSS 背景；旧象牙白底图及旧纹理逻辑已完全移除。
+  // 原始象牙白背景：清除旧版叠加与旧化效果，仅保留一套完整、独立的手工书纸纹理。
   if(paperKey==='ivory'){
+   // 模板一专用暖象牙白手工纸背景；仅替换背景图层，不改变文字与版式。
    if(ivoryPaperTexture.complete&&ivoryPaperTexture.naturalWidth){
     ctx.drawImage(ivoryPaperTexture,0,0,W,H);
    }else{
     ctx.fillStyle='#f2e9db';ctx.fillRect(0,0,W,H);
+    const fallbackLight=ctx.createRadialGradient(W*.46,H*.4,Math.min(W,H)*.06,W*.5,H*.5,Math.max(W,H)*.86);
+    fallbackLight.addColorStop(0,'rgba(255,255,252,.18)');
+    fallbackLight.addColorStop(1,'rgba(139,128,110,.045)');
+    ctx.fillStyle=fallbackLight;ctx.fillRect(0,0,W,H);
    }
   }else{
    const gradient=ctx.createLinearGradient(0,0,W,H);
