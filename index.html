@@ -789,7 +789,7 @@ $('ratioOptions').querySelectorAll('.ratio-chip').forEach(button=>button.addEven
  updateRatioButtons();render();
 }));
 ['customWidth','customHeight'].forEach(id=>$(id).addEventListener('input',()=>{if($('ratio').value!=='custom'){$('ratio').value='custom';updateRatioButtons()}render()}));
-['quote','thought','work','creator','role','date','extra','ratio','font','customColor'].forEach(id=>$(id).addEventListener('input',render));
+['quote','thought','work','creator','role','date','extra','ratio','font'].forEach(id=>$(id).addEventListener('input',render));
  $('font').addEventListener('change',async()=>{const map={huiwen:'Huiwen-mincho',dongguan:'STDongGuanTi',hand:'DymonShouXieTi',jinghua:'KingHwaOldSong'};const family=map[$('font').value];if(family){try{await document.fonts.load('32px "'+family+'"','书摘摘录文字 Anyee');await document.fonts.ready}catch(e){}}render()});
  $('textColor').addEventListener('input',()=>{customTextColor=$('textColor').value;try{localStorage.setItem('anyee-text-color',customTextColor)}catch(e){}render()});
 $('customColor').oninput=()=>{selectedColor=$('customColor').value;paletteOverride=true;render()};
