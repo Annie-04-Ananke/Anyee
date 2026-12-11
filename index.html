@@ -301,13 +301,8 @@ function renderCore(){
  if(classicPaper){
   const paperKeys=['ivory','dark','kraft','parchment','aged','cool'];
   const paperKey=paperKeys[variant]||'ivory';
-  const paperBase={
-   ivory:{bg:'#f2e9db',light:'#f2e9db'},dark:{bg:'#242321',light:'#34312E'},
-   kraft:{bg:'#746052',light:'#8A7561'},parchment:{bg:'#E8D4A9',light:'#F2E2BD'},
-   aged:{bg:'#D9B879',light:'#E8CD98'},cool:{bg:'#E4E3DF',light:'#F0EFEB'}
-  };
   const isDarkPaper=paperKey==='dark'||paperKey==='kraft';
-  const p={...(paperBase[paperKey]||paperBase.ivory),ink:isDarkPaper?'#F0E8E0':'#4B4035',muted:isDarkPaper?'#D5C4BA':'#806D5A',line:isDarkPaper?'#BFAE9F':'#A99A86',paper:paletteOverride?selectedColor:null};
+  const p={ink:isDarkPaper?'#F0E8E0':'#4B4035',muted:isDarkPaper?'#D5C4BA':'#806D5A',line:isDarkPaper?'#BFAE9F':'#A99A86',paper:paletteOverride?selectedColor:null};
 
   let seed=paperKey.split('').reduce((a,ch)=>a+ch.charCodeAt(0),37);
   const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
@@ -359,9 +354,16 @@ function renderCore(){
    for(let y=0;y<H;y+=7){ctx.strokeStyle='rgba(90,92,90,.018)';ctx.lineWidth=.35;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
   }
   if(paperKey==='aged'){const edge=ctx.createLinearGradient(0,0,0,H);edge.addColorStop(0,'rgba(105,65,28,.2)');edge.addColorStop(.13,'transparent');edge.addColorStop(.87,'transparent');edge.addColorStop(1,'rgba(105,65,28,.22)');ctx.fillStyle=edge;ctx.fillRect(0,0,W,H)}
-  // 配色为纸面轻微着色，同时保留原有颗粒、纤维与斑驳纹理。
-  // 所有复古文学纸页材质（包括原始象牙白）都允许应用配色；在纹理绘制之后轻柔着色，保留纤维与浮雕细节。
-  if(p.paper){ctx.save();ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=paperKey==='ivory'?.28:(paperKey==='dark'||paperKey==='kraft')?.62:.58;ctx.fillStyle=p.paper;ctx.fillRect(0,0,W,H);ctx.restore()}
+  // 配色直接以半透明颜色层覆盖纸面：避免 soft-light 对浅色纸张几乎不起作用。
+  // 在纹理绘制之后叠色，保留纸张颗粒、纤维、污渍与浮雕的明暗起伏。
+  if(p.paper){
+   ctx.save();
+   ctx.globalCompositeOperation='source-over';
+   ctx.globalAlpha=paperKey==='ivory'?.32:(paperKey==='dark'||paperKey==='kraft')?.38:.36;
+   ctx.fillStyle=p.paper;
+   ctx.fillRect(0,0,W,H);
+   ctx.restore();
+  }
 
   // 版式：10% 左右边距、统一左对齐、顶部和底部细线。
   ctx.strokeStyle=p.line;ctx.lineWidth=1.15;ctx.beginPath();ctx.moveTo(90,205);ctx.lineTo(810,205);ctx.stroke();
