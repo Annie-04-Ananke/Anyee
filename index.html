@@ -287,7 +287,7 @@ function renderCore(){
   const paperKeys=['ivory','dark','kraft','parchment','aged','cool'];
   const paperKey=paperKeys[variant]||'ivory';
   const paperBase={
-   ivory:{bg:'#F8F5EF',light:'#FBF9F4'},dark:{bg:'#242321',light:'#34312E'},
+   ivory:{bg:'#F7F3EA',light:'#FAF7F0'},dark:{bg:'#242321',light:'#34312E'},
    kraft:{bg:'#746052',light:'#8A7561'},parchment:{bg:'#E8D4A9',light:'#F2E2BD'},
    aged:{bg:'#D9B879',light:'#E8CD98'},cool:{bg:'#E4E3DF',light:'#F0EFEB'}
   };
@@ -312,18 +312,18 @@ function renderCore(){
   else if(paperKey==='parchment'){gradient.addColorStop(0,'#F5E6C4');gradient.addColorStop(1,'#E3CEA4')}
   else if(paperKey==='aged'){gradient.addColorStop(0,'#E6CB91');gradient.addColorStop(.5,'#D7B575');gradient.addColorStop(1,'#C7A365')}
   else if(paperKey==='cool'){gradient.addColorStop(0,'#F0EFEB');gradient.addColorStop(1,'#DCDCD7')}
-  else if(paperKey==='ivory'){gradient.addColorStop(0,'#FBF9F4');gradient.addColorStop(.48,'#F8F5EF');gradient.addColorStop(1,'#F5F2EB')}
+  else if(paperKey==='ivory'){gradient.addColorStop(0,'#FAF7F0');gradient.addColorStop(.48,'#F7F3EA');gradient.addColorStop(1,'#F4F0E7')}
   else{gradient.addColorStop(0,'#F5F3ED');gradient.addColorStop(.5,'#F2EFE6');gradient.addColorStop(1,'#EFEBE2')}
   ctx.fillStyle=gradient;ctx.fillRect(0,0,W,H);
   if(paperKey==='ivory'){
    if(warmIvoryTexture.complete&&warmIvoryTexture.naturalWidth){
     // Full-bleed handmade-paper texture, gently warmed so it reads as fine ivory book stock.
     ctx.drawImage(warmIvoryTexture,0,0,W,H);
-    ctx.save();ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=.16;ctx.fillStyle='#FFF9F0';ctx.fillRect(0,0,W,H);ctx.restore();
+    ctx.save();ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=.20;ctx.fillStyle='#FFF9EF';ctx.fillRect(0,0,W,H);ctx.restore();
    }
    // Very restrained natural light variation; no stains, creases, tears or aged spots.
    const tone=ctx.createRadialGradient(W*.43,H*.34,Math.min(W,H)*.08,W*.5,H*.5,Math.max(W,H)*.82);
-   tone.addColorStop(0,'rgba(255,255,252,.11)');tone.addColorStop(.58,'rgba(255,255,250,.025)');tone.addColorStop(1,'rgba(151,139,121,.025)');
+   tone.addColorStop(0,'rgba(255,255,252,.09)');tone.addColorStop(.58,'rgba(255,255,250,.02)');tone.addColorStop(1,'rgba(151,139,121,.018)');
    ctx.fillStyle=tone;ctx.fillRect(0,0,W,H);
   }
   const hasIvoryTexture=paperKey==='ivory'&&warmIvoryTexture.complete&&warmIvoryTexture.naturalWidth;
