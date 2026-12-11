@@ -276,9 +276,9 @@ function renderCore(){
   let seed=paperKey.split('').reduce((a,ch)=>a+ch.charCodeAt(0),37);
   const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
   const family='"Huiwen Mincho","HuiwenMincho","FZShuSong-Z01","Songti SC","STSong","Noto Serif SC",serif';
-  const title='《'+(work||'书名').replace(/^[《〈]+\\s*/,'').replace(/\\s*[》〉]+$/,'')+'》';
+  const title='《'+(work||'书名').replace(/^[《〈]+\s*/,'').replace(/\s*[》〉]+$/,'')+'》';
   const quoteFont=46;ctx.fillStyle=p.ink;ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.font=`400 ${quoteFont}px ${family}`;
-  const paragraphs=String(quote).split(/\\n+/);let lines=[];
+  const paragraphs=String(quote).split(/\n+/);let lines=[];
   paragraphs.forEach((part,index)=>{lines=lines.concat(wrapText(ctx,part,720));if(index<paragraphs.length-1)lines.push('')});
   const lineHeight=72,quoteTop=325;
   const quoteBottom=quoteTop+Math.max(1,lines.length)*lineHeight;
@@ -299,6 +299,24 @@ function renderCore(){
   for(let i=0;i<fibers;i++){const x=rnd()*W,y=rnd()*H;ctx.strokeStyle=paperKey==='dark'?'rgba(220,210,194,.13)':'rgba(112,92,65,.12)';ctx.lineWidth=.35+rnd()*.7;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(rnd()-.5)*(paperKey==='kraft'?36:16),y+(rnd()-.5)*6);ctx.stroke()}
   if(paperKey==='dark'){for(let i=0;i<125;i++){const x=rnd()*W,y=rnd()*H;ctx.strokeStyle='rgba(215,205,187,.19)';ctx.lineWidth=.5+rnd();ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(rnd()-.5)*95,y+(rnd()-.5)*34);ctx.stroke()}const edge=ctx.createRadialGradient(W/2,H/2,260,W/2,H/2,760);edge.addColorStop(0,'transparent');edge.addColorStop(1,'rgba(0,0,0,.55)');ctx.fillStyle=edge;ctx.fillRect(0,0,W,H)}
   if(paperKey==='kraft'||paperKey==='aged'){for(let i=0;i<(paperKey==='aged'?300:175);i++){const x=rnd()*W,y=rnd()*H,r=paperKey==='aged'?5+rnd()*65:14+rnd()*95;ctx.fillStyle=paperKey==='aged'?'rgba(104,65,29,.12)':'rgba(44,33,25,.075)';ctx.beginPath();ctx.ellipse(x,y,r,r*(.35+rnd()*.7),rnd(),0,Math.PI*2);ctx.fill()}}
+  // 依照用户五张材质参考图强化真实纸面层次，而非单纯底色滤镜。
+  if(paperKey==='kraft'){
+   for(let i=0;i<95;i++){const x=rnd()*W,y=rnd()*H,len=12+rnd()*68;ctx.strokeStyle=i%2?'rgba(235,219,192,.10)':'rgba(35,27,22,.10)';ctx.lineWidth=.35+rnd()*.8;ctx.beginPath();ctx.moveTo(x,y);ctx.bezierCurveTo(x+len*.25,y-3,x+len*.7,y+4,x+len,y+(rnd()-.5)*5);ctx.stroke()}
+   const vignette=ctx.createRadialGradient(W/2,H/2,260,W/2,H/2,700);vignette.addColorStop(0,'rgba(0,0,0,0)');vignette.addColorStop(1,'rgba(27,20,16,.28)');ctx.fillStyle=vignette;ctx.fillRect(0,0,W,H);
+  }
+  if(paperKey==='parchment'){
+   for(let i=0;i<4200;i++){const x=rnd()*W,y=rnd()*H;ctx.fillStyle=rnd()>.52?'rgba(255,255,244,.12)':'rgba(125,99,62,.035)';ctx.fillRect(x,y,.7,.7)}
+   // 护眼羊皮纸保持干净：不叠加水渍、划痕或明显暗角。
+  }
+  if(paperKey==='aged'){
+   for(let i=0;i<78;i++){const x=rnd()*W,y=rnd()*H,rx=18+rnd()*105,ry=8+rnd()*55;const stain=ctx.createRadialGradient(x,y,1,x,y,Math.max(rx,ry));stain.addColorStop(0,'rgba(103,65,29,.13)');stain.addColorStop(.58,'rgba(139,91,39,.07)');stain.addColorStop(1,'rgba(139,91,39,0)');ctx.fillStyle=stain;ctx.beginPath();ctx.ellipse(x,y,rx,ry,rnd()*Math.PI,0,Math.PI*2);ctx.fill()}
+   const rim=ctx.createRadialGradient(W/2,H/2,350,W/2,H/2,790);rim.addColorStop(0,'rgba(100,61,25,0)');rim.addColorStop(1,'rgba(103,62,27,.22)');ctx.fillStyle=rim;ctx.fillRect(0,0,W,H);
+  }
+  if(paperKey==='cool'){
+   // 冷灰棉麻纸：低对比交错纤维，避免出现明显污渍。
+   for(let i=0;i<1550;i++){const x=rnd()*W,y=rnd()*H;ctx.strokeStyle=rnd()>.5?'rgba(255,255,255,.15)':'rgba(75,78,78,.045)';ctx.lineWidth=.45;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+2+rnd()*8,y+(rnd()-.5)*1.5);ctx.stroke()}
+   for(let y=0;y<H;y+=7){ctx.strokeStyle='rgba(90,92,90,.018)';ctx.lineWidth=.35;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+  }
   if(paperKey==='aged'){const edge=ctx.createLinearGradient(0,0,0,H);edge.addColorStop(0,'rgba(105,65,28,.2)');edge.addColorStop(.13,'transparent');edge.addColorStop(.87,'transparent');edge.addColorStop(1,'rgba(105,65,28,.22)');ctx.fillStyle=edge;ctx.fillRect(0,0,W,H)}
   // 版式：10% 左右边距、统一左对齐、顶部和底部细线。
   ctx.strokeStyle=p.line;ctx.lineWidth=1.15;ctx.beginPath();ctx.moveTo(90,205);ctx.lineTo(810,205);ctx.stroke();
