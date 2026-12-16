@@ -329,25 +329,28 @@ function renderCore(){
   const leaf=(x,y,a)=>{ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.beginPath();ctx.ellipse(0,0,18,7,0,0,Math.PI*2);ctx.fillStyle='#f8f0df';ctx.fill();ctx.strokeStyle=sh;ctx.stroke();ctx.restore()};
   ctx.save();ctx.shadowColor='rgba(70,48,25,.22)';ctx.shadowBlur=14;ctx.shadowOffsetY=5;const pg=ctx.createLinearGradient(px,py,px+pw,py+ph);pg.addColorStop(0,'#f2ead9');pg.addColorStop(.5,'#f8f2e5');pg.addColorStop(1,'#eee5d3');ctx.fillStyle=pg;ctx.fillRect(px,py,pw,ph);ctx.restore();
   for(let i=0;i<1000;i++){const x=px+rand()*pw,y=py+rand()*ph;ctx.fillStyle=rand()>.5?'rgba(255,255,255,.08)':'rgba(145,119,83,.035)';ctx.fillRect(x,y,.6,.6)}
-  // Aniseol 欧根纱蕾丝字样：加深香槟古米色，并以接触阴影、暗部褶皱和窄高光塑造厚度。
+  // Aniseol：浓郁古董香槟金欧根纱，增加真实厚度、压边阴影与织物高光。
   if(aniseolRibbon.complete&&aniseolRibbon.naturalWidth>0){
    const ribbonW=720,ribbonH=ribbonW*aniseolRibbon.naturalHeight/aniseolRibbon.naturalWidth;
    const ribbonX=(W-ribbonW)/2,ribbonY=t-47;
-   ctx.save();
-   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-   // 贴合蕾丝底面的接触阴影：明显加深边缘和织带下方的空间层次。
-   ctx.save();ctx.globalAlpha=.72;ctx.filter='sepia(.42) saturate(.9) brightness(.58) contrast(1.32)';
-   ctx.shadowColor='rgba(43,22,12,.62)';ctx.shadowBlur=15;ctx.shadowOffsetX=1.5;ctx.shadowOffsetY=10;
-   ctx.drawImage(aniseolRibbon,ribbonX,ribbonY+3,ribbonW,ribbonH);ctx.restore();
-   // 织带主体：从浅粉米色调整为更沉稳的古典香槟米色。
-   ctx.save();ctx.globalAlpha=1;ctx.filter='sepia(.34) saturate(.88) brightness(.86) contrast(1.24)';
+   ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+   // 厚度层：多次微小位移的深古铜色轮廓，形成可见的立体侧边。
+   ctx.save();ctx.filter='sepia(.78) saturate(1.05) brightness(.48) contrast(1.48)';
+   for(let d=6;d>=1;d--){
+    ctx.globalAlpha=.22;
+    ctx.drawImage(aniseolRibbon,ribbonX+d*.62,ribbonY+d*.88,ribbonW,ribbonH);
+   }
+   ctx.restore();
+   // 落在底层蕾丝上的接触阴影，明确拉开前后空间。
+   ctx.save();ctx.globalAlpha=.88;ctx.filter='sepia(.72) saturate(1.05) brightness(.42) contrast(1.5)';
+   ctx.shadowColor='rgba(45,22,10,.78)';ctx.shadowBlur=9;ctx.shadowOffsetX=2;ctx.shadowOffsetY=8;
+   ctx.drawImage(aniseolRibbon,ribbonX,ribbonY+2,ribbonW,ribbonH);ctx.restore();
+   // 丝带主体：压深为暖古董香槟/蜂蜜米金，保留半透明蕾丝纹样。
+   ctx.save();ctx.globalAlpha=1;ctx.filter='sepia(.62) saturate(1.08) brightness(.72) contrast(1.34)';
    ctx.drawImage(aniseolRibbon,ribbonX,ribbonY,ribbonW,ribbonH);ctx.restore();
-   // 侧边暗面：轻微向右下错位，模拟丝带厚度与自然卷曲的背光面。
-   ctx.save();ctx.globalAlpha=.38;ctx.filter='sepia(.5) saturate(.8) brightness(.62) contrast(1.25)';
-   ctx.drawImage(aniseolRibbon,ribbonX+1.4,ribbonY+2.2,ribbonW,ribbonH);ctx.restore();
-   // 纱面窄高光：只保留轻薄的上缘反光，避免整体发白、发雾。
-   ctx.save();ctx.globalAlpha=.24;ctx.filter='brightness(1.34) contrast(1.12)';
-   ctx.drawImage(aniseolRibbon,ribbonX-.4,ribbonY-1.1,ribbonW,ribbonH);ctx.restore();
+   // 上缘窄亮边与局部柔光，强调纱带翻折的厚薄变化。
+   ctx.save();ctx.globalAlpha=.38;ctx.filter='sepia(.18) brightness(1.42) contrast(1.18)';
+   ctx.drawImage(aniseolRibbon,ribbonX-.6,ribbonY-1.4,ribbonW,ribbonH);ctx.restore();
    ctx.restore();
   }
   ctx.strokeStyle=sh;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(250,b-68);ctx.bezierCurveTo(290,b-135,350,b-30,450,b-78);ctx.bezierCurveTo(550,b-30,610,b-135,650,b-68);ctx.stroke();for(let x=290;x<=610;x+=38){leaf(x,b-75,x%76?-.5:.5);leaf(x,b-48,x%76?.5:-.5)}
