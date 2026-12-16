@@ -115,7 +115,7 @@ const series=[
  {id:'lit',kind:'book',name:'文学',count:9,desc:'纸和铅字的味道',sub:'书页实景与暖调光影',variants:['书页特写','咖啡书页','手写信纸','暖光书页','白玫瑰书页','牛皮纸条','灰纸印字','暗调开卷','床品书封']},
  {id:'minimal',kind:'book',name:'极简',count:8,desc:'只留最重要的那几句',sub:'留白、色块与强对比',variants:['光影引号','红字纸纹','竖排水印','档案留白','红白色块','信笺排版','黑底红字','蓝字水印']},
  {id:'classicPaper',kind:'book',name:'复古文学纸页',count:6,desc:'像一页值得珍藏的旧书纸页',sub:'明朝体、细横线与六种纸张材质',variants:['原始象牙白','暗黑做旧皮革','复古牛皮纸','明亮羊皮纸','泛黄宣纸','冷灰棉麻纸']},
- {id:'vintageVelvet',kind:'book',name:'复古丝绒系列',count:2,desc:'酒红丝绒与古典珍藏信笺',sub:'复古钩针蕾丝、红色缎带与火漆封印',variants:['酒红蕾丝信笺','火漆藏笺']},
+ {id:'vintageVelvet',kind:'book',name:'复古丝绒系列',count:2,desc:'酒红丝绒与古典珍藏信笺',sub:'酒红丝绒、古典信笺与立体火漆封印',variants:['酒红蕾丝信笺','火漆封印信笺']},
  {id:'ticket',kind:'film',name:'影视票根',count:5,desc:'把一场故事留作纪念',sub:'票券、齿孔与观影档案',variants:['黑色场记板长票','竖版影院票','横版复古电影票','黑底收藏票','可撕双联票']},
  {id:'poster',kind:'film',name:'影视海报台词',count:2,desc:'让喜欢的台词成为海报',sub:'剧照、蒙版与中英文字',variants:['半透明色块','暗部留白']}
 ];
@@ -215,7 +215,7 @@ function drawSeries(){
   if(!selected)return;
   activeSeries=selected;variant=Number(button.dataset.variant);expandedSeriesId=selected.id;setTemplateRatio();drawSeries();drawTemplates();render();
  }));
- renderTemplateThumbnails();
+ // 不在系列切换时用主预览画布批量绘制缩略图；避免缩略图渲染改写正在显示的主画布。
  $('railKicker').textContent=(kind==='book'?'BOOK':'FILM')+' · SERIES '+String(seriesIndex(activeSeries)).padStart(2,'0');
  $('railHeading').innerHTML=activeSeries.name+' <span>· '+activeSeries.count+' 种模板</span>';
  $('railDescription').textContent=activeSeries.desc+' · '+activeSeries.sub;
