@@ -314,25 +314,27 @@ function drawWaxSealCard(ctx,W,H){
   ctx.fillStyle=g;ctx.fillRect(x-rx,y-ry,rx*2,ry*2);
  }
  // 细密纸浆颗粒：大小、明暗、密度自然变化
- for(let i=0;i<7600;i++){
-  const x=px+rnd()*pw,y=py+rnd()*ph,r=.22+rnd()*.72;
-  const tone=rnd();
-  ctx.fillStyle=tone>.56?'rgba(255,255,255,'+(.07+rnd()*.15)+')':tone>.13?'rgba(119,96,72,'+(.018+rnd()*.045)+')':'rgba(181,151,116,.055)';
+ // 纸浆微颗粒：提高颗粒实际像素尺寸与明暗层次，缩小预览时仍能看见自然纸感。
+ for(let i=0;i<14500;i++){
+  const x=px+rnd()*pw,y=py+rnd()*ph,r=.38+rnd()*1.05,tone=rnd();
+  ctx.fillStyle=tone>.61?'rgba(255,255,255,'+(.12+rnd()*.20)+')':tone>.17?'rgba(111,84,59,'+(.035+rnd()*.075)+')':'rgba(188,153,111,.095)';
   ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
  }
- // 长短交错的植物纤维、纸浆丝与微弱压纹
- for(let i=0;i<560;i++){
-  const x=px+rnd()*pw,y=py+rnd()*ph,len=2+rnd()*23,drift=(rnd()-.5)*3.2;
-  ctx.beginPath();ctx.moveTo(x,y);ctx.bezierCurveTo(x+len*.28,y+drift,x+len*.68,y-drift*.45,x+len,y+drift*.25);
-  ctx.lineWidth=.35+rnd()*.65;
-  ctx.strokeStyle=rnd()>.53?'rgba(255,255,255,'+(.13+rnd()*.19)+')':'rgba(125,101,76,'+(.035+rnd()*.075)+')';
+ // 长短不一的棉麻纸浆纤维：粗细、弯曲与深浅随机，避免规则网点感。
+ for(let i=0;i<1150;i++){
+  const x=px+rnd()*pw,y=py+rnd()*ph,len=4+rnd()*34,drift=(rnd()-.5)*5.5;
+  ctx.beginPath();ctx.moveTo(x,y);ctx.bezierCurveTo(x+len*.22,y+drift,x+len*.72,y-drift*.62,x+len,y+drift*.3);
+  ctx.lineWidth=.48+rnd()*.92;
+  ctx.strokeStyle=rnd()>.49?'rgba(255,255,255,'+(.17+rnd()*.22)+')':'rgba(111,84,61,'+(.055+rnd()*.11)+')';
   ctx.stroke();
  }
- // 极细的交织纸纤维纹理
- for(let i=0;i<120;i++){
-  const x=px+rnd()*pw,y=py+rnd()*ph,len=5+rnd()*13;
-  ctx.strokeStyle=rnd()>.5?'rgba(255,255,255,.14)':'rgba(153,126,96,.055)';
-  ctx.lineWidth=.45;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+len,y+(rnd()-.5)*2);ctx.stroke();
+ // 交错的细纤维与浅压痕，形成纸浆交织、微微起伏的触感。
+ for(let i=0;i<360;i++){
+  const x=px+rnd()*pw,y=py+rnd()*ph,len=7+rnd()*22,slant=(rnd()-.5)*5;
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+len,y+slant);
+  ctx.lineWidth=.55+rnd()*.55;
+  ctx.strokeStyle=rnd()>.5?'rgba(255,255,255,.22)':'rgba(143,112,80,.09)';
+  ctx.stroke();
  }
  // 纸张边缘：细暖棕描边与内侧柔和压痕
  ctx.strokeStyle='rgba(116,72,57,.78)';ctx.lineWidth=1.35;ctx.strokeRect(px+.5,py+.5,pw-1,ph-1);
@@ -387,11 +389,41 @@ function drawWaxSealCard(ctx,W,H){
   for(let k=-1;k<=1;k++){ctx.beginPath();ctx.ellipse(k*W*.006,sign*H*.001,W*.0025,H*.004,k*.45,0,Math.PI*2);ctx.fill();ctx.stroke()}
   ctx.restore();
  }
- // THS 字母采用深色压痕 + 红色凸面 + 顶部高光，模拟压印立体字
- ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold '+Math.round(W*.075)+'px Georgia,"Times New Roman",serif';
- ctx.fillStyle='rgba(30,0,3,.76)';ctx.fillText('THS',cx+W*.002,cy+H*.003);
- ctx.fillStyle='#8d111b';ctx.fillText('THS',cx,cy+H*.001);
- ctx.fillStyle='rgba(244,139,129,.58)';ctx.fillText('THS',cx-W*.001,cy-H*.001);
+ // 加密的环形花叶浮雕：每片叶子由暗部厚度、酒红主体和窄高光三层组成。
+ for(let i=0;i<48;i++){
+  const a=i*Math.PI*2/48,rx=W*.083,ry=H*.038;
+  const x=cx+Math.cos(a)*rx,y=cy+Math.sin(a)*ry;
+  const tangent=a+Math.PI/2;
+  ctx.save();ctx.translate(x,y);ctx.rotate(tangent);
+  const leafPath=()=>{ctx.beginPath();ctx.moveTo(-W*.004,0);ctx.bezierCurveTo(-W*.0025,-H*.0038,W*.0025,-H*.0038,W*.004,0);ctx.bezierCurveTo(W*.0025,H*.0038,-W*.0025,H*.0038,-W*.004,0);ctx.closePath()};
+  ctx.save();ctx.translate(0,H*.0011);leafPath();ctx.fillStyle='rgba(35,0,5,.82)';ctx.fill();ctx.restore();
+  leafPath();const leafGrad=ctx.createLinearGradient(0,-H*.004,0,H*.004);leafGrad.addColorStop(0,'#e18a80');leafGrad.addColorStop(.35,'#a82b34');leafGrad.addColorStop(1,'#57050d');ctx.fillStyle=leafGrad;ctx.fill();ctx.strokeStyle='rgba(61,0,7,.9)';ctx.lineWidth=W*.00065;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-W*.0025,0);ctx.quadraticCurveTo(0,-H*.0008,W*.0025,0);ctx.strokeStyle='rgba(255,174,157,.82)';ctx.lineWidth=W*.00055;ctx.stroke();
+  ctx.restore();
+ }
+ // 细密绳纹环：双向交错曲线配合阴刻暗线与凸缘高光，增强模具压纹层次。
+ for(let i=0;i<72;i++){
+  const a=i*Math.PI*2/72,rx=W*.073,ry=H*.033;
+  const x=cx+Math.cos(a)*rx,y=cy+Math.sin(a)*ry;
+  ctx.beginPath();ctx.arc(x,y,W*.0027,a-Math.PI*.68,a+Math.PI*.68);
+  ctx.strokeStyle='rgba(39,0,5,.78)';ctx.lineWidth=W*.0018;ctx.stroke();
+  ctx.beginPath();ctx.arc(x-W*.00045,y-H*.00055,W*.0022,a-Math.PI*.62,a+Math.PI*.58);
+  ctx.strokeStyle='rgba(255,163,151,.82)';ctx.lineWidth=W*.0008;ctx.stroke();
+ }
+ // Ani 花体：优先使用系统可用的铜版/手写花体字体，并叠加压痕、凸面渐变与细高光。
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ const aniFont='italic 500 '+Math.round(W*.086)+'px "Snell Roundhand","Apple Chancery","URW Chancery L","Segoe Script","Brush Script MT",cursive';
+ ctx.font=aniFont;
+ ctx.save();ctx.shadowColor='rgba(25,0,4,.92)';ctx.shadowBlur=W*.0025;ctx.shadowOffsetX=W*.002;ctx.shadowOffsetY=H*.0028;
+ ctx.fillStyle='rgba(36,0,5,.9)';ctx.fillText('Ani',cx+W*.0015,cy+H*.003);ctx.restore();
+ const aniGrad=ctx.createLinearGradient(cx,cy-H*.018,cx,cy+H*.018);aniGrad.addColorStop(0,'#f09a8e');aniGrad.addColorStop(.24,'#b83b43');aniGrad.addColorStop(.62,'#8c111c');aniGrad.addColorStop(1,'#4c030b');
+ ctx.fillStyle=aniGrad;ctx.fillText('Ani',cx,cy+H*.001);
+ ctx.save();ctx.globalAlpha=.88;ctx.fillStyle='rgba(255,184,169,.72)';ctx.fillText('Ani',cx-W*.0008,cy-H*.0012);ctx.restore();
+ // 手写花体的首尾延伸装饰线，让字样与环形花纹自然衔接。
+ ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+ const flourish=()=>{ctx.beginPath();ctx.moveTo(cx-W*.039,cy+H*.008);ctx.bezierCurveTo(cx-W*.055,cy-H*.012,cx-W*.047,cy-H*.027,cx-W*.027,cy-H*.021);ctx.bezierCurveTo(cx-W*.014,cy-H*.017,cx-W*.022,cy-H*.006,cx-W*.031,cy-H*.011);ctx.moveTo(cx+W*.026,cy+H*.009);ctx.bezierCurveTo(cx+W*.046,cy+H*.019,cx+W*.057,cy+H*.003,cx+W*.047,cy-H*.012);ctx.bezierCurveTo(cx+W*.041,cy-H*.022,cx+W*.034,cy-H*.017,cx+W*.039,cy-H*.009)};
+ ctx.save();ctx.translate(0,H*.0015);flourish();ctx.strokeStyle='rgba(42,0,5,.88)';ctx.lineWidth=W*.0019;ctx.stroke();ctx.restore();
+ flourish();ctx.strokeStyle='rgba(244,153,142,.9)';ctx.lineWidth=W*.00085;ctx.stroke();ctx.restore();
  // 中心字样上下微小装饰点
  for(const sign of [-1,1]){
   ctx.beginPath();ctx.arc(cx,cy+sign*H*.029,W*.0021,0,Math.PI*2);ctx.fillStyle='#d16b67';ctx.fill();
