@@ -329,21 +329,25 @@ function renderCore(){
   const leaf=(x,y,a)=>{ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.beginPath();ctx.ellipse(0,0,18,7,0,0,Math.PI*2);ctx.fillStyle='#f8f0df';ctx.fill();ctx.strokeStyle=sh;ctx.stroke();ctx.restore()};
   ctx.save();ctx.shadowColor='rgba(70,48,25,.22)';ctx.shadowBlur=14;ctx.shadowOffsetY=5;const pg=ctx.createLinearGradient(px,py,px+pw,py+ph);pg.addColorStop(0,'#f2ead9');pg.addColorStop(.5,'#f8f2e5');pg.addColorStop(1,'#eee5d3');ctx.fillStyle=pg;ctx.fillRect(px,py,pw,ph);ctx.restore();
   for(let i=0;i<1000;i++){const x=px+rand()*pw,y=py+rand()*ph;ctx.fillStyle=rand()>.5?'rgba(255,255,255,.08)':'rgba(145,119,83,.035)';ctx.fillRect(x,y,.6,.6)}
-  // Aniseol 欧根纱蕾丝字样：暖象牙色调、柔和投影与双层高光，融入立体蕾丝信笺。
+  // Aniseol 欧根纱蕾丝字样：加深香槟古米色，并以接触阴影、暗部褶皱和窄高光塑造厚度。
   if(aniseolRibbon.complete&&aniseolRibbon.naturalWidth>0){
    const ribbonW=720,ribbonH=ribbonW*aniseolRibbon.naturalHeight/aniseolRibbon.naturalWidth;
    const ribbonX=(W-ribbonW)/2,ribbonY=t-47;
    ctx.save();
    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-   // 织带投影：让半透明纱带从底层蕾丝上轻轻浮起。
-   ctx.save();ctx.globalAlpha=.34;ctx.filter='sepia(.22) saturate(.72) contrast(1.08)';
-   ctx.shadowColor='rgba(49,25,14,.42)';ctx.shadowBlur=11;ctx.shadowOffsetX=1;ctx.shadowOffsetY=8;
-   ctx.drawImage(aniseolRibbon,ribbonX,ribbonY+1,ribbonW,ribbonH);ctx.restore();
-   // 主体：压低粉调，统一为柔和的暖象牙香槟色。
-   ctx.save();ctx.globalAlpha=.97;ctx.filter='sepia(.16) saturate(.78) brightness(1.025) contrast(1.08)';
+   // 贴合蕾丝底面的接触阴影：明显加深边缘和织带下方的空间层次。
+   ctx.save();ctx.globalAlpha=.72;ctx.filter='sepia(.42) saturate(.9) brightness(.58) contrast(1.32)';
+   ctx.shadowColor='rgba(43,22,12,.62)';ctx.shadowBlur=15;ctx.shadowOffsetX=1.5;ctx.shadowOffsetY=10;
+   ctx.drawImage(aniseolRibbon,ribbonX,ribbonY+3,ribbonW,ribbonH);ctx.restore();
+   // 织带主体：从浅粉米色调整为更沉稳的古典香槟米色。
+   ctx.save();ctx.globalAlpha=1;ctx.filter='sepia(.34) saturate(.88) brightness(.86) contrast(1.24)';
    ctx.drawImage(aniseolRibbon,ribbonX,ribbonY,ribbonW,ribbonH);ctx.restore();
-   // 纱面受光边缘：轻微错位叠加，模拟欧根纱折痕的细窄高光。
-   ctx.save();ctx.globalAlpha=.20;ctx.filter='brightness(1.22)';ctx.drawImage(aniseolRibbon,ribbonX,ribbonY-1.2,ribbonW,ribbonH);ctx.restore();
+   // 侧边暗面：轻微向右下错位，模拟丝带厚度与自然卷曲的背光面。
+   ctx.save();ctx.globalAlpha=.38;ctx.filter='sepia(.5) saturate(.8) brightness(.62) contrast(1.25)';
+   ctx.drawImage(aniseolRibbon,ribbonX+1.4,ribbonY+2.2,ribbonW,ribbonH);ctx.restore();
+   // 纱面窄高光：只保留轻薄的上缘反光，避免整体发白、发雾。
+   ctx.save();ctx.globalAlpha=.24;ctx.filter='brightness(1.34) contrast(1.12)';
+   ctx.drawImage(aniseolRibbon,ribbonX-.4,ribbonY-1.1,ribbonW,ribbonH);ctx.restore();
    ctx.restore();
   }
   ctx.strokeStyle=sh;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(250,b-68);ctx.bezierCurveTo(290,b-135,350,b-30,450,b-78);ctx.bezierCurveTo(550,b-30,610,b-135,650,b-68);ctx.stroke();for(let x=290;x<=610;x+=38){leaf(x,b-75,x%76?-.5:.5);leaf(x,b-48,x%76?.5:-.5)}
