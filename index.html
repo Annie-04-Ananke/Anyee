@@ -115,7 +115,7 @@ const series=[
  {id:'lit',kind:'book',name:'文学',count:9,desc:'纸和铅字的味道',sub:'书页实景与暖调光影',variants:['书页特写','咖啡书页','手写信纸','暖光书页','白玫瑰书页','牛皮纸条','灰纸印字','暗调开卷','床品书封']},
  {id:'minimal',kind:'book',name:'极简',count:8,desc:'只留最重要的那几句',sub:'留白、色块与强对比',variants:['光影引号','红字纸纹','竖排水印','档案留白','红白色块','信笺排版','黑底红字','蓝字水印']},
  {id:'classicPaper',kind:'book',name:'复古文学纸页',count:6,desc:'像一页值得珍藏的旧书纸页',sub:'明朝体、细横线与六种纸张材质',variants:['原始象牙白','暗黑做旧皮革','复古牛皮纸','明亮羊皮纸','泛黄宣纸','冷灰棉麻纸']},
- {id:'vintageVelvet',kind:'book',name:'复古丝绒系列',count:2,desc:'酒红丝绒与古典珍藏信笺',sub:'蕾丝信笺与立体火漆封印',variants:['酒红蕾丝信笺','火漆封印信笺']},
+ {id:'vintageVelvet',kind:'book',name:'复古丝绒系列',count:2,desc:'酒红丝绒与古典珍藏信笺',sub:'复古钩针蕾丝、红色缎带与火漆封印',variants:['酒红蕾丝信笺','火漆藏笺']},
  {id:'ticket',kind:'film',name:'影视票根',count:5,desc:'把一场故事留作纪念',sub:'票券、齿孔与观影档案',variants:['黑色场记板长票','竖版影院票','横版复古电影票','黑底收藏票','可撕双联票']},
  {id:'poster',kind:'film',name:'影视海报台词',count:2,desc:'让喜欢的台词成为海报',sub:'剧照、蒙版与中英文字',variants:['半透明色块','暗部留白']}
 ];
@@ -145,7 +145,7 @@ function swatchFor(seriesId,index){
   mag:['linear-gradient(145deg,#d9c4ab,#f4eee2)','linear-gradient(145deg,#f5efe4,#c8c0b3)','linear-gradient(145deg,#fff,#d8d5ce)','linear-gradient(145deg,#e8dfd0,#b7a88e)','linear-gradient(145deg,#fff,#e9e8e2)','linear-gradient(145deg,#f4ead9,#b9b5a9)'],
   lit:['linear-gradient(145deg,#f0e4d1,#87765f)','linear-gradient(145deg,#b8a991,#eee8dc)','linear-gradient(145deg,#343638,#ddd9cd)','linear-gradient(145deg,#e8d2ad,#f6e9ce)','linear-gradient(145deg,#e7e6e0,#fff)','linear-gradient(145deg,#c3a16d,#564332)','linear-gradient(145deg,#d2d4d0,#6d786e)','linear-gradient(145deg,#111,#cbbfa8)','linear-gradient(145deg,#eee,#c4c2b8)'],
   minimal:['linear-gradient(145deg,#f5f1e8,#d1c5b4)','linear-gradient(145deg,#fff,#dbd8d1)','linear-gradient(145deg,#e8dfd1,#c9bba4)','linear-gradient(145deg,#fff,#eee)','linear-gradient(145deg,#a83a29,#f5e6d2)','linear-gradient(145deg,#f9f8f3,#d6d2c9)','linear-gradient(145deg,#050505,#303030)','linear-gradient(145deg,#fff,#bcd0ec)'],
-  vintageVelvet:['linear-gradient(145deg,#790d18,#32050b)','linear-gradient(145deg,#f8f4ec,#e9dfd2)'], 
+  vintageVelvet:['linear-gradient(145deg,#790d18,#32050b)','linear-gradient(145deg,#f8f3e9,#e9dfd2)'], 
   classicPaper:['linear-gradient(145deg,#F8F6F0,#F2EFE7)','linear-gradient(145deg,#171716,#49433D)','linear-gradient(145deg,#746052,#9A806C)','linear-gradient(145deg,#F5E6C4,#E3CEA4)','linear-gradient(145deg,#E6CB91,#C7A365)','linear-gradient(145deg,#F0EFEB,#DCDCD7)'],
   ticket:['linear-gradient(145deg,#050505,#272727)','linear-gradient(145deg,#95c2d0,#f7f5eb)','linear-gradient(145deg,#dfd1b0,#f8f0de)','linear-gradient(145deg,#050505,#f8f7f0)','linear-gradient(145deg,#303744,#f1e7d2)'],
   poster:['linear-gradient(145deg,#17212b,#73777b)','linear-gradient(145deg,#151515,#555b61)']
@@ -360,61 +360,121 @@ function renderCore(){
   ctx.textAlign='left';return;
  }
 
- // 复古丝绒系列·火漆封印信笺：纸张由 Canvas 绘制，火漆主体使用独立 SVG 矢量图层。
+ // 复古丝绒系列·火漆藏笺：独立绘制，不影响既有酒红蕾丝信笺。
  if(s==='vintageVelvet' && v===1){
   const rand=(function(z){return function(){z=(z*9301+49297)%233280;return z/233280}})(8241);
+  // 深色画布与柔和暗角，保留参考图中纸张周围的黑色留白。
   ctx.fillStyle='#050505';ctx.fillRect(0,0,W,H);
-  const vignette=ctx.createRadialGradient(W*.5,H*.45,180,W*.5,H*.48,H*.82);
-  vignette.addColorStop(0,'rgba(0,0,0,0)');vignette.addColorStop(1,'rgba(0,0,0,.25)');
+  const vignette=ctx.createRadialGradient(W*.5,H*.43,180,W*.5,H*.48,H*.82);
+  vignette.addColorStop(0,'rgba(0,0,0,0)');vignette.addColorStop(1,'rgba(0,0,0,.34)');
   ctx.fillStyle=vignette;ctx.fillRect(0,0,W,H);
-  const px=W*.10,py=H*.128,pw=W*.815,ph=H*.642;
-  ctx.save();ctx.shadowColor='rgba(0,0,0,.38)';ctx.shadowBlur=14;ctx.shadowOffsetY=3;
+  const px=W*.09,py=H*.129,pw=W*.82,ph=H*.652;
+  // 纸张投影、暖象牙白底色与细边框。
+  ctx.save();ctx.shadowColor='rgba(0,0,0,.42)';ctx.shadowBlur=18;ctx.shadowOffsetY=5;
   const paper=ctx.createLinearGradient(px,py,px+pw,py+ph);
-  paper.addColorStop(0,'#F8F4EC');paper.addColorStop(.48,'#F5F0E8');paper.addColorStop(1,'#F2ECE2');
+  paper.addColorStop(0,'#F8F4EC');paper.addColorStop(.48,'#F5F0E7');paper.addColorStop(1,'#F1EADF');
   ctx.fillStyle=paper;ctx.fillRect(px,py,pw,ph);ctx.restore();
-  for(let i=0;i<7200;i++){const x=px+rand()*pw,y=py+rand()*ph,a=rand();ctx.fillStyle=a>.56?'rgba(255,255,255,.13)':'rgba(132,105,76,.038)';ctx.fillRect(x,y,.35+rand()*.75,.35+rand()*.75)}
-  for(let i=0;i<230;i++){const x=px+rand()*pw,y=py+rand()*ph,len=3+rand()*17;ctx.strokeStyle=rand()>.5?'rgba(255,255,255,.13)':'rgba(139,116,91,.065)';ctx.lineWidth=.3+rand()*.35;ctx.beginPath();ctx.moveTo(x,y);ctx.bezierCurveTo(x+len*.25,y-1,x+len*.7,y+1,x+len,y+(rand()-.5)*2);ctx.stroke()}
-  const edge=ctx.createLinearGradient(px,py,px+pw,py+ph);edge.addColorStop(0,'rgba(128,73,57,.025)');edge.addColorStop(.5,'rgba(128,73,57,0)');edge.addColorStop(1,'rgba(128,73,57,.04)');
-  ctx.fillStyle=edge;ctx.fillRect(px,py,pw,ph);ctx.strokeStyle='#71352D';ctx.lineWidth=1.15;ctx.strokeRect(px+.5,py+.5,pw-1,ph-1);
-  if(paletteOverride||$('customColor').value){ctx.save();ctx.globalCompositeOperation='color';ctx.globalAlpha=paletteOverride?.20:.10;ctx.fillStyle=paletteOverride?selectedColor:$('customColor').value;ctx.fillRect(px,py,pw,ph);ctx.restore()}
-
-  // 独立 SVG 火漆：不规则蜡边、凸起外圈、凹陷印面、卷草纹与 THS 浮雕。
-  if(!window.__anyeeWaxSealSvgImage){
-   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="720" height="460" viewBox="0 0 360 230">
-   <defs>
-    <radialGradient id="wax" cx="34%" cy="22%" r="82%"><stop stop-color="#b72b31"/><stop offset=".22" stop-color="#94131b"/><stop offset=".58" stop-color="#760a12"/><stop offset=".84" stop-color="#56060c"/><stop offset="1" stop-color="#310307"/></radialGradient>
-    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c33a40"/><stop offset=".25" stop-color="#8d1018"/><stop offset=".58" stop-color="#4b040a"/><stop offset=".82" stop-color="#a51d25"/><stop offset="1" stop-color="#4b050a"/></linearGradient>
-    <radialGradient id="inset" cx="36%" cy="28%" r="78%"><stop stop-color="#a51b22"/><stop offset=".52" stop-color="#780910"/><stop offset="1" stop-color="#470409"/></radialGradient>
-    <linearGradient id="emboss" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d35a5b"/><stop offset=".48" stop-color="#8d1b21"/><stop offset="1" stop-color="#3d0308"/></linearGradient>
-    <filter id="shadow" x="-25%" y="-30%" width="150%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="8"/><feOffset dy="10"/><feComponentTransfer><feFuncA type="linear" slope=".72"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <g id="curl" fill="none" stroke="url(#emboss)" stroke-width="2.1" stroke-linecap="round"><path d="M0 0 C-13 -8 -15 -22 -5 -29 C4 -35 14 -27 10 -19 C7 -13 -1 -14 -2 -20 M0 0 C13 8 15 22 5 29 C-4 35 -14 27 -10 19 C-7 13 1 14 2 20"/></g>
-   </defs>
-   <path d="M180 5 C218 4 251 13 278 32 C310 54 330 86 331 117 C334 151 314 181 284 201 C254 220 218 226 180 225 C142 226 106 220 76 201 C46 181 26 151 29 117 C30 86 50 54 82 32 C109 13 142 4 180 5Z" fill="url(#wax)" stroke="#390308" stroke-width="6" filter="url(#shadow)"/>
-   <path d="M180 14 C216 13 247 22 272 40 C300 60 318 88 319 117 C321 145 304 173 278 190 C251 208 217 215 180 215 C143 215 109 208 82 190 C56 173 39 145 41 117 C42 88 60 60 88 40 C113 22 144 13 180 14Z" fill="none" stroke="url(#rim)" stroke-width="10"/>
-   <path d="M180 25 C214 24 242 32 263 48 C287 66 302 91 303 117 C305 140 291 162 269 177 C245 193 214 201 180 201 C146 201 115 193 91 177 C69 162 55 140 57 117 C58 91 73 66 97 48 C118 32 146 24 180 25Z" fill="url(#inset)" stroke="#3b0308" stroke-width="3"/>
-   <path d="M180 32 C211 31 237 40 256 54 C278 70 291 92 292 117 C293 138 281 157 262 170 C240 185 212 192 180 192 C148 192 120 185 98 170 C79 157 67 138 68 117 C69 92 82 70 104 54 C123 40 149 31 180 32Z" fill="none" stroke="#c34a4d" stroke-opacity=".52" stroke-width="2"/>
-   <g opacity=".9"><use href="#curl" transform="translate(180 55) scale(.75)"/><use href="#curl" transform="translate(180 176) rotate(180) scale(.75)"/><use href="#curl" transform="translate(91 117) rotate(-90) scale(.7)"/><use href="#curl" transform="translate(269 117) rotate(90) scale(.7)"/><use href="#curl" transform="translate(119 70) rotate(-45) scale(.5)"/><use href="#curl" transform="translate(241 70) rotate(45) scale(.5)"/><use href="#curl" transform="translate(119 164) rotate(-135) scale(.5)"/><use href="#curl" transform="translate(241 164) rotate(135) scale(.5)"/></g>
-   <g fill="#c34a4d" stroke="#4b050a" stroke-width="1"><circle cx="180" cy="48" r="3"/><circle cx="180" cy="185" r="3"/><circle cx="77" cy="117" r="2.5"/><circle cx="283" cy="117" r="2.5"/><path d="M180 188 C169 197 170 205 180 210 C190 205 191 197 180 188Z" fill="#a82a30"/></g>
-   <g text-anchor="middle" font-family="Georgia,Times New Roman,serif" font-size="57" letter-spacing="-2"><text x="180" y="143" fill="#310307" opacity=".78" transform="translate(1.8 3.2)">THS</text><text x="180" y="140" fill="url(#emboss)" stroke="#d15b5b" stroke-opacity=".28" stroke-width=".8">THS</text></g>
-   <path d="M76 77 C93 48 124 31 160 27" fill="none" stroke="#f07a76" stroke-opacity=".28" stroke-width="5" stroke-linecap="round"/><path d="M83 70 C105 46 130 35 157 32" fill="none" stroke="#ff9b91" stroke-opacity=".28" stroke-width="2.2" stroke-linecap="round"/>
-   <path d="M270 165 C251 188 222 199 194 201" fill="none" stroke="#260206" stroke-opacity=".35" stroke-width="4" stroke-linecap="round"/>
-   </svg>`;
-   const img=new Image();window.__anyeeWaxSealSvgImage=img;
-   img.onload=()=>{if(activeSeries&&activeSeries.id==='vintageVelvet'&&variant===1)render()};
-   img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  // 细密纸浆颗粒：固定随机种子，确保预览、缩略图与导出纹理稳定。
+  for(let i=0;i<6800;i++){
+   const x=px+rand()*pw,y=py+rand()*ph,a=rand();
+   ctx.fillStyle=a>.56?'rgba(255,255,255,.15)':'rgba(132,105,76,.045)';
+   ctx.fillRect(x,y,.35+rand()*.8,.35+rand()*.8);
   }
-  const waxImg=window.__anyeeWaxSealSvgImage,cx=W*.5,cy=H*.128,sealW=W*.27,sealH=H*.132;
-  if(waxImg&&waxImg.complete&&waxImg.naturalWidth){ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(waxImg,cx-sealW/2,cy-sealH/2,sealW,sealH);ctx.restore()}
-  else{ctx.save();ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=14;ctx.shadowOffsetY=6;ctx.fillStyle='#790D13';ctx.beginPath();ctx.ellipse(cx,cy,sealW*.48,sealH*.46,0,0,Math.PI*2);ctx.fill();ctx.restore();ctx.fillStyle='#B84A4D';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='42px Georgia,serif';ctx.fillText('THS',cx,cy);ctx.textBaseline='alphabetic'}
-
+  // 极细、低对比的天然纸纤维，避免粗麻布或旧报纸效果。
+  for(let i=0;i<185;i++){
+   const x=px+rand()*pw,y=py+rand()*ph,len=3+rand()*15;
+   ctx.strokeStyle=rand()>.5?'rgba(255,255,255,.15)':'rgba(139,116,91,.075)';
+   ctx.lineWidth=.35+rand()*.35;ctx.beginPath();ctx.moveTo(x,y);
+   ctx.bezierCurveTo(x+len*.25,y-1,x+len*.7,y+1,x+len,y+(rand()-.5)*2);ctx.stroke();
+  }
+  // 纸张边缘的微弱暖色压痕与极细暗红棕描边。
+  const edge=ctx.createLinearGradient(px,py,px+pw,py+ph);
+  edge.addColorStop(0,'rgba(128,73,57,.025)');edge.addColorStop(.5,'rgba(128,73,57,0)');edge.addColorStop(1,'rgba(128,73,57,.045)');
+  ctx.fillStyle=edge;ctx.fillRect(px,py,pw,ph);
+  ctx.strokeStyle='#71352D';ctx.lineWidth=1.15;ctx.strokeRect(px+.5,py+.5,pw-1,ph-1);
+  // 配色系统仅轻柔作用于纸张；火漆仍保持原本的酒红色。
+  if(paletteOverride||$('customColor').value){
+   ctx.save();ctx.globalCompositeOperation='color';ctx.globalAlpha=paletteOverride?.22:.12;
+   ctx.fillStyle=paletteOverride?selectedColor:$('customColor').value;ctx.fillRect(px,py,pw,ph);ctx.restore();
+  }
+  // 绘制不规则椭圆火漆外缘。
+  const cx=W*.5,cy=H*.128,rx=W*.124,ry=H*.066;
+  const waxPath=(scaleX,scaleY,phase=0)=>{
+   ctx.beginPath();
+   for(let i=0;i<=120;i++){
+    const a=i/120*Math.PI*2;
+    const wobble=1+.012*Math.sin(a*7+phase)+.009*Math.sin(a*13+phase*.7)+.005*Math.cos(a*19);
+    const x=cx+Math.cos(a)*rx*scaleX*wobble,y=cy+Math.sin(a)*ry*scaleY*wobble;
+    if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+   }ctx.closePath();
+  };
+  ctx.save();ctx.shadowColor='rgba(0,0,0,.68)';ctx.shadowBlur=20;ctx.shadowOffsetY=9;
+  waxPath(1.04,1.05,.8);
+  const outer=ctx.createRadialGradient(cx-rx*.28,cy-ry*.55,4,cx,cy,rx*1.25);
+  outer.addColorStop(0,'#A91A20');outer.addColorStop(.38,'#820D14');outer.addColorStop(.78,'#57070D');outer.addColorStop(1,'#310307');
+  ctx.fillStyle=outer;ctx.fill();ctx.restore();
+  // 厚实外圈：多道深浅蜡边叠出自然厚度。
+  ctx.save();waxPath(1,1,.8);ctx.strokeStyle='#3D0308';ctx.lineWidth=8;ctx.stroke();
+  waxPath(.965,.94,.8);const rim=ctx.createLinearGradient(cx-rx,cy-ry,cx+rx,cy+ry);
+  rim.addColorStop(0,'#B52A30');rim.addColorStop(.25,'#8C1018');rim.addColorStop(.62,'#65080F');rim.addColorStop(1,'#A21B22');
+  ctx.strokeStyle=rim;ctx.lineWidth=7;ctx.stroke();
+  waxPath(.91,.87,.8);ctx.strokeStyle='rgba(211,63,65,.56)';ctx.lineWidth=2.3;ctx.stroke();ctx.restore();
+  // 中央凹陷区域与内圈高光。
+  ctx.save();ctx.beginPath();ctx.ellipse(cx,cy,rx*.82,ry*.76,0,0,Math.PI*2);
+  const inset=ctx.createRadialGradient(cx-rx*.16,cy-ry*.3,2,cx,cy,rx*.92);
+  inset.addColorStop(0,'#9C1119');inset.addColorStop(.58,'#760810');inset.addColorStop(1,'#4B050A');
+  ctx.fillStyle=inset;ctx.fill();ctx.strokeStyle='rgba(38,0,4,.65)';ctx.lineWidth=2.5;ctx.stroke();
+  ctx.beginPath();ctx.ellipse(cx,cy,rx*.755,ry*.695,0,0,Math.PI*2);
+  ctx.strokeStyle='rgba(190,49,53,.55)';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.restore();
+  // 环形古典卷草纹：叶片、回旋线与细小珠点。
+  for(let i=0;i<24;i++){
+   const a=i/24*Math.PI*2,ax=cx+Math.cos(a)*rx*.69,ay=cy+Math.sin(a)*ry*.61;
+   ctx.save();ctx.translate(ax,ay);ctx.rotate(a+Math.PI/2);
+   ctx.beginPath();ctx.ellipse(0,0,3.2,7.2,0,0,Math.PI*2);
+   ctx.fillStyle=i%2?'rgba(204,79,77,.72)':'rgba(49,1,6,.5)';ctx.fill();
+   ctx.strokeStyle='rgba(221,102,96,.48)';ctx.lineWidth=.7;ctx.stroke();
+   ctx.restore();
+   const sx=cx+Math.cos(a)*rx*.77,sy=cy+Math.sin(a)*ry*.68;
+   ctx.beginPath();ctx.arc(sx,sy,1.35,0,Math.PI*2);ctx.fillStyle='#C34A4B';ctx.fill();
+  }
+  // 内圈两侧的对称卷曲纹。
+  for(const side of [-1,1]){
+   ctx.save();ctx.strokeStyle='rgba(207,83,79,.68)';ctx.lineWidth=1.35;
+   for(let j=0;j<3;j++){
+    const x=cx+side*(rx*.48+j*5),y=cy+(j-1)*10;
+    ctx.beginPath();ctx.moveTo(x,y+13);ctx.bezierCurveTo(x-side*13,y+5,x+side*13,y-5,x,y-14);
+    ctx.bezierCurveTo(x-side*7,y-9,x-side*7,y+1,x,y+2);ctx.stroke();
+   }ctx.restore();
+  }
+  // 中央 THS 古典衬线字母，采用浅浮雕与暗部双重偏移。
+  ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.font='52px Georgia,"Times New Roman",serif';
+  ctx.fillStyle='rgba(37,0,4,.52)';ctx.fillText('THS',cx+1.5,cy+3);
+  ctx.fillStyle='#9E252A';ctx.fillText('THS',cx,cy+1);
+  ctx.fillStyle='rgba(222,104,99,.42)';ctx.fillText('THS',cx-1,cy-1);
+  ctx.restore();
+  // 印章下方小型花饰。
+  ctx.save();ctx.translate(cx,cy+ry*.48);
+  for(let i=0;i<7;i++){ctx.save();ctx.rotate((i-3)*.36);ctx.beginPath();ctx.ellipse(0,-8,2.4,7,0,0,Math.PI*2);ctx.fillStyle='#A93638';ctx.fill();ctx.strokeStyle='rgba(231,125,115,.5)';ctx.lineWidth=.65;ctx.stroke();ctx.restore()}
+  ctx.beginPath();ctx.arc(0,1,3,0,Math.PI*2);ctx.fillStyle='#B94B48';ctx.fill();
+  ctx.restore();
+  // 极轻的蜡面高光，避免塑料或金属质感。
+  ctx.save();ctx.globalAlpha=.24;ctx.strokeStyle='#F18B80';ctx.lineWidth=3;
+  ctx.beginPath();ctx.ellipse(cx-rx*.13,cy-ry*.52,rx*.54,ry*.24,-.12,Math.PI*1.08,Math.PI*1.88);ctx.stroke();
+  ctx.restore();
+  // 书摘排版：给印章下方留出呼吸空间，文字仍在纸张主体内独立绘制。
   const family=serif,quoteText=String(quote||'在这里写下值得收藏的一句话。');
   const titleText=work?('《'+String(work).replace(/^[《〈]+|[》〉]+$/g,'')+'》'):'';
-  const maxTextW=pw*.78;ctx.textAlign='center';ctx.textBaseline='alphabetic';
+  const maxTextW=pw*.78;
+  ctx.textAlign='center';ctx.textBaseline='alphabetic';
   if(titleText){ctx.fillStyle=customTextColor||'#6B5144';ctx.font='28px '+family;ctx.fillText(titleText,cx,py+ph*.22)}
   const qfs=Math.max(27,Math.min(42,42-(quoteText.length>120?9:quoteText.length>75?5:0)));
   ctx.fillStyle=customTextColor||'#40352E';ctx.font='400 '+qfs+'px '+family;
-  const paragraphs=quoteText.split(/\n+/),lines=[];paragraphs.forEach((part,index)=>{lines.push.apply(lines,wrapText(ctx,part,maxTextW));if(index<paragraphs.length-1)lines.push('')});
-  const lineH=qfs*1.8,totalH=Math.max(1,lines.length)*lineH;let textY=py+ph*.51-totalH/2+qfs;
+  const paragraphs=quoteText.split(/\n+/),lines=[];
+  paragraphs.forEach((part,index)=>{lines.push.apply(lines,wrapText(ctx,part,maxTextW));if(index<paragraphs.length-1)lines.push('')});
+  const lineH=qfs*1.8,totalH=Math.max(1,lines.length)*lineH;
+  let textY=py+ph*.51-totalH/2+qfs;
   lines.forEach(line=>{if(line)ctx.fillText(line,cx,textY);textY+=lineH});
   const meta=[creator,role].filter(Boolean).join('  ·  ');
   if(meta){ctx.fillStyle='#80695A';ctx.font='italic 20px '+family;ctx.fillText(meta,cx,py+ph*.83)}
