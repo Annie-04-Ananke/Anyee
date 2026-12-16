@@ -162,20 +162,30 @@ function renderTemplateThumbnails(){
  const originalSeries=activeSeries,originalVariant=variant,originalRatio=$('ratio').value;
  const thumb=document.createElement('canvas');thumb.width=82;thumb.height=108;
  const thumbCtx=thumb.getContext('2d');
- buttons.forEach(button=>{
-  const item=series.find(entry=>entry.id===button.dataset.series);if(!item)return;
-  activeSeries=item;variant=Number(button.dataset.variant);setTemplateRatio();renderCore();
-  thumbCtx.clearRect(0,0,thumb.width,thumb.height);
-  thumbCtx.drawImage($('preview'),0,0,thumb.width,thumb.height);
-  const data=thumb.toDataURL('image/jpeg',.62);
-  const swatch=button.querySelector('.swatch');
-  if(swatch){swatch.style.backgroundImage='url('+data+')';swatch.style.backgroundSize='cover';swatch.style.backgroundPosition='center';const art=swatch.querySelector('.tpl-art');if(art)art.style.display='none'}
-  if(Number(button.dataset.variant)===0){
-   const cover=button.closest('.series-block')?.querySelector('.series-cover');
-   if(cover){cover.style.backgroundImage='url('+data+')';cover.style.backgroundSize='cover';cover.style.backgroundPosition='center';cover.textContent=''}
-  }
- });
- activeSeries=originalSeries;variant=originalVariant;$('ratio').value=originalRatio;updateRatioButtons();render();
+ try{
+  buttons.forEach(button=>{
+   try{
+    const item=series.find(entry=>entry.id===button.dataset.series);if(!item)return;
+    activeSeries=item;variant=Number(button.dataset.variant);setTemplateRatio();renderCore();
+    thumbCtx.clearRect(0,0,thumb.width,thumb.height);
+    thumbCtx.drawImage($('preview'),0,0,thumb.width,thumb.height);
+    const data=thumb.toDataURL('image/jpeg',.62);
+    const swatch=button.querySelector('.swatch');
+    if(swatch){swatch.style.backgroundImage='url('+data+')';swatch.style.backgroundSize='cover';swatch.style.backgroundPosition='center';const art=swatch.querySelector('.tpl-art');if(art)art.style.display='none'}
+    if(Number(button.dataset.variant)===0){
+     const cover=button.closest('.series-block')?.querySelector('.series-cover');
+     if(cover){cover.style.backgroundImage='url('+data+')';cover.style.backgroundSize='cover';cover.style.backgroundPosition='center';cover.textContent=''}
+    }
+   }catch(error){
+    // 单个模板缩略图失败不能中断整个系列的选择和主预览渲染。
+    console.error('[Anyee] Template thumbnail render failed:',button.dataset.series,button.dataset.variant,error);
+   }
+  });
+ }finally{
+  // 无论某个缩略图是否失败，都恢复用户当前选择与画布比例。
+  activeSeries=originalSeries;variant=originalVariant;$('ratio').value=originalRatio;updateRatioButtons();
+  try{render()}catch(error){console.error('[Anyee] Active preview render failed:',originalSeries?.id,originalVariant,error)}
+ }
 }
 function drawSeries(){
  const list=series.filter(item=>item.kind===kind);
