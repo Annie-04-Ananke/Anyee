@@ -134,7 +134,8 @@ const waxSealOptions=[
  {id:'olive',label:'橄榄绿鎏金花',src:'assets/wax-seal-olive.svg',replaceable:true},
  {id:'sapphire',label:'蓝宝石鎏金花',src:'assets/wax-seal-sapphire.svg',replaceable:true},
  {id:'lavender',label:'薰衣草紫浮雕',src:'assets/wax-seal-lavender.svg',replaceable:true},
- {id:'burgundy',label:'酒红玫瑰火漆',src:'assets/wax-seal-ani.webp',replaceable:false}
+ {id:'burgundy',label:'酒红玫瑰火漆',src:'assets/wax-seal-ani.webp',replaceable:false},
+ {id:'custom',label:'自定义火漆印章',src:'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=',replaceable:true}
 ];
 const waxSealChoiceKey='anyee-wax-seal-choice-v2';
 let selectedWaxSeal='burgundy';
@@ -151,19 +152,20 @@ function drawWaxSealPicker(){
  const isWaxSeal=activeSeries?.id==='vintageVelvet'&&variant===1;
  setting.classList.toggle('hidden',!isWaxSeal);
  if(!picker.dataset.ready){
-  picker.innerHTML=waxSealOptions.map(item=>'<div class="wax-seal-option" data-wax-card="'+item.id+'"><button type="button" class="wax-seal-choice" data-wax-seal="'+item.id+'" aria-pressed="false"><img data-wax-image="'+item.id+'" alt="'+item.label+'"><span class="wax-seal-name">'+item.label+'</span><span class="wax-seal-selected" data-wax-selected="'+item.id+'"></span></button><div class="wax-seal-tools"><button type="button" data-wax-seal-replace="'+item.id+'">替换图片</button><input type="file" accept="image/png,image/jpeg,image/webp" data-wax-seal-file="'+item.id+'" aria-label="替换'+item.label+'"></div></div>').join('');
+  picker.innerHTML=waxSealOptions.map(item=>'<div class="wax-seal-option" data-wax-card="'+item.id+'"><button type="button" class="wax-seal-choice" data-wax-seal="'+item.id+'" aria-pressed="false"><img data-wax-image="'+item.id+'" alt="'+item.label+'"><span class="wax-seal-name">'+item.label+(item.id==='custom'?' · 上传后使用':'')+'</span><span class="wax-seal-selected" data-wax-selected="'+item.id+'"></span></button><div class="wax-seal-tools"><button type="button" data-wax-seal-replace="'+item.id+'">'+(item.id==='custom'?'上传印章':'替换图片')+'</button><input type="file" accept="image/png,image/jpeg,image/webp" data-wax-seal-file="'+item.id+'" aria-label="'+(item.id==='custom'?'上传自定义火漆印章':'替换'+item.label)+'"></div></div>').join('');
   picker.addEventListener('click',event=>{
    const replace=event.target.closest('[data-wax-seal-replace]');
    if(replace){picker.querySelector('[data-wax-seal-file="'+replace.dataset.waxSealReplace+'"]')?.click();return}
    const button=event.target.closest('[data-wax-seal]');if(!button)return;
    const choice=button.dataset.waxSeal;if(!waxSealOptions.some(item=>item.id===choice))return;
+   if(choice==='custom'&&!localStorage.getItem(waxSealCustomKey('custom'))){picker.querySelector('[data-wax-seal-file="custom"]')?.click();return}
    selectedWaxSeal=choice;try{localStorage.setItem(waxSealChoiceKey,choice)}catch(e){}
    render();
   });
   picker.addEventListener('change',async event=>{
    const input=event.target.closest('[data-wax-seal-file]');if(!input||!input.files?.[0])return;
    const id=input.dataset.waxSealFile;if(!waxSealOptions.some(item=>item.id===id&&item.replaceable))return;
-   try{const data=await compressWaxSealFile(input.files[0]);localStorage.setItem(waxSealCustomKey(id),data);delete waxSealImageCache[id];showToast('已替换'+waxSealOptions.find(item=>item.id===id).label+'，仅保存在当前浏览器');drawWaxSealPicker();render()}catch(error){showToast(error?.name==='QuotaExceededError'?'浏览器本地空间不足，请换一张较小的图片':'图片替换失败，请换一张图片重试')}finally{input.value=''}
+   try{const data=await compressWaxSealFile(input.files[0]);localStorage.setItem(waxSealCustomKey(id),data);delete waxSealImageCache[id];if(id==='custom'){selectedWaxSeal='custom';localStorage.setItem(waxSealChoiceKey,'custom')}showToast(id==='custom'?'自定义火漆印章已上传并应用，仅保存在当前浏览器':'已替换'+waxSealOptions.find(item=>item.id===id).label+'，仅保存在当前浏览器');drawWaxSealPicker();render()}catch(error){showToast(error?.name==='QuotaExceededError'?'浏览器本地空间不足，请换一张较小的图片':'图片替换失败，请换一张图片重试')}finally{input.value=''}
   });
   picker.dataset.ready='1';
  }
@@ -400,7 +402,7 @@ function drawWaxSealCard(ctx,W,H){
  ctx.strokeStyle='rgba(133,102,73,.20)';ctx.lineWidth=Math.max(1.4,W*.0018);ctx.stroke();
  ctx.beginPath();ctx.moveTo(px+5,py+5);ctx.lineTo(px+pw-5,py+5);ctx.moveTo(px+5,py+5);ctx.lineTo(px+5,py+ph-5);
  ctx.strokeStyle='rgba(255,255,255,.34)';ctx.lineWidth=.8;ctx.stroke();ctx.restore();
- // 四款透明火漆印章；前三款支持本机上传替换，第四款保留原版酒红玫瑰。
+ // 四款内置火漆印章，加一款独立的自定义上传印章；图片保存在当前浏览器。
  const sealOption=waxSealOptions.find(item=>item.id===selectedWaxSeal)||waxSealOptions.find(item=>item.id==='burgundy');
  const sealSrc=getWaxSealSrc(sealOption);
  let sealImage=waxSealImageCache[sealOption.id];
