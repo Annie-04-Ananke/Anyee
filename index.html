@@ -336,7 +336,7 @@ function drawWaxSealCard(ctx,W,H){
  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
  const px=W*.10,py=H*.129,pw=W*.815,ph=H*.642,cx=px+pw/2,scale=Math.max(.7,Math.min(1.55,W/900));
  const randOf=seed=>()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
- const hi='#FFF8EB',paperTone='#F5EAD6',fiberTone='#F8F0E3',baseTone='#E2CFB2';
+ const hi='#FFF8EB',paperTone='#F3E8D3',fiberTone='#F8F0E3',baseTone='#E5D1B3';
  const key=[W,H,paletteOverride?selectedColor:'base'].join('|');
  const cache=drawWaxSealCard.__paperCache||(drawWaxSealCard.__paperCache=new Map());
  let paper=cache.get(key);
@@ -344,7 +344,7 @@ function drawWaxSealCard(ctx,W,H){
   paper=document.createElement('canvas');paper.width=W;paper.height=H;
   const p=paper.getContext('2d');
   if(!p){ctx.restore();return}
-  p.lineJoin='round';
+  p.lineJoin='round';p.lineCap='round';
   const shape=(seed,offsetX=0,offsetY=0,rough=1)=>{
    const r=randOf(seed),sides=[
     {len:pw,point:t=>[px+pw*t,py],nx:0,ny:-1},
@@ -379,9 +379,15 @@ function drawWaxSealCard(ctx,W,H){
   // 纸面只在轮廓内部绘制；渐变保留棉纸暖白与边缘厚度。
   p.save();p.clip(top);
   const base=p.createLinearGradient(px,py,px+pw,py+ph);
-  base.addColorStop(0,'#F5EAD6');base.addColorStop(.58,'#EFE1C9');base.addColorStop(1,'#E2CFB2');
+  base.addColorStop(0,'#F3E8D3');base.addColorStop(.58,'#EEDFCA');base.addColorStop(1,'#E5D1B3');
   p.fillStyle=base;p.fillRect(px-40,py-40,pw+80,ph+80);
-  // 不绘制模糊内阴影或深色轮廓描边；保留自然纸色渐变。
+  // 边缘焦糖色浅做旧：低透明度径向晕染，不使用模糊内发光或描边。
+  const age=p.createRadialGradient(px+pw*.5,py+ph*.48,Math.min(pw,ph)*.22,px+pw*.5,py+ph*.48,Math.max(pw,ph)*.72);
+  age.addColorStop(0,'rgba(174,126,72,0)');
+  age.addColorStop(.68,'rgba(174,126,72,.025)');
+  age.addColorStop(1,'rgba(154,105,57,.105)');
+  p.fillStyle=age;p.fillRect(px-20,py-20,pw+40,ph+40);
+  // 不绘制模糊内阴影、内发光或深色轮廓描边。
   // 512×512 离屏噪声贴图：细颗粒与交织纸浆纤维。
   const tex=document.createElement('canvas');tex.width=512;tex.height=512;
   const tx=tex.getContext('2d'),tr=randOf(450271);
