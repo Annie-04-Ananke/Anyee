@@ -393,6 +393,47 @@ function drawWaxSealCard(ctx,W,H){
   ctx.strokeStyle=rnd()>.5?'rgba(255,255,255,.22)':'rgba(143,112,80,.09)';
   ctx.stroke();
  }
+ // 手工纸的自然旧化与轻微褶皱：仅限纸面区域，透明画布不受影响。
+ ctx.save();ctx.beginPath();ctx.rect(px,py,pw,ph);ctx.clip();
+ // 低对比度纸浆云斑与岁月留下的细小暖灰痕迹。
+ for(let i=0;i<115;i++){
+  const x=px+rnd()*pw,y=py+rnd()*ph,rx=W*(.002+rnd()*.012),ry=H*(.001+rnd()*.008);
+  const shade=rnd()>.46?'rgba(255,255,255,.10)':'rgba(137,105,72,.045)';
+  const stain=ctx.createRadialGradient(x,y,0,x,y,Math.max(rx,ry));
+  stain.addColorStop(0,shade);stain.addColorStop(.58,'rgba(174,143,108,.018)');stain.addColorStop(1,'rgba(174,143,108,0)');
+  ctx.fillStyle=stain;ctx.fillRect(x-rx,y-ry,rx*2,ry*2);
+ }
+ // 纸张受折叠后留下的浅褶：每道褶皱由柔和暗线和偏移高光构成。
+ for(let i=0;i<9;i++){
+  const x=px+pw*(.08+rnd()*.84),y=py+ph*(.08+rnd()*.84);
+  const len=pw*(.12+rnd()*.30),rise=(rnd()-.5)*ph*.10,curve=(rnd()-.5)*ph*.045;
+  ctx.beginPath();ctx.moveTo(x,y);
+  ctx.bezierCurveTo(x+len*.28,y+curve,x+len*.62,y+rise-curve,x+len,y+rise);
+  ctx.lineCap='round';ctx.lineWidth=1.2+rnd()*2.1;ctx.strokeStyle='rgba(112,83,57,.045)';ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x,y-1.4);
+  ctx.bezierCurveTo(x+len*.28,y+curve-1.4,x+len*.62,y+rise-curve-1.4,x+len,y+rise-1.4);
+  ctx.lineWidth=.8+rnd()*.9;ctx.strokeStyle='rgba(255,255,255,.20)';ctx.stroke();
+ }
+ // 局部压痕与轻微起伏，避免整张纸呈现完全平整的数字渐层。
+ for(let i=0;i<22;i++){
+  const x=px+pw*(.04+rnd()*.92),y=py+ph*(.04+rnd()*.92),len=8+rnd()*38;
+  ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+len*.48,y+(rnd()-.5)*5,x+len,y+(rnd()-.5)*3);
+  ctx.lineWidth=.6+rnd()*.8;ctx.strokeStyle='rgba(126,96,67,.075)';ctx.stroke();
+ }
+ // 纸张厚度：下缘和右缘增加极细的层叠纤维暗边与柔亮切面。
+ const bottomThickness=ctx.createLinearGradient(px,py+ph-8,px,py+ph+2);
+ bottomThickness.addColorStop(0,'rgba(255,255,255,0)');bottomThickness.addColorStop(.55,'rgba(129,98,68,.10)');bottomThickness.addColorStop(1,'rgba(255,255,255,.28)');
+ ctx.fillStyle=bottomThickness;ctx.fillRect(px,py+ph-8,pw,10);
+ const rightThickness=ctx.createLinearGradient(px+pw-7,py,px+pw+2,py);
+ rightThickness.addColorStop(0,'rgba(255,255,255,0)');rightThickness.addColorStop(.6,'rgba(112,83,57,.09)');rightThickness.addColorStop(1,'rgba(255,255,255,.22)');
+ ctx.fillStyle=rightThickness;ctx.fillRect(px+pw-7,py,9,ph);
+ // 四角轻微的纸浆磨损与暖色积尘，保持克制，不做明显破损效果。
+ [[px+5,py+5],[px+pw-5,py+5],[px+5,py+ph-5],[px+pw-5,py+ph-5]].forEach(([x,y],i)=>{
+  const g=ctx.createRadialGradient(x,y,0,x,y,W*.025);
+  g.addColorStop(0,'rgba(151,116,78,.09)');g.addColorStop(1,'rgba(151,116,78,0)');
+  ctx.fillStyle=g;ctx.fillRect(x-W*.025,y-W*.025,W*.05,W*.05);
+ });
+ ctx.restore();
  // 纸张压边与倒角：上缘、左缘有柔亮反光；下缘、右缘有浅褐阴影。
  ctx.save();ctx.lineJoin='round';
  ctx.strokeStyle='rgba(118,91,66,.28)';ctx.lineWidth=Math.max(1.4,W*.0018);ctx.strokeRect(px+.5,py+.5,pw-1,ph-1);
