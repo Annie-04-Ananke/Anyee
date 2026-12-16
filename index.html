@@ -376,54 +376,70 @@ function drawWaxSealCard(ctx,W,H){
   p.save();p.shadowColor='rgba(91,61,31,.32)';p.shadowBlur=11*scale;p.shadowOffsetX=3*scale;p.shadowOffsetY=5*scale;p.fillStyle=baseTone;p.fill(bottom);p.restore();
   p.save();p.shadowColor='rgba(105,76,43,.19)';p.shadowBlur=6*scale;p.shadowOffsetX=2*scale;p.shadowOffsetY=3*scale;p.fillStyle=fiberTone;p.fill(middle);p.restore();
   p.save();p.shadowColor='rgba(91,65,38,.13)';p.shadowBlur=4*scale;p.shadowOffsetX=1*scale;p.shadowOffsetY=2*scale;p.fillStyle='#F5EBD6';p.fill(top);p.restore();
-  // 纸面只在轮廓内部绘制；渐变保留棉纸暖白与边缘厚度。
+  // 纸面：暖象牙白至浅羊皮纸色，避免平滑径向内阴影。
   p.save();p.clip(top);
-  const base=p.createRadialGradient(px+pw*.43,py+ph*.38,Math.min(pw,ph)*.04,px+pw*.5,py+ph*.5,Math.max(pw,ph)*.78);
-  base.addColorStop(0,'#FFF8E9');base.addColorStop(.46,'#F5EBD6');base.addColorStop(.82,'#EAD8B8');base.addColorStop(1,'#E5CFA8');
+  const base=p.createLinearGradient(px,py,px+pw*.82,py+ph);
+  base.addColorStop(0,'#F6EFE1');base.addColorStop(.48,'#F2E8D6');base.addColorStop(1,'#EADBC3');
   p.fillStyle=base;p.fillRect(px-40,py-40,pw+80,ph+80);
-  // 边缘焦糖色浅做旧：低透明度径向晕染，不使用模糊内发光或描边。
-  const age=p.createRadialGradient(px+pw*.5,py+ph*.48,Math.min(pw,ph)*.18,px+pw*.5,py+ph*.48,Math.max(pw,ph)*.76);
-  age.addColorStop(0,'rgba(174,126,72,0)');
-  age.addColorStop(.62,'rgba(174,126,72,.035)');
-  age.addColorStop(1,'rgba(139,93,48,.16)');
-  p.fillStyle=age;p.fillRect(px-20,py-20,pw+40,ph+40);
-  // 不绘制模糊内阴影、内发光或深色轮廓描边。
-  // 512×512 离屏噪声贴图：细颗粒与交织纸浆纤维。
+  // 天然纸浆斑驳：大小不一、边缘松散的暖奶油色云斑，不形成规则晕圈。
+  const mottling=randOf(771923);
+  for(let i=0;i<185;i++){
+   const x=px+mottling()*pw,y=py+mottling()*ph,rx=(8+mottling()*48)*scale,ry=(5+mottling()*27)*scale;
+   const g=p.createRadialGradient(x,y,0,x,y,Math.max(rx,ry));
+   const warm=mottling()>.48;
+   g.addColorStop(0,warm?'rgba(177,132,78,.075)':'rgba(255,251,239,.20)');
+   g.addColorStop(.58,warm?'rgba(190,151,99,.035)':'rgba(255,251,239,.075)');
+   g.addColorStop(1,'rgba(190,151,99,0)');
+   p.fillStyle=g;p.beginPath();p.ellipse(x,y,rx,ry,mottling()*.8,0,Math.PI*2);p.fill();
+  }
+  // 轻微焦糖做旧只沿撕裂边缘出现，不覆盖文字区域形成内阴影。
+  p.save();p.lineJoin='round';p.strokeStyle='rgba(151,103,54,.19)';p.lineWidth=5.2*scale;p.stroke(top);p.restore();
+  // 纸张切面高光：细而清晰，强调薄纸厚度，不做柔焦。
+  p.save();p.lineJoin='round';p.strokeStyle='rgba(255,252,241,.62)';p.lineWidth=1.15*scale;p.stroke(top);p.restore();
+  // 512×512 高密度纸浆纹理：细颗粒、长短纤维与天然斑点。
   const tex=document.createElement('canvas');tex.width=512;tex.height=512;
   const tx=tex.getContext('2d'),tr=randOf(450271);
   tx.fillStyle='#B9A17B';tx.fillRect(0,0,512,512);
-  // 多个尺度的云状纸浆噪声叠加，模拟分形颗粒而不依赖SVG滤镜。
-  for(let octave=0;octave<4;octave++){
-   const cell=[92,48,24,12][octave],amount=[18,34,58,92][octave];
+  // 多尺度云状纸浆团块，形成非均匀的手工抄纸肌理。
+  for(let octave=0;octave<5;octave++){
+   const cell=[108,64,34,17,8][octave],amount=[26,48,88,145,210][octave];
    for(let n=0;n<amount;n++){
-    const x=tr()*512,y=tr()*512,rad=cell*(.35+tr()*.8),alpha=[.035,.026,.018,.012][octave];
-    const g=tx.createRadialGradient(x,y,rad*.04,x,y,rad);
-    g.addColorStop(0,'rgba(116,83,48,'+alpha+')');g.addColorStop(.62,'rgba(155,123,82,'+(alpha*.45)+')');g.addColorStop(1,'rgba(155,123,82,0)');
+    const x=tr()*512,y=tr()*512,rad=cell*(.3+tr()*.9),alpha=[.052,.042,.032,.024,.016][octave];
+    const g=tx.createRadialGradient(x,y,rad*.03,x,y,rad);
+    g.addColorStop(0,'rgba(105,72,39,'+alpha+')');g.addColorStop(.55,'rgba(155,119,75,'+(alpha*.52)+')');g.addColorStop(1,'rgba(155,119,75,0)');
     tx.fillStyle=g;tx.beginPath();tx.arc(x,y,rad,0,Math.PI*2);tx.fill();
    }
   }
-  for(let i=0;i<26000;i++){
-   const x=tr()*512,y=tr()*512,a=.025+tr()*.105;
-   tx.fillStyle=tr()>.48?'rgba(255,250,235,'+a+')':'rgba(92,65,35,'+(a*.7)+')';
-   tx.fillRect(x,y,.45+tr()*1.25,.45+tr()*1.1);
+  // 高频明暗颗粒，模拟纸浆凸点与细小凹坑。
+  for(let i=0;i<52000;i++){
+   const x=tr()*512,y=tr()*512,a=.035+tr()*.16,size=.35+tr()*1.45;
+   tx.fillStyle=tr()>.49?'rgba(255,252,239,'+a+')':'rgba(83,58,34,'+(a*.78)+')';
+   tx.fillRect(x,y,size,size*(.55+tr()*.9));
   }
-  for(let i=0;i<1550;i++){
-   const x=tr()*512,y=tr()*512,ang=tr()*Math.PI*2,len=2+tr()*13;
-   tx.beginPath();tx.moveTo(x,y);tx.quadraticCurveTo(x+Math.cos(ang)*len*.5+1.5,y+Math.sin(ang)*len*.5,x+Math.cos(ang)*len,y+Math.sin(ang)*len);
-   tx.lineWidth=.35+tr()*.75;tx.strokeStyle=tr()>.5?'rgba(255,250,235,.32)':'rgba(89,64,37,.2)';tx.stroke();
+  // 交织长纤维：方向、长度、粗细均有变化。
+  for(let i=0;i<3100;i++){
+   const x=tr()*512,y=tr()*512,ang=tr()*Math.PI*2,len=2+tr()*19;
+   tx.beginPath();tx.moveTo(x,y);tx.quadraticCurveTo(x+Math.cos(ang)*len*.5+(tr()-.5)*3,y+Math.sin(ang)*len*.5+(tr()-.5)*3,x+Math.cos(ang)*len,y+Math.sin(ang)*len);
+   tx.lineWidth=.28+tr()*.95;tx.strokeStyle=tr()>.5?'rgba(255,250,235,.42)':'rgba(89,64,37,.29)';tx.stroke();
+  }
+  // 少量天然色斑与深色纸浆微点。
+  for(let i=0;i<620;i++){
+   const x=tr()*512,y=tr()*512,r=.35+tr()*1.35;
+   tx.fillStyle=tr()>.35?'rgba(132,94,53,.17)':'rgba(255,251,239,.22)';
+   tx.beginPath();tx.ellipse(x,y,r,r*(.35+tr()),tr()*Math.PI,0,Math.PI*2);tx.fill();
   }
   // 多尺度噪声颗粒叠加，形成分形感纸浆纹理（Canvas兼容实现）。
   const pattern=p.createPattern(tex,'repeat');
-  p.save();p.globalAlpha=.23;p.globalCompositeOperation='multiply';p.fillStyle=pattern;p.fillRect(px-30,py-30,pw+60,ph+60);p.restore();
-  p.save();p.globalAlpha=.12;p.globalCompositeOperation='screen';p.fillStyle=pattern;p.fillRect(px-30,py-30,pw+60,ph+60);p.restore();
+  p.save();p.globalAlpha=.34;p.globalCompositeOperation='multiply';p.fillStyle=pattern;p.fillRect(px-30,py-30,pw+60,ph+60);p.restore();
+  p.save();p.globalAlpha=.19;p.globalCompositeOperation='screen';p.fillStyle=pattern;p.fillRect(px-30,py-30,pw+60,ph+60);p.restore();
   // 两条低透明度、自然弯曲的斜向揉纸折痕，替换旧版中部淡印。
   const fold=randOf(66193);
   for(let i=0;i<2;i++){
    const ax=px+pw*(.12+i*.48+fold()*.08),ay=py+ph*(.22+fold()*.45);
    const bx=ax+pw*(.18+fold()*.16),by=ay+ph*(.10+fold()*.12);
    const mx=(ax+bx)/2+(fold()-.5)*pw*.035,my=(ay+by)/2+(fold()-.5)*ph*.035;
-   p.save();p.lineCap='round';p.lineJoin='round';p.beginPath();p.moveTo(ax,ay);p.quadraticCurveTo(mx,my,bx,by);p.lineWidth=(5+fold()*4)*scale;p.strokeStyle='rgba(112,83,53,.035)';p.stroke();
-   p.translate(-.8*scale,-1*scale);p.beginPath();p.moveTo(ax,ay);p.quadraticCurveTo(mx,my,bx,by);p.lineWidth=2*scale;p.strokeStyle='rgba(255,250,237,.10)';p.stroke();p.restore();
+   p.save();p.lineCap='round';p.lineJoin='round';p.beginPath();p.moveTo(ax,ay);p.quadraticCurveTo(mx,my,bx,by);p.lineWidth=(5+fold()*4)*scale;p.strokeStyle='rgba(112,83,53,.055)';p.stroke();
+   p.translate(-.8*scale,-1*scale);p.beginPath();p.moveTo(ax,ay);p.quadraticCurveTo(mx,my,bx,by);p.lineWidth=2*scale;p.strokeStyle='rgba(255,250,237,.16)';p.stroke();p.restore();
   }
   for(let i=0;i<260;i++){const x=px+tr()*pw,y=py+tr()*ph,rad=(.35+tr()*.7)*scale;p.fillStyle='rgba(126,91,51,'+(.05+tr()*.08)+')';p.beginPath();p.arc(x,y,rad,0,Math.PI*2);p.fill()}
   // 四角极细复古直线框与卷草小角花。
