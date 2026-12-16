@@ -364,9 +364,10 @@ function drawWaxSealCard(ctx,W,H){
   const topPath=roughPaperPath(38171,0),midPath=roughPaperPath(92741,1.5),basePath=roughPaperPath(164053,3);
   const rnd=randFor(77123),fibers=[];
   // 短而断续的纸浆纤维：只贴着轮廓分布，不做整圈柔光。
-  const outline=[];const sample=(seed)=>{const rr=randFor(seed),arr=[];for(let i=0;i<Math.ceil((pw+ph)*.32);i++){
-   const side=Math.floor(rr()*4),t=rr(),x=side===0?px+pw*t:side===1?px+pw:side===2?px+pw*(1-t):px;
-   const y=side===0?py:side===1?py+ph*t:side===2?py+ph:py+ph*(1-t);
+  const sample=(seed)=>{const rr=randFor(seed),arr=[];for(let i=0;i<Math.ceil((pw+ph)*.32);i++){
+   const side=Math.floor(rr()*4),t=rr(),jitter=(rr()-.5)*12;
+   const x=side===0?px+pw*t:side===1?px+jitter+pw:side===2?px+pw*(1-t):px+jitter;
+   const y=side===0?py+jitter:side===1?py+ph*t:side===2?py+ph+jitter:py+ph*(1-t);
    const len=1+rr()*3,dx=(rr()-.5)*len,dy=(rr()-.5)*len;
    arr.push('<path d="M '+(x-dx).toFixed(1)+' '+(y-dy).toFixed(1)+' l '+(dx*2).toFixed(1)+' '+(dy*2).toFixed(1)+'" stroke="'+(rr()>.5?'#FFF7E6':'#9C7448')+'" stroke-width="'+(.35+rr()*.7).toFixed(2)+'" opacity="'+(.12+rr()*.18).toFixed(2)+'" stroke-linecap="round"/>');
   }return arr.join('')};
@@ -413,13 +414,11 @@ function drawWaxSealCard(ctx,W,H){
     </filter>
     <clipPath id="roughClip"><path d="${topPath}" filter="url(#tearTop)"/></clipPath>
    </defs>
-   <path d="${basePath}" fill="#C9AE86" filter="url(#layerShadow)"/>
-   <path d="${basePath}" fill="#C9AE86" filter="url(#tearBase)" transform="translate(9 9) rotate(-1.1 ${px+pw/2} ${py+ph/2})"/>
+   <path d="${basePath}" fill="#C9AE86" filter="url(#layerShadow) url(#tearBase)" transform="translate(9 9) rotate(-1.1 ${px+pw/2} ${py+ph/2})"/>
    <path d="${midPath}" fill="#FFF7E6" filter="url(#tearMid)" transform="translate(3 2)"/>
    <path d="${midPath}" fill="none" stroke="#FFF7E6" stroke-width="3.2" opacity=".9" filter="url(#fiberErosion)" transform="translate(3 2)"/>
    <path d="${topPath}" fill="#EFE2C9" filter="url(#tearTop)"/>
-   <path d="${topPath}" fill="#9C7448" stroke="#9C7448" stroke-width="24" opacity=".22" filter="url(#edgeAging)"/>
-   <path d="${topPath}" fill="#EFE2C9" filter="url(#tearTop)"/>
+   <path d="${topPath}" fill="none" stroke="#9C7448" stroke-width="24" opacity=".24" filter="url(#edgeAging)"/>
    <path d="${topPath}" fill="none" stroke="#FFF7E6" stroke-width="3.6" opacity=".82" filter="url(#fiberErosion)"/>
    <g clip-path="url(#roughClip)" opacity=".24" style="mix-blend-mode:multiply">
     <rect x="${px}" y="${py}" width="${pw}" height="${ph}" fill="#9C7448" filter="url(#cottonRelief)"/>
