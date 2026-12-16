@@ -339,34 +339,28 @@ function drawWaxSealCard(ctx,W,H){
  ctx.shadowBlur=0;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;
  // 不绘制画布底色：纸张以外保持透明。
  const px=W*.10,py=H*.129,pw=W*.815,ph=H*.642,cx=W*.5,cy=H*.128;
-  // 低频、低振幅的宣纸轮廓：2–3 个宽缓波峰叠加极轻微扰，不生成尖刺。
+  // 复古丝绒柔边：只保留宽缓、低振幅的自然起伏，不生成随机尖刺或锯齿。
   let seed=38171;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
   const paperPath=new Path2D();
-  const tearAmplitude=W*.0045;
-  const steps=84;
-  const top=[],right=[],bottom=[],left=[];
-  const edgeOffset=(t,phase)=>{
-   const wave=Math.sin(t*Math.PI*4.8+phase)*.62+Math.sin(t*Math.PI*2.4+phase*1.7)*.24;
-   const micro=(rnd()-.5)*.14;
-   return tearAmplitude*(wave+micro)*(.88+.12*Math.sin(Math.PI*t));
-  };
-  for(let i=0;i<=steps;i++){
-   const t=i/steps;
-   top.push([px+t*pw,py+edgeOffset(t,.4)]);
-   right.push([px+pw+edgeOffset(t,1.6),py+t*ph]);
-   bottom.push([px+pw-t*pw,py+ph+edgeOffset(t,2.8)]);
-   left.push([px+edgeOffset(t,4.1),py+ph-t*ph]);
-  }
-  // 平滑样条：相邻采样点以二次贝塞尔连接，转角圆润、不出现尖锐折线。
-  const contour=[...top,...right.slice(1),...bottom.slice(1),...left.slice(1)];
-  const midpoint=(a,b)=>[(a[0]+b[0])*.5,(a[1]+b[1])*.5];
-  const firstMid=midpoint(contour[0],contour[1]);
-  paperPath.moveTo(firstMid[0],firstMid[1]);
-  for(let i=1;i<contour.length;i++){
-   const p=contour[i],m=midpoint(p,contour[(i+1)%contour.length]);
-   paperPath.quadraticCurveTo(p[0],p[1],m[0],m[1]);
-  }
-  paperPath.closePath();
+  const edgeAmp=W*.0015;
+  const corner=Math.min(W*.018,H*.025);
+  paperPath.moveTo(px+corner,py);
+  // 上边：两段宽缓贝塞尔起伏，波峰圆润、没有高频噪声。
+  paperPath.bezierCurveTo(px+pw*.22,py-edgeAmp*.20,px+pw*.32,py-edgeAmp,px+pw*.50,py-edgeAmp*.28);
+  paperPath.bezierCurveTo(px+pw*.68,py+edgeAmp*.20,px+pw*.78,py+edgeAmp*.72,px+pw-corner,py);
+  paperPath.quadraticCurveTo(px+pw,py,px+pw,py+corner);
+  // 右边：仅有极轻的云朵状缓起伏。
+  paperPath.bezierCurveTo(px+pw+edgeAmp*.25,py+ph*.24,px+pw+edgeAmp*.72,py+ph*.34,px+pw,py+ph*.50);
+  paperPath.bezierCurveTo(px+pw-edgeAmp*.12,py+ph*.68,px+pw+edgeAmp*.32,py+ph*.78,px+pw,py+ph-corner);
+  paperPath.quadraticCurveTo(px+pw,py+ph,px+pw-corner,py+ph);
+  // 下边：反向绘制，保持曲率连续。
+  paperPath.bezierCurveTo(px+pw*.78,py+ph+edgeAmp*.18,px+pw*.68,py+ph+edgeAmp*.72,px+pw*.50,py+ph+edgeAmp*.24);
+  paperPath.bezierCurveTo(px+pw*.32,py+ph-edgeAmp*.18,px+pw*.22,py+ph-edgeAmp*.62,px+corner,py+ph);
+  paperPath.quadraticCurveTo(px,py+ph,px,py+ph-corner);
+  // 左边：回到起点，圆角闭合。
+  paperPath.bezierCurveTo(px-edgeAmp*.20,py+ph*.76,px-edgeAmp*.62,py+ph*.66,px,py+ph*.50);
+  paperPath.bezierCurveTo(px+edgeAmp*.10,py+ph*.32,px-edgeAmp*.30,py+ph*.22,px,py+corner);
+  paperPath.quadraticCurveTo(px,py,px+corner,py);
  // 纸张立体底层：投影沿着不规则撕裂边缘自然扩散。
 
  ctx.save();ctx.shadowColor='rgba(42,29,18,.30)';ctx.shadowBlur=Math.max(24,W*.034);ctx.shadowOffsetX=W*.008;ctx.shadowOffsetY=Math.max(12,H*.014);
@@ -464,56 +458,14 @@ function drawWaxSealCard(ctx,W,H){
   ctx.fillStyle=g;ctx.fillRect(x-W*.025,y-W*.025,W*.05,W*.05);
  });
  ctx.restore();
- // 结束纸面裁切；沿撕裂轮廓绘制纤维断面与薄纸边缘。
+ // 结束纸面裁切；外框改为极细双层柔和描边，取消全部外伸毛边与边缘颗粒。
  ctx.restore();
-  // 宣纸毛边双层柔线：极浅暖白外层与灰褐内层错位约 1.4px，不再使用深色粗描边。
-  const edgeGroups=[top,right,bottom,left];
-  const offsetContour=new Path2D();
-  const outerPoints=[...top.map(([x,y])=>[x,y-1.4]),...right.slice(1).map(([x,y])=>[x+1.4,y]),...bottom.slice(1).map(([x,y])=>[x,y+1.4]),...left.slice(1).map(([x,y])=>[x-1.4,y])];
-  const firstOuter=midpoint(outerPoints[0],outerPoints[1]);
-  offsetContour.moveTo(firstOuter[0],firstOuter[1]);
-  for(let i=1;i<outerPoints.length;i++){
-   const p=outerPoints[i],m=midpoint(p,outerPoints[(i+1)%outerPoints.length]);
-   offsetContour.quadraticCurveTo(p[0],p[1],m[0],m[1]);
-  }
-  offsetContour.closePath();
-  ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
-  ctx.shadowColor='rgba(202,181,164,.16)';ctx.shadowBlur=1.6;
-  ctx.strokeStyle='rgba(255,250,242,.62)';ctx.lineWidth=1.4;ctx.stroke(offsetContour);
-  ctx.shadowBlur=.35;ctx.shadowColor='rgba(151,128,111,.10)';
-  ctx.strokeStyle='rgba(180,160,150,.28)';ctx.lineWidth=1;ctx.stroke(paperPath);
-  ctx.restore();
-
-  // 极细微绒毛：随机疏密、低对比度、短距离伸出，不再形成等距尖齿。
-  ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
-  ctx.shadowColor='rgba(255,249,239,.18)';ctx.shadowBlur=.7;
-  for(let i=0;i<190;i++){
-   const side=Math.floor(rnd()*4),edge=edgeGroups[side];
-   const index=2+Math.floor(rnd()*(edge.length-4));
-   const [x,y]=edge[index],prev=edge[index-1],next=edge[index+1];
-   let tx=next[0]-prev[0],ty=next[1]-prev[1],tl=Math.hypot(tx,ty)||1;
-   tx/=tl;ty/=tl;
-   let nx=-ty,ny=tx;
-   const outward=side===0?ny<0:side===1?nx>0:side===2?ny>0:nx<0;
-   if(!outward){nx=-nx;ny=-ny}
-   const reach=W*(.00035+rnd()*.0012),drift=(rnd()-.5)*W*.0011;
-   const ex=x+nx*reach+tx*drift,ey=y+ny*reach+ty*drift;
-   ctx.beginPath();ctx.moveTo(x,y);
-   ctx.quadraticCurveTo(x+nx*reach*.5+tx*drift*.3,y+ny*reach*.5+ty*drift*.3,ex,ey);
-   ctx.lineWidth=.35+rnd()*.35;
-   ctx.strokeStyle=rnd()>.42?'rgba(255,250,242,'+(.20+rnd()*.22)+')':'rgba(180,160,150,'+(.12+rnd()*.12)+')';
-   ctx.stroke();
-  }
-  ctx.restore();
-
-  // 边缘少量纤维颗粒点染，透明度低，不形成白色光环或连续粗线。
-  for(let i=0;i<115;i++){
-   const side=Math.floor(rnd()*4),edge=edgeGroups[side],index=2+Math.floor(rnd()*(edge.length-4));
-   const [x,y]=edge[index],size=.3+rnd()*.55;
-   ctx.fillStyle=rnd()>.5?'rgba(255,249,239,.22)':'rgba(157,132,112,.13)';
-   ctx.beginPath();ctx.arc(x,y,size,0,Math.PI*2);ctx.fill();
-  }
-  ctx.restore();
+ ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
+ ctx.shadowColor='rgba(178,153,132,.13)';ctx.shadowBlur=1.4;
+ ctx.strokeStyle='rgba(255,250,242,.48)';ctx.lineWidth=1.15;ctx.stroke(paperPath);
+ ctx.shadowColor='rgba(164,143,126,.08)';ctx.shadowBlur=.65;
+ ctx.strokeStyle='rgba(180,160,150,.19)';ctx.lineWidth=.65;ctx.stroke(paperPath);
+ ctx.restore();
  // 四款内置火漆印章，加一款独立的自定义上传印章；图片保存在当前浏览器。
  const sealOption=waxSealOptions.find(item=>item.id===selectedWaxSeal)||waxSealOptions.find(item=>item.id==='burgundy');
  const sealSrc=getWaxSealSrc(sealOption);
