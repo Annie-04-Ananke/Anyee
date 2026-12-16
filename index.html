@@ -337,7 +337,7 @@ function drawWaxSealCard(ctx,W,H){
  ctx.shadowBlur=0;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;
  const px=W*.10,py=H*.129,pw=W*.815,ph=H*.642,cx=W*.5;
  const cache=drawWaxSealCard.__paperCache||(drawWaxSealCard.__paperCache=new Map()),cacheKey=W+'x'+H;
- let paperImage=cache.get(cacheKey);
+ let paperImage=cache.get(cacheKey),paperClipPath=null;
  if(!paperImage){
   const randFor=seed=>()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
   function roughPaperPath(seed,inset){
