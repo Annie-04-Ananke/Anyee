@@ -346,6 +346,8 @@ function drawWaxSealCard(ctx,W,H){
  const pulpLight=tintPaper('#F6E9D2'),pulpDark=tintPaper('#E6CFA8');
  const padOne=tintPaper('#E8D2AC'),padTwo=tintPaper('#D6B988');
  const cornerTone=mix(tintPaper('#7D5C32'),selectedColor||'#7D5C32',.10);
+ const sealTone=({olive:'#66764D',sapphire:'#41658D',lavender:'#8976A8',burgundy:'#78384A',custom:'#82766F'})[selectedWaxSeal]||'#78384A';
+ const rgba=(h,alpha)=>{const v=hexRgb(h);return 'rgba('+v[0]+','+v[1]+','+v[2]+','+alpha+')'};
  const cacheKey=[W,H,paperHi,paperMid,paperDeep,paperShade,selectedWaxSeal].join('|');
  const cache=drawWaxSealCard.__paperCache||(drawWaxSealCard.__paperCache=new Map());
  let paperCanvas=cache.get(cacheKey);
@@ -474,8 +476,6 @@ function drawWaxSealCard(ctx,W,H){
   cache.set(cacheKey,paperCanvas);
  }
  ctx.drawImage(paperCanvas,0,0,W,H);
- ctx.restore();
-}
 
 // 四款内置火漆印章，加一款独立的自定义上传印章；图片保存在当前浏览器。
  const sealOption=waxSealOptions.find(item=>item.id===selectedWaxSeal)||waxSealOptions.find(item=>item.id==='burgundy');
