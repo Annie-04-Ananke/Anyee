@@ -335,21 +335,21 @@ function renderCore(){
    const ribbonX=(W-ribbonW)/2,ribbonY=t-47;
    ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
    // 厚度层：多次微小位移的深古铜色轮廓，形成可见的立体侧边。
-   ctx.save();ctx.filter='sepia(.68) saturate(.98) brightness(.60) contrast(1.34)';
+   ctx.save();ctx.filter='sepia(.34) saturate(.78) brightness(.84) contrast(1.16)';
    for(let d=6;d>=1;d--){
-    ctx.globalAlpha=.22;
+    ctx.globalAlpha=.12;
     ctx.drawImage(aniseolRibbon,ribbonX+d*.62,ribbonY+d*.88,ribbonW,ribbonH);
    }
    ctx.restore();
    // 落在底层蕾丝上的接触阴影，明确拉开前后空间。
-   ctx.save();ctx.globalAlpha=.76;ctx.filter='sepia(.62) saturate(.98) brightness(.50) contrast(1.36)';
-   ctx.shadowColor='rgba(45,22,10,.62)';ctx.shadowBlur=9;ctx.shadowOffsetX=2;ctx.shadowOffsetY=8;
+   ctx.save();ctx.globalAlpha=.42;ctx.filter='sepia(.38) saturate(.82) brightness(.72) contrast(1.18)';
+   ctx.shadowColor='rgba(45,22,10,.38)';ctx.shadowBlur=9;ctx.shadowOffsetX=2;ctx.shadowOffsetY=8;
    ctx.drawImage(aniseolRibbon,ribbonX,ribbonY+2,ribbonW,ribbonH);ctx.restore();
    // 丝带主体：压深为暖古董香槟/蜂蜜米金，保留半透明蕾丝纹样。
-   ctx.save();ctx.globalAlpha=1;ctx.filter='sepia(.52) saturate(1.02) brightness(.84) contrast(1.22)';
+   ctx.save();ctx.globalAlpha=1;ctx.filter='sepia(.24) saturate(.82) brightness(1.06) contrast(1.10)';
    ctx.drawImage(aniseolRibbon,ribbonX,ribbonY,ribbonW,ribbonH);ctx.restore();
    // 上缘窄亮边与局部柔光，强调纱带翻折的厚薄变化。
-   ctx.save();ctx.globalAlpha=.38;ctx.filter='sepia(.18) brightness(1.42) contrast(1.18)';
+   ctx.save();ctx.globalAlpha=.22;ctx.filter='sepia(.10) brightness(1.20) contrast(1.08)';
    ctx.drawImage(aniseolRibbon,ribbonX-.6,ribbonY-1.4,ribbonW,ribbonH);ctx.restore();
    ctx.restore();
   }
