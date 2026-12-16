@@ -397,19 +397,19 @@ function drawWaxSealCard(ctx,W,H){
    const inner='M '+(px+8*scale)+' '+(py+8*scale)+' Q '+(px+pw*.5)+' '+(py+3*scale)+' '+(px+pw-8*scale)+' '+(py+8*scale)+' L '+(px+pw-8*scale)+' '+(py+ph-8*scale)+' Q '+(px+pw*.5)+' '+(py+ph-3*scale)+' '+(px+8*scale)+' '+(py+ph-8*scale)+' Z';
    const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'"><defs>'+
     '<filter id="tear" x="-8%" y="-8%" width="116%" height="116%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="4" seed="17" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="27" xChannelSelector="R" yChannelSelector="G"/></filter>'+
-    '<filter id="cotton" x="-10%" y="-10%" width="120%" height="120%"><feMorphology operator="dilate" radius="1.4" in="SourceGraphic" result="thick"/><feGaussianBlur in="thick" stdDeviation=".6"/></filter>'+
+    '<filter id="cottonTear" x="-10%" y="-10%" width="120%" height="120%"><feMorphology operator="dilate" radius="1.4" in="SourceGraphic" result="thick"/><feGaussianBlur in="thick" stdDeviation=".6" result="soft"/><feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="4" seed="17" result="tearNoise"/><feDisplacementMap in="soft" in2="tearNoise" scale="27" xChannelSelector="R" yChannelSelector="G"/></filter>'+
     '<filter id="emboss" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".025" numOctaves="3" result="n"/><feDiffuseLighting in="n" surfaceScale="1.6" lighting-color="#fff8e9" result="light"><feDistantLight azimuth="225" elevation="48"/></feDiffuseLighting><feComposite in="light" in2="SourceGraphic" operator="in"/></filter>'+
-    '<filter id="soft"><feGaussianBlur stdDeviation="8"/></filter>'+
+    '<filter id="soft"><feGaussianBlur stdDeviation="8"/></filter>'+'<filter id="fib" x="-8%" y="-8%" width="116%" height="116%"><feTurbulence type="fractalNoise" baseFrequency=".48" numOctaves="2" seed="8" result="fiberNoise"/><feComponentTransfer in="fiberNoise"><feFuncR type="table" tableValues="0 1"/><feFuncG type="table" tableValues="0 1"/><feFuncB type="table" tableValues="0 1"/><feFuncA type="table" tableValues="0 .58"/></feComponentTransfer></filter>'+'<clipPath id="paperClip"><path d="'+svgPath+'" filter="url(#tear)"/></clipPath>'+
     '<mask id="edge"><rect width="100%" height="100%" fill="black"/><path d="'+svgPath+'" fill="white" filter="url(#tear)"/><path d="'+inner+'" fill="black" filter="url(#tear)"/></mask>'+
     '<linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FBF5E9"/><stop offset=".48" stop-color="'+paperColor+'"/><stop offset="1" stop-color="#E7D7BC"/></linearGradient>'+
     '</defs>'+
     '<path d="'+svgPath+'" transform="translate(4 5)" fill="#B89A72" opacity=".98" filter="url(#tear)"/>'+
-    '<path d="'+svgPath+'" transform="translate(2 2.5)" fill="#F7F0E2" filter="url(#cotton) url(#tear)"/>'+
+    '<path d="'+svgPath+'" transform="translate(2 2.5)" fill="#F7F0E2" filter="url(#cottonTear)"/>'+
     '<path d="'+svgPath+'" fill="url(#paper)" stroke="#E5D3B5" stroke-width="1.2" filter="url(#tear)"/>'+
     '<path d="'+svgPath+'" fill="none" stroke="#A77C4F" stroke-width="28" opacity=".19" filter="url(#soft)" />'+
-    '<rect width="100%" height="100%" fill="#fff" opacity=".08" filter="url(#emboss)" mask="url(#edge)"/>'+
-    '<rect width="100%" height="100%" fill="#fffaf0" opacity=".48" mask="url(#edge)"><animate attributeName="opacity" values=".38;.48" dur="1s" fill="freeze"/></rect>'+
-    '<rect width="100%" height="100%" mask="url(#edge)" opacity=".18"><filter id="fib"><feTurbulence type="fractalNoise" baseFrequency=".48" numOctaves="2" seed="8"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0"/></filter><g filter="url(#fib)"><rect width="100%" height="100%" fill="#fff"/></g></rect>'+
+    '<rect width="100%" height="100%" fill="#fff" opacity=".085" filter="url(#emboss)" clip-path="url(#paperClip)"/>'+
+    '<rect width="100%" height="100%" fill="#fffaf0" opacity=".30" mask="url(#edge)"/>'+
+    '<rect width="100%" height="100%" fill="#fff" opacity=".25" filter="url(#fib)" mask="url(#edge)"/>'+
     '</svg>';
    paperImage=new Image();cache.set(key,paperImage);paperImage.onload=()=>{if(activeSeries?.id==='vintageVelvet'&&variant===1)renderCore()};paperImage.onerror=()=>{cache.delete(key);console.warn('[Anyee] SVG paper filter unavailable; Canvas fallback retained')};paperImage.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
    if(cache.size>4){const first=cache.keys().next().value;if(first!==key)cache.delete(first)}
