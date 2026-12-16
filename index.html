@@ -345,41 +345,43 @@ function drawWaxSealCard(ctx,W,H){
   const p=paper.getContext('2d');
   if(!p){ctx.restore();return}
   p.lineJoin='round';p.lineCap='round';
-  const shape=(seed,offsetX=0,offsetY=0,rough=1)=>{
-   const r=randOf(seed),sides=[
+  // 固定低频轮廓：使用固定控制点与平滑插值，不在重绘时重新抽样。
+  const shape=(variant,offsetX=0,offsetY=0,rough=1)=>{
+   const sides=[
     {len:pw,point:t=>[px+pw*t,py],nx:0,ny:-1},
     {len:ph,point:t=>[px+pw,py+ph*t],nx:1,ny:0},
     {len:pw,point:t=>[px+pw*(1-t),py+ph],nx:0,ny:1},
     {len:ph,point:t=>[px,py+ph*(1-t)],nx:-1,ny:0}
    ],pts=[];
-   sides.forEach(side=>{
-    const count=232,step=side.len/27,midControls=Array.from({length:29},()=>r()*2-1),fineControls=Array.from({length:118},()=>r()*2-1);
-    const notches=Array.from({length:9},()=>({at:.025+r()*.95,width:side.len*(.006+r()*.012),depth:(2.5+r()*5.5)*scale*rough,sign:r()>.5?1:-1}));
+   const controls=[
+    [0,.18,-.12,.24,-.2,.1,.17,-.16,.08,-.1,.2,-.14,.06,.12,-.18,.1,0],
+    [0,-.14,.16,-.08,.2,-.18,.1,.16,-.12,.08,-.2,.12,-.06,.18,-.1,.08,0],
+    [0,.12,-.18,.08,.16,-.1,.2,-.14,.1,-.18,.06,.16,-.12,.2,-.08,.1,0]
+   ][variant%3];
+   sides.forEach((side,sideIndex)=>{
+    const count=136,segments=16,arr=controls[(variant+sideIndex)%3];
     for(let i=0;i<count;i++){
-     const t=i/count,dist=t*side.len,q=side.point(t),u=dist/step,k=Math.min(27,Math.floor(u)),a=u-k,sm=a*a*(3-2*a);
-     let edge=(midControls[k]*(1-sm)+midControls[k+1]*sm)*13.2*scale*rough;
-     const v=dist/(side.len/116),j=Math.min(116,Math.floor(v)),b=v-j,sm2=b*b*(3-2*b);
-     edge+=(fineControls[j]*(1-sm2)+fineControls[j+1]*sm2)*4.9*scale*rough;
-     for(const n of notches){const z=(dist-n.at*side.len)/n.width;edge+=n.sign*n.depth*Math.exp(-z*z*1.7)}
+     const t=i/count,dist=t*side.len,q=side.point(t),u=t*segments,k=Math.min(segments-1,Math.floor(u)),v=u-k;
+     const smooth=v*v*(3-2*v),edge=(arr[k]*(1-smooth)+arr[k+1]*smooth)*7.2*scale*rough;
      pts.push([q[0]+side.nx*edge+offsetX,q[1]+side.ny*edge+offsetY]);
     }
    });
    const path=new Path2D(),n=pts.length,mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],first=mid(pts[n-1],pts[0]);
    path.moveTo(first[0],first[1]);
-   for(let i=0;i<n;i++){const a=pts[i],b=pts[(i+1)%n],m=mid(a,b);path.quadraticCurveTo(a[0],a[1],m[0],m[1])}
+   for(let i=0;i<n;i++){const q=pts[i],m=mid(q,pts[(i+1)%n]);path.quadraticCurveTo(q[0],q[1],m[0],m[1])}
    path.closePath();return{path,points:pts};
   };
-  // 三层独立的不规则纸浆撕边：底纸、中层棉絮、顶层纸面。
-  const bottomData=shape(164053,5.2*scale,5.5*scale,1.12),bottom=bottomData.path;
-  const middleData=shape(275119,3.2*scale,3.5*scale,1.06),middle=middleData.path;
-  const topData=shape(386221,0,0,1.22),top=topData.path;
-  p.save();p.shadowColor='rgba(91,61,31,.32)';p.shadowBlur=11*scale;p.shadowOffsetX=3*scale;p.shadowOffsetY=5*scale;p.fillStyle=baseTone;p.fill(bottom);p.restore();
-  p.save();p.shadowColor='rgba(105,76,43,.19)';p.shadowBlur=6*scale;p.shadowOffsetX=2*scale;p.shadowOffsetY=3*scale;p.fillStyle=fiberTone;p.fill(middle);p.restore();
-  p.save();p.shadowColor='rgba(91,65,38,.13)';p.shadowBlur=4*scale;p.shadowOffsetX=1*scale;p.shadowOffsetY=2*scale;p.fillStyle='#F5EBD6';p.fill(top);p.restore();
+  // 两层错位底纸 + 主纸；偏移与轮廓固定，重绘不改变形状。
+  const bottomData=shape(2,5*scale,5.5*scale,.92),bottom=bottomData.path;
+  const middleData=shape(1,3*scale,3.2*scale,.96),middle=middleData.path;
+  const topData=shape(0,0,0,1),top=topData.path;
+  p.save();p.shadowColor='rgba(104,76,42,.23)';p.shadowBlur=9*scale;p.shadowOffsetX=3*scale;p.shadowOffsetY=5*scale;p.fillStyle='#d9c296';p.fill(bottom);p.restore();
+  p.save();p.shadowColor='rgba(104,76,42,.16)';p.shadowBlur=6*scale;p.shadowOffsetX=2*scale;p.shadowOffsetY=3*scale;p.fillStyle='#d9c296';p.fill(middle);p.restore();
+  p.save();p.shadowColor='rgba(91,65,38,.10)';p.shadowBlur=3*scale;p.shadowOffsetX=1*scale;p.shadowOffsetY=2*scale;p.fillStyle='#f3e7cc';p.fill(top);p.restore();
   // 纸面只在轮廓内部绘制；渐变保留棉纸暖白与边缘厚度。
   p.save();p.clip(top);
-  const base=p.createRadialGradient(px+pw*.43,py+ph*.38,Math.min(pw,ph)*.04,px+pw*.5,py+ph*.5,Math.max(pw,ph)*.78);
-  base.addColorStop(0,'#FFF8E9');base.addColorStop(.46,'#F5EBD6');base.addColorStop(.82,'#EAD8B8');base.addColorStop(1,'#E5CFA8');
+  const base=p.createLinearGradient(px,py,px+pw,py+ph);
+  base.addColorStop(0,'#f3e7cc');base.addColorStop(1,'#e8d5ad');
   p.fillStyle=base;p.fillRect(px-40,py-40,pw+80,ph+80);
   // 边缘焦糖色浅做旧：低透明度径向晕染，不使用模糊内发光或描边。
   const age=p.createRadialGradient(px+pw*.5,py+ph*.48,Math.min(pw,ph)*.18,px+pw*.5,py+ph*.48,Math.max(pw,ph)*.76);
@@ -427,7 +429,7 @@ function drawWaxSealCard(ctx,W,H){
   }
   for(let i=0;i<260;i++){const x=px+tr()*pw,y=py+tr()*ph,rad=(.35+tr()*.7)*scale;p.fillStyle='rgba(126,91,51,'+(.05+tr()*.08)+')';p.beginPath();p.arc(x,y,rad,0,Math.PI*2);p.fill()}
   // 四角极细复古直线框与卷草小角花。
-  const ornament='#8b6b3e',inset=17*scale,arm=31*scale;
+  const ornament='#9a7b4f',inset=17*scale,arm=31*scale;
   function cornerOrnament(x,y,sx,sy){
    p.save();p.translate(x,y);p.scale(sx,sy);p.strokeStyle=ornament;p.lineWidth=.72*scale;p.lineCap='round';p.lineJoin='round';
    p.beginPath();p.moveTo(0,arm);p.lineTo(0,5*scale);p.quadraticCurveTo(0,0,5*scale,0);p.lineTo(arm,0);p.stroke();
@@ -438,17 +440,7 @@ function drawWaxSealCard(ctx,W,H){
   cornerOrnament(px+inset,py+inset,1,1);cornerOrnament(px+pw-inset,py+inset,-1,1);
   cornerOrnament(px+inset,py+ph-inset,1,-1);cornerOrnament(px+pw-inset,py+ph-inset,-1,-1);
   p.restore();
-  // 不添加深色描边，纸张厚度由三层错位填充呈现。
-  // 外沿 4–8px 内的短纤维绒毛：少量、半透明、方向沿切线分布。
-  const edgeRand=randOf(81927),pts=topData.points;
-  for(let i=0;i<pts.length;i+=2){
-   if(edgeRand()>.58)continue;
-   const a=pts[i],b=pts[(i+1)%pts.length],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1,nx=dy/len,ny=-dx/len;
-   const x=a[0]+dx*edgeRand()+nx*(2+edgeRand()*4)*scale,y=a[1]+dy*edgeRand()+ny*(2+edgeRand()*4)*scale;
-   const seg=(3+edgeRand()*8)*scale;
-   p.save();p.lineCap='round';p.beginPath();p.moveTo(x,y);p.quadraticCurveTo(x+dx/len*seg*.55+nx*2*scale,y+dy/len*seg*.55+ny*2*scale,x+dx/len*seg+nx*3*scale,y+dy/len*seg+ny*3*scale);
-   p.lineWidth=(.55+edgeRand()*.9)*scale;p.strokeStyle='rgba(255,250,238,'+(.28+edgeRand()*.38)+')';p.stroke();p.restore();
-  }
+  // 主纸采用柔和低频边缘，不额外叠加高频随机毛刺。
   if(paletteOverride&&selectedColor){
    p.save();p.globalCompositeOperation='color';p.globalAlpha=.42;p.fillStyle=selectedColor;p.fillRect(px,py,pw,ph);p.restore();
   }
