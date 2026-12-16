@@ -30,7 +30,7 @@
 .tpl{min-width:0;border:1px solid #e6dfd5;border-radius:9px;padding:5px;background:#fffdf9;text-align:left;color:#6e675d;transition:.15s;overflow:hidden}.tpl:hover{border-color:#b8cabb;transform:translateY(-1px)}.tpl.active{border:1.5px solid #3c9676;box-shadow:0 0 0 2px rgba(60,150,118,.1);background:#f8fcf8}.tpl .swatch{height:78px;border-radius:6px;position:relative;overflow:hidden;margin-bottom:5px;display:grid;place-items:center}.tpl .swatch:after{content:"";position:absolute;inset:6px;border:1px solid rgba(255,255,255,.27);border-radius:4px;pointer-events:none}.tpl-art{font-size:25px;line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.1))}.tpl-name{font-size:10px;line-height:1.35;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}.tpl-check{position:absolute;right:4px;top:4px;width:16px;height:16px;border-radius:50%;background:#398e70;color:#fff;display:grid;place-items:center;font:10px Arial;z-index:1}
 .rail-footnote{margin-top:auto;padding:9px 2px 0;font:8px Arial,sans-serif;letter-spacing:1px;color:#b3aa9f}
 .editor-panel{display:flex;flex-direction:column}.editor-panel-top{padding:11px 11px 0}.editor-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:3px;background:#f2eee7;border-radius:30px}.editor-tab{border:0;border-radius:25px;background:transparent;padding:10px 3px;color:#898174;font-size:11px;white-space:nowrap}.editor-tab span{font-size:13px;margin-right:3px}.editor-tab.active{background:#fffdfa;color:#3d7f67;box-shadow:0 2px 8px rgba(50,44,35,.08);font-weight:600}
-.editor-scroll{overflow:auto;min-height:0;flex:1;padding:17px 19px 10px;scrollbar-width:thin;scrollbar-color:#ded6cb transparent}.editor-page{display:none}.editor-page.active{display:block}.setting-block{padding:0 0 17px;margin-bottom:15px;border-bottom:1px solid #eee9e1}.setting-block:last-child{border-bottom:0}.setting-block h3{font-size:13px;font-weight:600;margin:0 0 11px;color:#403a34}.setting-heading-row{display:flex;justify-content:space-between;align-items:baseline}.setting-heading-row h3{margin-bottom:9px}.setting-heading-row span,.setting-hint{font-size:10px;color:#a1998e}.setting-hint{line-height:1.6;margin:7px 0 0}
+.editor-scroll{overflow:auto;min-height:0;flex:1;padding:17px 19px 10px;scrollbar-width:thin;scrollbar-color:#ded6cb transparent}.editor-page{display:none}.editor-page.active{display:block}.setting-block{padding:0 0 17px;margin-bottom:15px;border-bottom:1px solid #eee9e1}.setting-block:last-child{border-bottom:0}.setting-block h3{font-size:13px;font-weight:600;margin:0 0 11px;color:#403a34}.wax-seal-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.wax-seal-option{min-width:0;border:1px solid #e4ddd3;border-radius:11px;background:#fffefa;padding:7px 5px 8px;color:#675f55;display:flex;flex-direction:column;align-items:center;gap:5px;transition:border-color .15s,box-shadow .15s}.wax-seal-option img{width:100%;max-width:76px;height:70px;object-fit:contain;display:block}.wax-seal-option span{font-size:10px;line-height:1.35;text-align:center}.wax-seal-option.active{border-color:#4a9678;background:#f5faf5;box-shadow:0 0 0 2px rgba(60,150,118,.1)}body.theme-dark .wax-seal-option{background:#343a31;color:#eee8dc;border-color:#53584d}body.theme-dark .wax-seal-option.active{background:#33483b;border-color:#74ad8f}.setting-heading-row{display:flex;justify-content:space-between;align-items:baseline}.setting-heading-row h3{margin-bottom:9px}.setting-heading-row span,.setting-hint{font-size:10px;color:#a1998e}.setting-hint{line-height:1.6;margin:7px 0 0}
 .color-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.color-pack{display:flex;align-items:center;gap:6px}.color{width:29px;height:29px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #e3ddd4;cursor:pointer;padding:0}.color.active{box-shadow:0 0 0 2px #4d947b}.add-color{width:29px;height:29px;border:1px solid #dfd8ce;border-radius:50%;background:#fff;color:#847b70;font-size:19px;line-height:1}
 .field{margin-bottom:12px}label{display:block;font-size:11px;color:#726a60;margin-bottom:6px}input[type=text],input[type=date],input[type=number],textarea,select{width:100%;border:1px solid #e5ded4;border-radius:9px;padding:9px 10px;background:#fffefa;font-size:12px;color:#3c3832;outline:none}textarea{min-height:100px;resize:vertical;line-height:1.7}input:focus,textarea:focus,select:focus{border-color:#8cb6a3;box-shadow:0 0 0 3px rgba(67,140,110,.08)}
 .font-select-row{display:grid;grid-template-columns:1fr 46px;gap:7px;align-items:center}.font-preview{height:40px;border:1px solid #e5ded4;border-radius:9px;background:#fffefa;font:24px Georgia,serif;color:#453c32}.ratio-options{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.ratio-chip{border:1px solid #e4ddd3;border-radius:8px;background:#fffefa;color:#665f56;padding:8px 2px;font-size:10px}.ratio-chip.active{border-color:#4a9678;background:#eff6f0;color:#327a61}.custom-size{display:flex;align-items:center;gap:7px;margin-top:9px;color:#9a9186}.custom-size input{max-width:110px}
@@ -74,6 +74,7 @@ body.theme-dark{--paper:#232720;--ink:#eee9df;--muted:#aaa398;--line:#44483f;bac
         <div class="setting-block"><label for="font">字体选择</label><div class="font-select-row"><select id="font"><option value="serif">思源宋体 / 衬线体</option><option value="huiwen">汇文明朝体</option><option value="dongguan">上图东观体</option><option value="hand">手写体</option><option value="jinghua">京华老宋体</option><option value="sans">现代黑体 / 无衬线</option><option value="mono">打字机字体</option></select><button class="font-preview" type="button" id="fontManageShortcut" title="上传字体">Aa</button></div><p class="setting-hint">新字体优先调用设备已安装字体；若设备未安装，可在「样式」中上传对应字体文件。</p></div>
         <div class="setting-block"><label>卡片比例</label><div class="ratio-options" id="ratioOptions"><button class="ratio-chip active" data-ratio="3:4" type="button">3:4</button><button class="ratio-chip" data-ratio="4:5" type="button">4:5</button><button class="ratio-chip" data-ratio="1:1" type="button">1:1</button><button class="ratio-chip" data-ratio="4:3" type="button">4:3</button><button class="ratio-chip" data-ratio="16:9" type="button">16:9</button><button class="ratio-chip" data-ratio="2:3" type="button">2:3</button><button class="ratio-chip" data-ratio="custom" type="button">自定义</button></div><div class="custom-size hidden" id="customSizeFields"><input id="customWidth" type="number" min="240" max="2400" value="900" aria-label="自定义宽度"><span>×</span><input id="customHeight" type="number" min="240" max="3200" value="1200" aria-label="自定义高度"></div><select id="ratio" class="sr-only" aria-label="画布比例"><option value="3:4">3:4</option><option value="4:5">4:5</option><option value="1:1">1:1</option><option value="4:3">4:3</option><option value="16:9">16:9</option><option value="9:16">9:16</option><option value="2:3">2:3</option><option value="custom">自定义</option></select></div>
         <div class="setting-block"><div class="setting-heading-row"><h3>更多设置</h3><span>控制卡片显示内容</span></div><div id="fieldChecks" class="field-toggles"></div></div>
+        <div class="setting-block hidden" id="waxSealSettings"><h3>火漆印章 · 可替换款式</h3><div id="waxSealPicker" class="wax-seal-picker" aria-label="选择火漆印章"></div><p class="setting-hint">仅作用于复古丝绒系列第二款「火漆藏笺」，切换后实时预览，其他模板不受影响。</p></div>
       </section>
       <section class="editor-page" id="page-content">
         <div class="setting-block"><h3>摘录内容</h3><div class="field"><label for="quote">摘录 / 台词正文</label><textarea id="quote">如果爱一个人，那就爱整个的他，实事求是地照他本来的面目去爱他，而不是脱离实际希望他变成你想要的样子。</textarea></div><div class="field"><label for="thought">个人感想</label><textarea id="thought" placeholder="写下此刻的感受（选填）"></textarea></div></div>
@@ -129,9 +130,34 @@ const palettes=[
  {name:'莫兰迪·柔雾',colors:['#c9c5bd','#b8c4c0','#c8b8b2','#b9c3d0','#d8cfc2']}
 ];
 let kind='book',activeSeries=series.find(item=>item.kind==='book'),variant=0,uploadedImage=null,uploadedImageDataUrl=null,customFont=null,selectedColor=palettes[0].colors[0],customFields=[],customTextColor=null;
+const waxSealOptions=[
+ {id:'olive',label:'橄榄绿鎏金花',src:'assets/wax-seal-olive.svg'},
+ {id:'sapphire',label:'蓝宝石鎏金花',src:'assets/wax-seal-sapphire.svg'},
+ {id:'lavender',label:'薰衣草紫浮雕',src:'assets/wax-seal-lavender.svg'}
+];
+let selectedWaxSeal='olive';
+try{const savedWaxSeal=localStorage.getItem('anyee-wax-seal-choice');if(waxSealOptions.some(item=>item.id===savedWaxSeal))selectedWaxSeal=savedWaxSeal}catch(e){}
+const waxSealImageCache={};
 function loadCustomFields(){try{return JSON.parse(localStorage.getItem('anyee-custom-fields-v1-'+kind)||'[]')}catch(e){return []}}
 customFields=loadCustomFields();
 const $=id=>document.getElementById(id);
+function drawWaxSealPicker(){
+ const setting=$('waxSealSettings'),picker=$('waxSealPicker');if(!setting||!picker)return;
+ const isWaxSeal=activeSeries?.id==='vintageVelvet'&&variant===1;
+ setting.classList.toggle('hidden',!isWaxSeal);
+ if(!picker.dataset.ready){
+  picker.innerHTML=waxSealOptions.map(item=>'<button type="button" class="wax-seal-option" data-wax-seal="'+item.id+'" aria-pressed="false"><img src="'+item.src+'?v=20261217" alt=""><span>'+item.label+'</span></button>').join('');
+  picker.addEventListener('click',event=>{
+   const button=event.target.closest('[data-wax-seal]');if(!button)return;
+   const choice=button.dataset.waxSeal;if(!waxSealOptions.some(item=>item.id===choice))return;
+   selectedWaxSeal=choice;try{localStorage.setItem('anyee-wax-seal-choice',choice)}catch(e){}
+   picker.querySelectorAll('[data-wax-seal]').forEach(node=>{const active=node.dataset.waxSeal===selectedWaxSeal;node.classList.toggle('active',active);node.setAttribute('aria-pressed',String(active))});
+   render();
+  });
+  picker.dataset.ready='1';
+ }
+ picker.querySelectorAll('[data-wax-seal]').forEach(node=>{const active=node.dataset.waxSeal===selectedWaxSeal;node.classList.toggle('active',active);node.setAttribute('aria-pressed',String(active))});
+}
 // 模板一纸张纹理由 Canvas 直接绘制，避免外部背景资源加载失败。
 
 // Legacy ivory bitmap removed; the original ivory paper is freshly drawn in renderCore().
@@ -300,14 +326,23 @@ function drawWaxSealCard(ctx,W,H){
  ctx.shadowBlur=0;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;
  // 不绘制画布底色：纸张以外保持透明。
  const px=W*.10,py=H*.129,pw=W*.815,ph=H*.642,cx=W*.5,cy=H*.128;
- // 纸张立体底层：柔和投影向右下扩散，让纸页从透明画布上微微浮起。
- ctx.save();ctx.shadowColor='rgba(55,39,25,.28)';ctx.shadowBlur=Math.max(16,W*.022);ctx.shadowOffsetX=W*.0025;ctx.shadowOffsetY=Math.max(6,H*.008);
- ctx.fillStyle='rgba(82,61,42,.16)';ctx.fillRect(px,py,pw,ph);ctx.restore();
+ // 纸张立体底层：先铺宽而柔的环境投影，再叠加紧贴纸边的接触阴影。
+ ctx.save();ctx.shadowColor='rgba(42,29,18,.30)';ctx.shadowBlur=Math.max(24,W*.034);ctx.shadowOffsetX=W*.008;ctx.shadowOffsetY=Math.max(12,H*.014);
+ ctx.fillStyle='rgba(76,57,39,.18)';ctx.fillRect(px,py,pw,ph);ctx.restore();
+ ctx.save();ctx.shadowColor='rgba(48,34,22,.22)';ctx.shadowBlur=Math.max(7,W*.009);ctx.shadowOffsetX=W*.002;ctx.shadowOffsetY=Math.max(4,H*.004);
+ ctx.fillStyle='rgba(104,78,51,.12)';ctx.fillRect(px,py,pw,ph);ctx.restore();
  // 暖象牙白纸面：上方略亮、下方略暖，保持克制的自然纸白。
  ctx.save();
  const paper=ctx.createLinearGradient(px,py,px+pw*.08,py+ph);
  paper.addColorStop(0,'#fffdf8');paper.addColorStop(.34,'#faf6ee');paper.addColorStop(.72,'#f5efe5');paper.addColorStop(1,'#eee5d8');
  ctx.fillStyle=paper;ctx.fillRect(px,py,pw,ph);
+ // 纸面厚度渐层：右侧与下缘略沉，左上受光，形成自然的纸面弧度。
+ const edgeShade=ctx.createLinearGradient(px,py,px+pw,py+ph*.15);
+ edgeShade.addColorStop(0,'rgba(255,255,255,.16)');edgeShade.addColorStop(.62,'rgba(255,255,255,0)');edgeShade.addColorStop(1,'rgba(105,78,52,.11)');
+ ctx.fillStyle=edgeShade;ctx.fillRect(px,py,pw,ph);
+ const lowerShade=ctx.createLinearGradient(px,py+ph*.82,px,py+ph);
+ lowerShade.addColorStop(0,'rgba(125,91,59,0)');lowerShade.addColorStop(1,'rgba(116,83,52,.13)');
+ ctx.fillStyle=lowerShade;ctx.fillRect(px,py,pw,ph);
  // 纸面柔和漫反射，模拟纸纤维表面的细微起伏。
  const paperLight=ctx.createRadialGradient(px+pw*.34,py+ph*.22,0,px+pw*.42,py+ph*.38,pw*.78);
  paperLight.addColorStop(0,'rgba(255,255,255,.34)');paperLight.addColorStop(.58,'rgba(255,255,255,.10)');paperLight.addColorStop(1,'rgba(255,255,255,0)');
@@ -352,18 +387,18 @@ function drawWaxSealCard(ctx,W,H){
  ctx.strokeStyle='rgba(133,102,73,.20)';ctx.lineWidth=Math.max(1.4,W*.0018);ctx.stroke();
  ctx.beginPath();ctx.moveTo(px+5,py+5);ctx.lineTo(px+pw-5,py+5);ctx.moveTo(px+5,py+5);ctx.lineTo(px+5,py+ph-5);
  ctx.strokeStyle='rgba(255,255,255,.34)';ctx.lineWidth=.8;ctx.stroke();ctx.restore();
- // 直接绘制用户提供的透明火漆印章原图，不再叠加旧版几何浮雕或 Ani 字体。
- // 图片以独立透明 WebP 资源加载，按原始比例缩放；加载完成后自动重绘预览。
- let sealImage=drawWaxSealCard._sealImage;
+ // 三款独立透明 SVG 火漆印章；按所选款式加载，保留透明背景与原始浮雕细节。
+ const sealOption=waxSealOptions.find(item=>item.id===selectedWaxSeal)||waxSealOptions[0];
+ let sealImage=waxSealImageCache[sealOption.id];
  if(!sealImage){
-  sealImage=new Image();
-  drawWaxSealCard._sealImage=sealImage;
+  sealImage=new Image();waxSealImageCache[sealOption.id]=sealImage;
   sealImage.onload=()=>{if(typeof renderCore==='function')renderCore()};
-  sealImage.src='assets/wax-seal-ani.webp?v=20261217';
+  sealImage.onerror=()=>showToast('火漆印章载入失败，请刷新页面重试');
+  sealImage.src=sealOption.src+'?v=20261217';
  }
  if(sealImage.complete&&sealImage.naturalWidth>0){
-  const sealW=W*.30,sealH=sealW*(sealImage.naturalHeight/sealImage.naturalWidth);
-  ctx.save();ctx.shadowColor='rgba(48,8,10,.22)';ctx.shadowBlur=W*.006;ctx.shadowOffsetY=H*.002;
+  const sealW=W*.32,sealH=sealW*(sealImage.naturalHeight/sealImage.naturalWidth);
+  ctx.save();ctx.shadowColor='rgba(39,27,24,.30)';ctx.shadowBlur=W*.012;ctx.shadowOffsetX=W*.002;ctx.shadowOffsetY=H*.004;
   ctx.drawImage(sealImage,cx-sealW/2,py-sealH/2,sealW,sealH);
   ctx.restore();
  }
@@ -393,7 +428,7 @@ function drawWaxSealCard(ctx,W,H){
 function renderCore(){
  const c=$('preview'),ctx=c.getContext('2d');
  let W=900,H=1200;const ratioValue=$('ratio').value;if(ratioValue==='custom'){const cw=Math.max(240,Math.min(2400,Number($('customWidth').value)||900));const ch=Math.max(240,Math.min(3200,Number($('customHeight').value)||1200));H=Math.round(900*ch/cw)}else{const ratio=String(ratioValue||'3:4').split(':').map(Number);const validRatio=ratio.length===2&&ratio.every(Number.isFinite)&&ratio[0]>0&&ratio[1]>0;H=validRatio?Math.round(900*ratio[1]/ratio[0]):1200}if(!Number.isFinite(H)||H<1)H=1200;c.width=W;c.height=H;
- const waxSealSelected=activeSeries.id==='vintageVelvet'&&variant===1;c.classList.toggle('wax-seal-preview',waxSealSelected);document.querySelector('.preview-stage')?.classList.toggle('wax-seal-stage',waxSealSelected);document.querySelector('.preview-column')?.classList.toggle('wax-seal-column',waxSealSelected);if(waxSealSelected){drawWaxSealCard(ctx,W,H);return;}
+ const waxSealSelected=activeSeries.id==='vintageVelvet'&&variant===1;drawWaxSealPicker();c.classList.toggle('wax-seal-preview',waxSealSelected);document.querySelector('.preview-stage')?.classList.toggle('wax-seal-stage',waxSealSelected);document.querySelector('.preview-column')?.classList.toggle('wax-seal-column',waxSealSelected);if(waxSealSelected){drawWaxSealCard(ctx,W,H);return;}
  // 统一拦截模板的整画布纯色底层：只替换不透明整张底色，不碰照片、文字、局部色块和半透明纹理。
  installPaletteFillRectPatch(ctx,W,H);
  applyTextColorPatch(ctx);
@@ -922,6 +957,7 @@ function renderSavedWorks(){
   else if(item.classicPaperTexture){variant=({ivory:0,dark:1,kraft:2,parchment:3,aged:4,cool:5})[item.classicPaperTexture]??0;}
   
 
+  if(item.waxSealChoice&&waxSealOptions.some(option=>option.id===item.waxSealChoice)){selectedWaxSeal=item.waxSealChoice;try{localStorage.setItem('anyee-wax-seal-choice',selectedWaxSeal)}catch(e){}}
   if(item.font&&document.querySelector('#font option[value="'+item.font+'"]'))$('font').value=item.font;
    customTextColor=item.textColor||null;$('textColor').value=customTextColor||'#38352f';
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.kind===kind));
@@ -940,7 +976,7 @@ function saveCurrentWork(){
   title:$('work').value||$('quote').value.slice(0,24)||'Anyee 卡片',
   kind:kind,seriesId:activeSeries.id,seriesName:activeSeries.name,variant:variant,
   quote:$('quote').value,work:$('work').value,creator:$('creator').value,role:$('role').value,date:$('date').value,thought:$('thought').value,extra:$('extra').value,ratio:$('ratio').value,
-  image:activeSeries.id==='vintageVelvet'&&variant===1?canvas.toDataURL('image/png'):canvas.toDataURL('image/jpeg',.72),uploadedImage:savedUpload,classicPaperVariant:activeSeries.id==='classicPaper'?variant:null,textColor:customTextColor,font:$('font').value,customFields:customFields,visibleFields:[...document.querySelectorAll('#fieldChecks input')].map(input=>input.checked),paletteOverride:paletteOverride,selectedColor:selectedColor,customColor:$('customColor').value,font:$('font').value,createdAt:new Date().toLocaleDateString()
+  image:activeSeries.id==='vintageVelvet'&&variant===1?canvas.toDataURL('image/png'):canvas.toDataURL('image/jpeg',.72),uploadedImage:savedUpload,classicPaperVariant:activeSeries.id==='classicPaper'?variant:null,waxSealChoice:activeSeries.id==='vintageVelvet'&&variant===1?selectedWaxSeal:null,textColor:customTextColor,font:$('font').value,customFields:customFields,visibleFields:[...document.querySelectorAll('#fieldChecks input')].map(input=>input.checked),paletteOverride:paletteOverride,selectedColor:selectedColor,customColor:$('customColor').value,font:$('font').value,createdAt:new Date().toLocaleDateString()
  };
  try{
   const items=readSavedWorks();items.unshift(item);localStorage.setItem('anyee-saved-works-v1',JSON.stringify(items.slice(0,8)));
@@ -986,7 +1022,7 @@ $('sidebarFonts').onclick=()=>setEditorPage('style');
 $('sidebarSettings').onclick=()=>{setEditorPage('style');showToast('在样式页管理颜色与字体')};
 $('themeToggle').onclick=()=>{document.body.classList.toggle('theme-dark');localStorage.setItem('anyee-theme',document.body.classList.contains('theme-dark')?'dark':'light');$('themeToggle').textContent=document.body.classList.contains('theme-dark')?'☀':'☾'};
 if(localStorage.getItem('anyee-theme')==='dark'){document.body.classList.add('theme-dark');$('themeToggle').textContent='☀'}
-$('resetBtn').onclick=()=>{['thought','work','creator','role','extra'].forEach(id=>$(id).value='');$('quote').value='如果爱一个人，那就爱整个的他，实事求是地照他本来的面目去爱他，而不是脱离实际希望他变成你想要的样子。';$('date').value='2026-12-09';uploadedImage=null;$('imageUpload').value='';uploadedImageDataUrl=null;paletteOverride=false;selectedColor=palettes[0].colors[0];customTextColor=null;$('textColor').value='#38352f';try{localStorage.removeItem('anyee-text-color')}catch(e){}$('customColor').value=selectedColor;render();showToast('已恢复当前模板默认内容')};
+$('resetBtn').onclick=()=>{['thought','work','creator','role','extra'].forEach(id=>$(id).value='');$('quote').value='如果爱一个人，那就爱整个的他，实事求是地照他本来的面目去爱他，而不是脱离实际希望他变成你想要的样子。';$('date').value='2026-12-09';selectedWaxSeal='olive';try{localStorage.setItem('anyee-wax-seal-choice',selectedWaxSeal)}catch(e){}drawWaxSealPicker();uploadedImage=null;$('imageUpload').value='';uploadedImageDataUrl=null;paletteOverride=false;selectedColor=palettes[0].colors[0];customTextColor=null;$('textColor').value='#38352f';try{localStorage.removeItem('anyee-text-color')}catch(e){}$('customColor').value=selectedColor;render();showToast('已恢复当前模板默认内容')};
 drawSeries();drawTemplates();drawColors();drawCustomFieldControls();
 $('addCustomField').onclick=()=>{customFields.push({label:'新字段',value:''});saveCustomFields();drawCustomFieldControls();render()};
 updateRatioButtons();render();
