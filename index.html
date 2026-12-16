@@ -74,7 +74,7 @@ body.theme-dark{--paper:#232720;--ink:#eee9df;--muted:#aaa398;--line:#44483f;bac
         <div class="setting-block"><label for="font">字体选择</label><div class="font-select-row"><select id="font"><option value="serif">思源宋体 / 衬线体</option><option value="huiwen">汇文明朝体</option><option value="dongguan">上图东观体</option><option value="hand">手写体</option><option value="jinghua">京华老宋体</option><option value="sans">现代黑体 / 无衬线</option><option value="mono">打字机字体</option></select><button class="font-preview" type="button" id="fontManageShortcut" title="上传字体">Aa</button></div><p class="setting-hint">新字体优先调用设备已安装字体；若设备未安装，可在「样式」中上传对应字体文件。</p></div>
         <div class="setting-block"><label>卡片比例</label><div class="ratio-options" id="ratioOptions"><button class="ratio-chip active" data-ratio="3:4" type="button">3:4</button><button class="ratio-chip" data-ratio="4:5" type="button">4:5</button><button class="ratio-chip" data-ratio="1:1" type="button">1:1</button><button class="ratio-chip" data-ratio="4:3" type="button">4:3</button><button class="ratio-chip" data-ratio="16:9" type="button">16:9</button><button class="ratio-chip" data-ratio="2:3" type="button">2:3</button><button class="ratio-chip" data-ratio="custom" type="button">自定义</button></div><div class="custom-size hidden" id="customSizeFields"><input id="customWidth" type="number" min="240" max="2400" value="900" aria-label="自定义宽度"><span>×</span><input id="customHeight" type="number" min="240" max="3200" value="1200" aria-label="自定义高度"></div><select id="ratio" class="sr-only" aria-label="画布比例"><option value="3:4">3:4</option><option value="4:5">4:5</option><option value="1:1">1:1</option><option value="4:3">4:3</option><option value="16:9">16:9</option><option value="9:16">9:16</option><option value="2:3">2:3</option><option value="custom">自定义</option></select></div>
         <div class="setting-block"><div class="setting-heading-row"><h3>更多设置</h3><span>控制卡片显示内容</span></div><div id="fieldChecks" class="field-toggles"></div></div>
-        <div class="setting-block hidden" id="waxSealSettings"><h3>火漆印章 · 可替换款式</h3><div id="waxSealPicker" class="wax-seal-picker" aria-label="选择火漆印章"></div><p class="setting-hint">仅作用于复古丝绒系列第二款「火漆藏笺」，切换后实时预览，其他模板不受影响。</p></div>
+        <div class="setting-block hidden" id="waxSealSettings"><h3>火漆印章 · 可替换款式</h3><div id="waxSealPicker" class="wax-seal-picker" aria-label="选择火漆印章"></div><p class="setting-hint">仅作用于第二款「火漆藏笺」。前三枚可分别上传 PNG、JPG、WEBP 替换；替换图经压缩后保存在当前浏览器，不会改动其他模板或上传到 GitHub。酒红玫瑰为原版固定素材。</p></div>
       </section>
       <section class="editor-page" id="page-content">
         <div class="setting-block"><h3>摘录内容</h3><div class="field"><label for="quote">摘录 / 台词正文</label><textarea id="quote">如果爱一个人，那就爱整个的他，实事求是地照他本来的面目去爱他，而不是脱离实际希望他变成你想要的样子。</textarea></div><div class="field"><label for="thought">个人感想</label><textarea id="thought" placeholder="写下此刻的感受（选填）"></textarea></div></div>
@@ -131,9 +131,9 @@ const palettes=[
 ];
 let kind='book',activeSeries=series.find(item=>item.kind==='book'),variant=0,uploadedImage=null,uploadedImageDataUrl=null,customFont=null,selectedColor=palettes[0].colors[0],customFields=[],customTextColor=null;
 const waxSealOptions=[
- {id:'olive',label:'橄榄绿鎏金花',src:'assets/wax-seal-olive.webp',replaceable:true},
- {id:'sapphire',label:'蓝宝石鎏金花',src:'assets/wax-seal-sapphire.webp',replaceable:true},
- {id:'lavender',label:'薰衣草紫浮雕',src:'assets/wax-seal-lavender.webp',replaceable:true},
+ {id:'olive',label:'橄榄绿鎏金花',src:'assets/wax-seal-olive.svg',replaceable:true},
+ {id:'sapphire',label:'蓝宝石鎏金花',src:'assets/wax-seal-sapphire.svg',replaceable:true},
+ {id:'lavender',label:'薰衣草紫浮雕',src:'assets/wax-seal-lavender.svg',replaceable:true},
  {id:'burgundy',label:'酒红玫瑰火漆',src:'assets/wax-seal-ani.webp',replaceable:false}
 ];
 const waxSealChoiceKey='anyee-wax-seal-choice-v2';
