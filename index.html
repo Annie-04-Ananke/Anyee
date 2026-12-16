@@ -337,7 +337,8 @@ function drawWaxSealCard(ctx,W,H){
  ctx.shadowBlur=0;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;
  const px=W*.10,py=H*.129,pw=W*.815,ph=H*.642,cx=W*.5;
  const cache=drawWaxSealCard.__paperCache||(drawWaxSealCard.__paperCache=new Map()),cacheKey=W+'x'+H;
- let paperImage=cache.get(cacheKey),paperClipPath=null;
+ const clipCache=drawWaxSealCard.__clipCache||(drawWaxSealCard.__clipCache=new Map());
+ let paperImage=cache.get(cacheKey),paperClipPath=clipCache.get(cacheKey)||null;
  if(!paperImage){
   const randFor=seed=>()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
   function roughPaperPath(seed,inset){
@@ -347,7 +348,7 @@ function drawWaxSealCard(ctx,W,H){
    return 'M '+pts.map(p=>p[0].toFixed(2)+' '+p[1].toFixed(2)).join(' L ')+' Z';
   }
   const topPath=roughPaperPath(38171,0),midPath=roughPaperPath(92741,1.2),basePath=roughPaperPath(164053,2.8);
-  paperClipPath=new Path2D(topPath);
+  paperClipPath=new Path2D(topPath);clipCache.set(cacheKey,paperClipPath);
   const corner=(x,y,sx,sy)=>'<g transform="translate('+x+' '+y+') scale('+sx+' '+sy+')" fill="none" stroke="#89643B" stroke-width="1.05" opacity=".54"><path d="M0 27 C0 11 8 3 25 3 M4 25 C7 14 13 10 24 10 M8 26 C12 19 17 17 25 17 M3 5 C9 5 11 8 11 13 C11 17 7 18 5 15 M18 3 C18 9 22 11 27 10"/><path d="M13 2 l2 -2 l2 2 l-2 2 Z" fill="#89643B"/><circle cx="5" cy="5" r="1.2" fill="#89643B"/><circle cx="25" cy="25" r="1" fill="#89643B"/></g>';
   const rr=randFor(8200),fibers=[];
   for(let i=0;i<180;i++){const x=px+rr()*pw,y=py+rr()*ph,ang=rr()*6.283,len=1.5+rr()*4;fibers.push('<path d="M '+x.toFixed(1)+' '+y.toFixed(1)+' l '+(Math.cos(ang)*len).toFixed(1)+' '+(Math.sin(ang)*len).toFixed(1)+'" stroke="'+(i%3?'#C49A68':'#FFFCF2')+'" stroke-width="'+(.35+rr()*.45).toFixed(2)+'"/>')}
@@ -406,7 +407,7 @@ function drawWaxSealCard(ctx,W,H){
  }
  if(sealImage.complete&&sealImage.naturalWidth>0){
   const sealW=W*.32,sealH=sealW*(sealImage.naturalHeight/sealImage.naturalWidth);
-  ctx.save();ctx.shadowColor='rgba(39,27,24,.30)';ctx.shadowBlur=W*.018;ctx.shadowOffsetX=W*.004;ctx.shadowOffsetY=H*.009;
+  ctx.save();ctx.shadowColor='rgba(110,72,38,.25)';ctx.shadowBlur=W*.018;ctx.shadowOffsetX=W*.004;ctx.shadowOffsetY=H*.009;
   ctx.drawImage(sealImage,cx-sealW/2,py-sealH/2,sealW,sealH);
   ctx.restore();
  }
