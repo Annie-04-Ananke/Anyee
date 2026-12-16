@@ -336,7 +336,17 @@ function drawWaxSealCard(ctx,W,H){
  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
  ctx.shadowBlur=0;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;
  const px=W*.10,py=H*.129,pw=W*.815,ph=H*.642,cx=W*.5;
- const cache=drawWaxSealCard.__paperCache||(drawWaxSealCard.__paperCache=new Map()),cacheKey=W+'x'+H;
+ const cache=drawWaxSealCard.__paperCache||(drawWaxSealCard.__paperCache=new Map());
+ const hexRgb=h=>{const v=String(h||'#F4E5C9').replace('#','');const n=parseInt(v.length===3?v.split('').map(c=>c+c).join(''):v,16);return Number.isFinite(n)?[(n>>16)&255,(n>>8)&255,n&255]:[244,229,201]};
+ const toHex=c=>'#'+c.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
+ const mix=(a,b,t)=>{const x=hexRgb(a),y=hexRgb(b);return toHex(x.map((v,i)=>v*(1-t)+y[i]*t))};
+ const rgba=(h,alpha)=>{const c=hexRgb(h);return 'rgba('+c[0]+','+c[1]+','+c[2]+','+alpha+')'};
+ const paperTone=paletteOverride?selectedColor:'#F4E5C9';
+ const sealTone=({olive:'#66764D',sapphire:'#41658D',lavender:'#8976A8',burgundy:'#78384A',custom:'#82766F'})[selectedWaxSeal]||'#78384A';
+ const paperLight=mix(paperTone,'#FFFFFF',.72),paperMid=mix(paperTone,'#FFFFFF',.34),paperDeep=mix(paperTone,'#5C4C50',.25);
+ const pulpTone=mix(paperTone,'#FFFFFF',.62),pulpDeep=mix(paperTone,'#5C4C50',.22);
+ const neutralShadow=mix(mix(paperDeep,sealTone,.18),'#56545A',.24),cornerTone=mix(paperDeep,sealTone,.12);
+ const cacheKey=W+'x'+H+'-'+paperTone+'-'+selectedWaxSeal;
  const clipCache=drawWaxSealCard.__clipCache||(drawWaxSealCard.__clipCache=new Map());
  let paperImage=cache.get(cacheKey),paperClipPath=clipCache.get(cacheKey)||null;
  if(!paperImage){
@@ -350,41 +360,41 @@ function drawWaxSealCard(ctx,W,H){
   }
   const topPath=roughPaperPath(38171,0),midPath=roughPaperPath(92741,1.2),basePath=roughPaperPath(164053,2.8),rearPath=roughPaperPath(284719,4.1);
   paperClipPath=new Path2D(topPath);clipCache.set(cacheKey,paperClipPath);
-  const corner=(x,y,sx,sy)=>'<g transform="translate('+x+' '+y+') scale('+sx+' '+sy+')" fill="none" stroke="#7A5A32" stroke-width=".92" opacity=".40"><path d="M0 22 C0 9 7 3 20 3 M3 20 C6 12 11 8 19 8 M7 21 C10 16 14 14 20 14 M3 4 C8 4 9 7 9 11 C9 14 6 15 4 13 M15 3 C15 8 19 9 22 8"/><path d="M11 2 l1.5 -1.5 l1.5 1.5 l-1.5 1.5 Z" fill="#7A5A32"/><circle cx="4" cy="4" r=".9" fill="#7A5A32"/><circle cx="20" cy="20" r=".8" fill="#7A5A32"/></g>';
+  const corner=(x,y,sx,sy)=>'<g transform="translate('+x+' '+y+') scale('+sx+' '+sy+')" fill="none" stroke="'+cornerTone+'" stroke-width=".92" opacity=".40"><path d="M0 22 C0 9 7 3 20 3 M3 20 C6 12 11 8 19 8 M7 21 C10 16 14 14 20 14 M3 4 C8 4 9 7 9 11 C9 14 6 15 4 13 M15 3 C15 8 19 9 22 8"/><path d="M11 2 l1.5 -1.5 l1.5 1.5 l-1.5 1.5 Z" fill="'+cornerTone+'"/><circle cx="4" cy="4" r=".9" fill="'+cornerTone+'"/><circle cx="20" cy="20" r=".8" fill="'+cornerTone+'"/></g>';
   const rr=randFor(8200),fibers=[],specks=[],edgeTears=[];
-  for(let i=0;i<1100;i++){const x=px+rr()*pw,y=py+rr()*ph,ang=rr()*6.283,len=1+rr()*4;fibers.push('<path d="M '+x.toFixed(1)+' '+y.toFixed(1)+' l '+(Math.cos(ang)*len).toFixed(1)+' '+(Math.sin(ang)*len).toFixed(1)+'" stroke="'+(i%3?'#B88D5D':'#F4E7D0')+'" stroke-width="'+(.35+rr()*.6).toFixed(2)+'"/>')}
-  for(let i=0;i<260;i++){const x=px+rr()*pw,y=py+rr()*ph,r=.25+rr()*.85;specks.push('<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r.toFixed(2)+'" fill="'+(rr()>.45?'#A87945':'#FFF4DF')+'" opacity="'+(.09+rr()*.09).toFixed(2)+'"/>')}
-  for(let i=0;i<76;i++){const edge=Math.floor(rr()*4),t=.018+rr()*.964,depth=2+rr()*12,len=2+rr()*9,x=edge===0?px+pw*t:edge===1?px+pw-depth:edge===2?px+pw*(1-t):px+depth,y=edge===0?py+depth:edge===1?py+ph*t:edge===2?py+ph-depth:py+ph*(1-t),a=(rr()-.5)*2.2,b=(rr()-.5)*2.2,shade=rr()>.48?'#A87945':'#E8D3B0';edgeTears.push('<path d="M '+(x-len*.5).toFixed(1)+' '+(y+a).toFixed(1)+' l '+(len*.34).toFixed(1)+' '+(b-depth*.12).toFixed(1)+' l '+(len*.31).toFixed(1)+' '+(a*.45+depth*.08).toFixed(1)+' l '+(len*.22).toFixed(1)+' '+(-b*.55).toFixed(1)+'" fill="none" stroke="'+shade+'" stroke-width="'+(.65+rr()*1.65).toFixed(2)+'" stroke-linecap="round" opacity="'+(.12+rr()*.22).toFixed(2)+'"/>')}
+  for(let i=0;i<1100;i++){const x=px+rr()*pw,y=py+rr()*ph,ang=rr()*6.283,len=1+rr()*4;fibers.push('<path d="M '+x.toFixed(1)+' '+y.toFixed(1)+' l '+(Math.cos(ang)*len).toFixed(1)+' '+(Math.sin(ang)*len).toFixed(1)+'" stroke="'+(i%3?pulpDeep:pulpTone)+'" stroke-width="'+(.35+rr()*.6).toFixed(2)+'"/>')}
+  for(let i=0;i<260;i++){const x=px+rr()*pw,y=py+rr()*ph,r=.25+rr()*.85;specks.push('<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r.toFixed(2)+'" fill="'+(rr()>.45?pulpDeep:pulpTone)+'" opacity="'+(.09+rr()*.09).toFixed(2)+'"/>')}
+  for(let i=0;i<76;i++){const edge=Math.floor(rr()*4),t=.018+rr()*.964,depth=2+rr()*12,len=2+rr()*9,x=edge===0?px+pw*t:edge===1?px+pw-depth:edge===2?px+pw*(1-t):px+depth,y=edge===0?py+depth:edge===1?py+ph*t:edge===2?py+ph-depth:py+ph*(1-t),a=(rr()-.5)*2.2,b=(rr()-.5)*2.2,shade=rr()>.48?pulpDeep:pulpTone;edgeTears.push('<path d="M '+(x-len*.5).toFixed(1)+' '+(y+a).toFixed(1)+' l '+(len*.34).toFixed(1)+' '+(b-depth*.12).toFixed(1)+' l '+(len*.31).toFixed(1)+' '+(a*.45+depth*.08).toFixed(1)+' l '+(len*.22).toFixed(1)+' '+(-b*.55).toFixed(1)+'" fill="none" stroke="'+shade+'" stroke-width="'+(.65+rr()*1.65).toFixed(2)+'" stroke-linecap="round" opacity="'+(.12+rr()*.22).toFixed(2)+'"/>')}
   const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'">'+
   '<defs>'+
-  '<linearGradient id="paperCream" x1="0" y1="0" x2=".82" y2="1"><stop offset="0" stop-color="#FBF0DC"/><stop offset=".42" stop-color="#F4E5C9"/><stop offset="1" stop-color="#E6CEA6"/></linearGradient>'+
-  '<linearGradient id="pulpGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4E7D0"/><stop offset=".52" stop-color="#E8D3B0"/><stop offset="1" stop-color="#EAD8BA"/></linearGradient>'+
+  '<linearGradient id="paperCream" x1="0" y1="0" x2=".82" y2="1"><stop offset="0" stop-color="'+mix(paperTone,"#FFFFFF",.58)+'"/><stop offset=".42" stop-color="'+paperTone+'"/><stop offset="1" stop-color="'+mix(paperTone,"#5C4C50",.12)+'"/></linearGradient>'+
+  '<linearGradient id="pulpGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+pulpTone+'"/><stop offset=".52" stop-color="'+paperTone+'"/><stop offset="1" stop-color="'+pulpTone+'"/></linearGradient>'+
   '<filter id="tearTop" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".016 .019" numOctaves="4" seed="48127" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="19" xChannelSelector="R" yChannelSelector="G" result="moved"/><feComposite in="moved" in2="SourceGraphic" operator="in"/></filter>'+
   '<filter id="tearMid" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".014 .018" numOctaves="4" seed="71309" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="17" xChannelSelector="R" yChannelSelector="G" result="moved"/><feComposite in="moved" in2="SourceGraphic" operator="in"/></filter>'+
   '<filter id="tearBase" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".018 .015" numOctaves="4" seed="92653" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="21" xChannelSelector="R" yChannelSelector="G" result="moved"/><feComposite in="moved" in2="SourceGraphic" operator="in"/></filter>'+
-  '<filter id="warmShadow" x="-32%" y="-32%" width="180%" height="185%"><feGaussianBlur in="SourceAlpha" stdDeviation="10" result="blur"/><feOffset in="blur" dx="7" dy="8" result="offset"/><feFlood flood-color="#462B16" flood-opacity=".32" result="warm"/><feComposite in="warm" in2="offset" operator="in" result="shadow"/><feMerge><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'+
+  '<filter id="warmShadow" x="-32%" y="-32%" width="180%" height="185%"><feGaussianBlur in="SourceAlpha" stdDeviation="9" result="blur"/><feOffset in="blur" dx="5" dy="6" result="offset"/><feFlood flood-color="'+neutralShadow+'" flood-opacity=".24" result="warm"/><feComposite in="warm" in2="offset" operator="in" result="shadow"/><feMerge><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'+
   '<filter id="warmTexture" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".026 .034" numOctaves="4" seed="36191" result="noise"/><feColorMatrix in="noise" type="matrix" values=".13 0 0 0 .82 0 .10 0 0 .71 0 0 .065 0 .49 0 0 0 .17 0" result="warmNoise"/><feComposite in="warmNoise" in2="SourceGraphic" operator="in"/></filter>'+
   '<filter id="pulpEdge" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".19" numOctaves="3" seed="59021" result="fine"/><feDisplacementMap in="SourceGraphic" in2="fine" scale="5.2" xChannelSelector="R" yChannelSelector="G" result="fibers"/><feComposite in="fibers" in2="SourceGraphic" operator="in"/></filter>'+
-  '<filter id="pulpShadow" x="-15%" y="-15%" width="130%" height="130%"><feGaussianBlur in="SourceAlpha" stdDeviation="2.2" result="blur"/><feOffset in="blur" dx="1" dy="2" result="offset"/><feFlood flood-color="#6E4B28" flood-opacity=".25" result="warm"/><feComposite in="warm" in2="offset" operator="in" result="shadow"/><feMerge><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'+
+  '<filter id="pulpShadow" x="-15%" y="-15%" width="130%" height="130%"><feGaussianBlur in="SourceAlpha" stdDeviation="2.2" result="blur"/><feOffset in="blur" dx="1" dy="2" result="offset"/><feFlood flood-color="'+neutralShadow+'" flood-opacity=".18" result="warm"/><feComposite in="warm" in2="offset" operator="in" result="shadow"/><feMerge><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'+
   '<filter id="creaseSoft" x="-20%" y="-30%" width="140%" height="160%"><feGaussianBlur stdDeviation="5.5"/></filter>'+
   '<filter id="wrinkleBlur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="11"/></filter>'+
   '<clipPath id="paperClip"><path d="'+topPath+'"/></clipPath></defs>'+
-  '<g filter="url(#warmShadow)" transform="translate(16 16) rotate(1.35 '+(px+pw/2)+' '+(py+ph/2)+')"><path d="'+rearPath+'" fill="#D5B98D" filter="url(#tearBase)"/></g>'+
-  '<g filter="url(#warmShadow)" transform="translate(11 11) rotate(-.9 '+(px+pw/2)+' '+(py+ph/2)+')"><path d="'+basePath+'" fill="#E7D1AC" filter="url(#tearBase)"/></g>'+
-  '<g filter="url(#warmShadow)" transform="translate(7 7) rotate(.55 '+(px+pw/2)+' '+(py+ph/2)+')"><path d="'+midPath+'" fill="#E2CAA2" filter="url(#tearMid)"/></g>'+
+  '<g filter="url(#warmShadow)" transform="translate(16 16) rotate(1.35 '+(px+pw/2)+' '+(py+ph/2)+')"><path d="'+rearPath+'" fill="'+mix(paperTone,"#5C4C50",.16)+'" filter="url(#tearBase)"/></g>'+
+  '<g filter="url(#warmShadow)" transform="translate(11 11) rotate(-.9 '+(px+pw/2)+' '+(py+ph/2)+')"><path d="'+basePath+'" fill="'+pulpTone+'" filter="url(#tearBase)"/></g>'+
+  '<g filter="url(#warmShadow)" transform="translate(7 7) rotate(.55 '+(px+pw/2)+' '+(py+ph/2)+')"><path d="'+midPath+'" fill="'+mix(paperTone,"#FFFFFF",.20)+'" filter="url(#tearMid)"/></g>'+
   '<path d="'+topPath+'" fill="url(#paperCream)" filter="url(#tearTop)"/>'+
-  '<path d="'+topPath+'" fill="none" stroke="#F6E9D2" stroke-width="4.8" stroke-dasharray="1 3 2 9 1 5 3 12" stroke-linecap="round" opacity=".64" filter="url(#pulpEdge)"/>'+
-  '<path d="'+topPath+'" fill="none" stroke="#785028" stroke-width="7.5" stroke-dasharray="2 31 1 47 4 38" stroke-linecap="round" opacity=".20" filter="url(#creaseSoft)"/>'+
-  '<g clip-path="url(#paperClip)"><rect x="'+px+'" y="'+py+'" width="'+pw+'" height="'+ph+'" fill="#EED9B7" opacity=".15" style="mix-blend-mode:soft-light" filter="url(#warmTexture)"/>'+
+  '<path d="'+topPath+'" fill="none" stroke="'+pulpTone+'" stroke-width="4.8" stroke-dasharray="1 3 2 9 1 5 3 12" stroke-linecap="round" opacity=".64" filter="url(#pulpEdge)"/>'+
+  '<path d="'+topPath+'" fill="none" stroke="'+pulpDeep+'" stroke-width="7.5" stroke-dasharray="2 31 1 47 4 38" stroke-linecap="round" opacity=".20" filter="url(#creaseSoft)"/>'+
+  '<g clip-path="url(#paperClip)"><rect x="'+px+'" y="'+py+'" width="'+pw+'" height="'+ph+'" fill="'+paperMid+'" opacity=".15" style="mix-blend-mode:soft-light" filter="url(#warmTexture)"/>'+
   edgeTears.join('')+
 
-  '<path d="'+topPath+'" fill="none" stroke="#915F2D" stroke-width="9" stroke-dasharray="3 27 2 41 5 34" opacity=".10" stroke-linejoin="round" filter="url(#warmTexture)"/>'+
+  '<path d="'+topPath+'" fill="none" stroke="'+pulpDeep+'" stroke-width="9" stroke-dasharray="3 27 2 41 5 34" opacity=".10" stroke-linejoin="round" filter="url(#warmTexture)"/>'+
   ''+
   '<g stroke-linecap="round" opacity=".46">'+fibers.join('')+'</g>'+specks.join('')+'</g>'+
 
-  '<g fill="none" stroke="#8C6A3E" stroke-width="1" opacity=".52"><path d="M '+(px+38)+' '+(py+30)+' H '+(px+pw*.23)+' M '+(px+pw*.77)+' '+(py+30)+' H '+(px+pw-38)+' M '+(px+38)+' '+(py+ph-30)+' H '+(px+pw*.23)+' M '+(px+pw*.77)+' '+(py+ph-30)+' H '+(px+pw-38)+'"/></g>'+
+  '<g fill="none" stroke="'+cornerTone+'" stroke-width="1" opacity=".52"><path d="M '+(px+38)+' '+(py+30)+' H '+(px+pw*.23)+' M '+(px+pw*.77)+' '+(py+30)+' H '+(px+pw-38)+' M '+(px+38)+' '+(py+ph-30)+' H '+(px+pw*.23)+' M '+(px+pw*.77)+' '+(py+ph-30)+' H '+(px+pw-38)+'"/></g>'+
   corner(px+18,py+18,1,1)+corner(px+pw-18,py+18,-1,1)+corner(px+18,py+ph-18,1,-1)+corner(px+pw-18,py+ph-18,-1,-1)+
-  '<g fill="#8C6A3E" opacity=".52"><path d="M '+cx+' '+(py+25)+' l2 3 l-2 3 l-2 -3 Z"/><circle cx="'+(px+pw*.25)+'" cy="'+(py+31)+'" r="1.4"/><circle cx="'+(px+pw*.75)+'" cy="'+(py+31)+'" r="1.4"/></g></svg>';
+  '<g fill="'+cornerTone+'" opacity=".52"><path d="M '+cx+' '+(py+25)+' l2 3 l-2 3 l-2 -3 Z"/><circle cx="'+(px+pw*.25)+'" cy="'+(py+31)+'" r="1.4"/><circle cx="'+(px+pw*.75)+'" cy="'+(py+31)+'" r="1.4"/></g></svg>';
   paperImage=new Image();cache.set(cacheKey,paperImage);
   paperImage.onload=()=>{if(activeSeries?.id==='vintageVelvet'&&variant===1)renderCore()};
   paperImage.onerror=()=>{cache.delete(cacheKey);console.error('[Anyee] Cream cotton-paper SVG failed to render.')};
@@ -401,8 +411,8 @@ function drawWaxSealCard(ctx,W,H){
    const noiseLayer=(size,alpha)=>{const layer=document.createElement('canvas');layer.width=size;layer.height=size;const lctx=layer.getContext('2d'),data=lctx.createImageData(size,size);for(let i=0;i<data.data.length;i+=4){const v=tr(),warm=v>.5;data.data[i]=warm?255:170;data.data[i+1]=warm?247:128;data.data[i+2]=warm?229:78;data.data[i+3]=Math.round(255*alpha*(.35+tr()*.65))}lctx.putImageData(data,0,0);tctx.globalAlpha=1;tctx.globalCompositeOperation='soft-light';tctx.drawImage(layer,0,0,512,512)};
    noiseLayer(32,.22);noiseLayer(128,.18);noiseLayer(512,.14);
    tctx.globalCompositeOperation='source-over';tctx.globalAlpha=1;
-   for(let i=0;i<2100;i++){const x=tr()*512,y=tr()*512,a=tr()*Math.PI*2,len=1+tr()*4.5;tctx.beginPath();tctx.moveTo(x,y);tctx.lineTo(x+Math.cos(a)*len,y+Math.sin(a)*len);tctx.lineWidth=.35+tr()*.55;tctx.strokeStyle=tr()>.45?'rgba(255,249,235,.30)':'rgba(151,111,66,.22)';tctx.stroke()}
-   for(let i=0;i<900;i++){const x=tr()*512,y=tr()*512,r=.2+tr()*.8;tctx.beginPath();tctx.arc(x,y,r,0,Math.PI*2);tctx.fillStyle=tr()>.5?'rgba(255,248,231,.34)':'rgba(151,111,66,.24)';tctx.fill()}
+   for(let i=0;i<2100;i++){const x=tr()*512,y=tr()*512,a=tr()*Math.PI*2,len=1+tr()*4.5;tctx.beginPath();tctx.moveTo(x,y);tctx.lineTo(x+Math.cos(a)*len,y+Math.sin(a)*len);tctx.lineWidth=.35+tr()*.55;tctx.strokeStyle=tr()>.45?'rgba('+hexRgb(pulpTone).join(',')+',.24)':'rgba('+hexRgb(pulpDeep).join(',')+',.16)';tctx.stroke()}
+   for(let i=0;i<900;i++){const x=tr()*512,y=tr()*512,r=.2+tr()*.8;tctx.beginPath();tctx.arc(x,y,r,0,Math.PI*2);tctx.fillStyle=tr()>.5?'rgba('+hexRgb(pulpTone).join(',')+',.26)':'rgba('+hexRgb(pulpDeep).join(',')+',.17)';tctx.fill()}
    textureCache.set(cacheKey,cottonTexture);
   }
   ctx.save();ctx.clip(paperClipPath);
@@ -422,20 +432,20 @@ function drawWaxSealCard(ctx,W,H){
   ctx.save();ctx.filter='blur(13px)';ctx.lineCap='round';
   for(const band of wrinkleBands){
    const ax=px+pw*band.a[0],ay=py+ph*band.a[1],cx=px+pw*band.c[0],cy=py+ph*band.c[1],bx=px+pw*band.b[0],by=py+ph*band.b[1];
-   ctx.beginPath();ctx.moveTo(ax,ay);ctx.quadraticCurveTo(cx,cy,bx,by);ctx.lineWidth=band.w;ctx.strokeStyle='rgba(181,139,87,.105)';ctx.stroke();
-   ctx.beginPath();ctx.moveTo(ax-3,ay-5);ctx.quadraticCurveTo(cx-3,cy-5,bx-3,by-5);ctx.lineWidth=band.w*.68;ctx.strokeStyle='rgba(255,249,235,.115)';ctx.stroke();
+   ctx.beginPath();ctx.moveTo(ax,ay);ctx.quadraticCurveTo(cx,cy,bx,by);ctx.lineWidth=band.w;ctx.strokeStyle='rgba('+hexRgb(pulpDeep).join(',')+',.105)';ctx.stroke();
+   ctx.beginPath();ctx.moveTo(ax-3,ay-5);ctx.quadraticCurveTo(cx-3,cy-5,bx-3,by-5);ctx.lineWidth=band.w*.68;ctx.strokeStyle='rgba('+hexRgb(paperLight).join(',')+',.115)';ctx.stroke();
   }
   ctx.filter='none';ctx.restore();
   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
   // 不均匀纸浆毛茬与暖茶褐旧化，只沿撕边轮廓，不形成纯白硬描边。
-  ctx.save();ctx.filter='blur(2.2px)';ctx.lineWidth=7;ctx.strokeStyle='rgba(120,80,40,.20)';ctx.stroke(paperClipPath);ctx.filter='none';
-  ctx.lineWidth=3.4;ctx.setLineDash([2,5,1,11,3,8]);ctx.lineCap='round';ctx.strokeStyle='rgba(246,233,210,.54)';ctx.stroke(paperClipPath);ctx.setLineDash([]);ctx.restore();
+  ctx.save();ctx.filter='blur(2.2px)';ctx.lineWidth=7;ctx.strokeStyle='rgba('+hexRgb(pulpDeep).join(',')+',.12)';ctx.stroke(paperClipPath);ctx.filter='none';
+  ctx.lineWidth=3.4;ctx.setLineDash([2,5,1,11,3,8]);ctx.lineCap='round';ctx.strokeStyle='rgba('+hexRgb(pulpTone).join(',')+',.48)';ctx.stroke(paperClipPath);ctx.setLineDash([]);ctx.restore();
   // 撕口局部纤维毛茬，短而断续，沿四边分布。
-  for(let i=0;i<260;i++){const edge=rand()*4,t=.015+rand()*.97;let x,y,nx,ny;if(edge<1){x=px+pw*t;y=py;nx=0;ny=1}else if(edge<2){x=px+pw;y=py+ph*t;nx=-1;ny=0}else if(edge<3){x=px+pw*(1-t);y=py+ph;nx=0;ny=-1}else{x=px;y=py+ph*(1-t);nx=1;ny=0}const len=1+rand()*4.5,side=(rand()-.5)*3;ctx.beginPath();ctx.moveTo(x+side,y+side);ctx.lineTo(x+side+nx*len,y+side+ny*len);ctx.lineWidth=.35+rand()*.85;ctx.strokeStyle=rand()>.35?'rgba(246,233,210,.58)':'rgba(181,139,87,.28)';ctx.stroke()}
+  for(let i=0;i<260;i++){const edge=rand()*4,t=.015+rand()*.97;let x,y,nx,ny;if(edge<1){x=px+pw*t;y=py;nx=0;ny=1}else if(edge<2){x=px+pw;y=py+ph*t;nx=-1;ny=0}else if(edge<3){x=px+pw*(1-t);y=py+ph;nx=0;ny=-1}else{x=px;y=py+ph*(1-t);nx=1;ny=0}const len=1+rand()*4.5,side=(rand()-.5)*3;ctx.beginPath();ctx.moveTo(x+side,y+side);ctx.lineTo(x+side+nx*len,y+side+ny*len);ctx.lineWidth=.35+rand()*.85;ctx.strokeStyle=rand()>.35?'rgba('+hexRgb(pulpTone).join(',')+',.50)':'rgba('+hexRgb(pulpDeep).join(',')+',.20)';ctx.stroke()}
   ctx.restore();
-  if(paletteOverride){ctx.save();ctx.clip(paperClipPath);ctx.globalCompositeOperation='color';ctx.globalAlpha=.78;ctx.fillStyle=selectedColor;ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=.26;ctx.fillRect(0,0,W,H);ctx.restore()}
+  
  }else{
-  ctx.save();ctx.clip(paperClipPath);const g=ctx.createLinearGradient(px,py,px+pw,py+ph);g.addColorStop(0,'#FBF0DC');g.addColorStop(.5,'#F4E5C9');g.addColorStop(1,'#E6CEA6');ctx.fillStyle=g;ctx.fill(paperClipPath);ctx.restore();
+  ctx.save();ctx.clip(paperClipPath);const g=ctx.createLinearGradient(px,py,px+pw,py+ph);g.addColorStop(0,mix(paperTone,'#FFFFFF',.58));g.addColorStop(.5,paperTone);g.addColorStop(1,mix(paperTone,'#5C4C50',.12));ctx.fillStyle=g;ctx.fill(paperClipPath);ctx.restore();
  }
  // 四款内置火漆印章，加一款独立的自定义上传印章；图片保存在当前浏览器。
  const sealOption=waxSealOptions.find(item=>item.id===selectedWaxSeal)||waxSealOptions.find(item=>item.id==='burgundy');
@@ -449,7 +459,7 @@ function drawWaxSealCard(ctx,W,H){
  }
  if(sealImage.complete&&sealImage.naturalWidth>0){
   const sealW=W*.32,sealH=sealW*(sealImage.naturalHeight/sealImage.naturalWidth);
-  ctx.save();ctx.shadowColor='rgba(120,78,38,.36)';ctx.shadowBlur=W*.024;ctx.shadowOffsetX=W*.005;ctx.shadowOffsetY=H*.012;
+  ctx.save();ctx.shadowColor=rgba(mix(sealTone,paperDeep,.34),.30);ctx.shadowBlur=W*.022;ctx.shadowOffsetX=W*.004;ctx.shadowOffsetY=H*.010;
   ctx.drawImage(sealImage,cx-sealW/2,py-sealH/2,sealW,sealH);
   ctx.restore();
  }
