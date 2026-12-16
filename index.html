@@ -332,84 +332,143 @@ function installPaletteFillRectPatch(ctx,W,H){
  };
 }
 function drawWaxSealCard(ctx,W,H){
- // 复古丝绒·模板二：先清除旧 Canvas 矩形纸层，再用独立 SVG 滤镜重建撕边棉纸。
+ // 复古丝绒·模板二：粗纤维、多层错位的手撕棉纸。完全替换旧波浪边/软垫式纸张。
  ctx.save();
  ctx.setTransform(1,0,0,1,0,0);
  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
  ctx.shadowBlur=0;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;
- const px=W*.10,py=H*.129,pw=W*.815,ph=H*.642,cx=W*.5,cy=H*.128;
+ const px=W*.10,py=H*.129,pw=W*.815,ph=H*.642,cx=W*.5;
  const cache=drawWaxSealCard.__paperCache||(drawWaxSealCard.__paperCache=new Map());
  const cacheKey=W+'x'+H;
  let paperImage=cache.get(cacheKey);
  if(!paperImage){
-  paperImage=new Image();cache.set(cacheKey,paperImage);
+  const randFor=seed=>()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+  function roughPaperPath(seed,inset=0){
+   const rnd=randFor(seed),x=px+inset,y=py+inset,w=pw-inset*2,h=ph-inset*2;
+   const pts=[],step=Math.max(10,Math.min(17,w/58,h/48));
+   const sides=[
+    {n:Math.ceil(w/step),point:t=>[x+w*t,y],normal:[0,-1]},
+    {n:Math.ceil(h/step),point:t=>[x+w,y+h*t],normal:[1,0]},
+    {n:Math.ceil(w/step),point:t=>[x+w*(1-t),y+h],normal:[0,1]},
+    {n:Math.ceil(h/step),point:t=>[x,y+h*(1-t)],normal:[-1,0]}
+   ];
+   sides.forEach((side,si)=>{for(let i=0;i<side.n;i++){
+    const t=i/side.n,base=side.point(t),rough=(rnd()-.5)*13;
+    let notch=0;if(rnd()>.89)notch=-(3+rnd()*7);
+    const corner=(i===0&&rnd()>.48)?-(2+rnd()*5):0;
+    const d=rough+notch+corner;
+    pts.push([base[0]+side.normal[0]*d,base[1]+side.normal[1]*d]);
+   }});
+   return 'M '+pts.map(p=>p[0].toFixed(2)+' '+p[1].toFixed(2)).join(' L ')+' Z';
+  }
+  const topPath=roughPaperPath(38171,0),midPath=roughPaperPath(92741,1.5),basePath=roughPaperPath(164053,3);
+  const rnd=randFor(77123),fibers=[];
+  // 短而断续的纸浆纤维：只贴着轮廓分布，不做整圈柔光。
+  const outline=[];const sample=(seed)=>{const rr=randFor(seed),arr=[];for(let i=0;i<Math.ceil((pw+ph)*.32);i++){
+   const side=Math.floor(rr()*4),t=rr(),x=side===0?px+pw*t:side===1?px+pw:side===2?px+pw*(1-t):px;
+   const y=side===0?py:side===1?py+ph*t:side===2?py+ph:py+ph*(1-t);
+   const len=1+rr()*3,dx=(rr()-.5)*len,dy=(rr()-.5)*len;
+   arr.push('<path d="M '+(x-dx).toFixed(1)+' '+(y-dy).toFixed(1)+' l '+(dx*2).toFixed(1)+' '+(dy*2).toFixed(1)+'" stroke="'+(rr()>.5?'#FFF7E6':'#9C7448')+'" stroke-width="'+(.35+rr()*.7).toFixed(2)+'" opacity="'+(.12+rr()*.18).toFixed(2)+'" stroke-linecap="round"/>');
+  }return arr.join('')};
+  const edgeFibers=sample(77123);
+  const corner=(x,y,sx,sy)=>'<g transform="translate('+x+' '+y+') scale('+sx+' '+sy+')" fill="none" stroke="#80613C" stroke-width="1.05" opacity=".43"><path d="M0 26 C0 10 8 3 25 3 M4 25 C7 14 13 10 24 10 M8 26 C12 19 17 17 25 17 M3 5 C9 5 11 8 11 13 C11 17 7 18 5 15 M18 3 C18 9 22 11 27 10"/><path d="M13 2 l2 -2 l2 2 l-2 2 Z" fill="#80613C"/><circle cx="5" cy="5" r="1.2" fill="#80613C"/><circle cx="25" cy="25" r="1" fill="#80613C"/></g>';
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
    <defs>
-    <filter id="torn" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
-     <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="4" seed="38171" result="lowNoise"/>
-     <feDisplacementMap in="SourceGraphic" in2="lowNoise" scale="28" xChannelSelector="R" yChannelSelector="G"/>
+    <filter id="tearTop" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
+     <feTurbulence type="fractalNoise" baseFrequency="0.045 0.055" numOctaves="5" seed="48127" result="tearNoise"/>
+     <feDisplacementMap in="SourceGraphic" in2="tearNoise" scale="23" xChannelSelector="R" yChannelSelector="G"/>
     </filter>
-    <filter id="middle" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
-     <feMorphology in="SourceAlpha" operator="dilate" radius="1.5" result="pulpExpand"/>
-     <feGaussianBlur in="pulpExpand" stdDeviation="0.6" result="softPulp"/>
-     <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="4" seed="38171" result="lowNoise"/>
-     <feDisplacementMap in="softPulp" in2="lowNoise" scale="28" xChannelSelector="R" yChannelSelector="G"/>
+    <filter id="tearMid" x="-12%" y="-12%" width="124%" height="124%">
+     <feTurbulence type="fractalNoise" baseFrequency="0.045 0.055" numOctaves="5" seed="71309" result="midNoise"/>
+     <feDisplacementMap in="SourceGraphic" in2="midNoise" scale="21" xChannelSelector="R" yChannelSelector="G"/>
     </filter>
-    <filter id="topTexture" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
-     <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="4" seed="38171" result="shapeNoise"/>
-     <feDisplacementMap in="SourceGraphic" in2="shapeNoise" scale="28" xChannelSelector="R" yChannelSelector="G" result="tornShape"/>
-     <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="3" seed="8127" result="paperNoise"/>
-     <feDiffuseLighting in="paperNoise" surfaceScale="1.6" diffuseConstant="0.65" lighting-color="#fff8e9" result="emboss">
-      <feDistantLight azimuth="225" elevation="48"/>
+    <filter id="tearBase" x="-15%" y="-15%" width="130%" height="130%">
+     <feTurbulence type="fractalNoise" baseFrequency="0.045 0.055" numOctaves="5" seed="92653" result="baseNoise"/>
+     <feDisplacementMap in="SourceGraphic" in2="baseNoise" scale="25" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="layerShadow" x="-20%" y="-20%" width="140%" height="145%">
+     <feGaussianBlur in="SourceAlpha" stdDeviation="6" result="blur"/>
+     <feOffset in="blur" dx="4" dy="7" result="offset"/>
+     <feFlood flood-color="#37200E" flood-opacity=".35" result="shade"/>
+     <feComposite in="shade" in2="offset" operator="in" result="shadow"/>
+     <feMerge><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="cottonRelief" x="-8%" y="-8%" width="116%" height="116%">
+     <feTurbulence type="fractalNoise" baseFrequency="0.015 0.025" numOctaves="4" seed="36191" result="wrinkle"/>
+     <feDiffuseLighting in="wrinkle" surfaceScale="3" diffuseConstant=".8" lighting-color="#fff7e8" result="relief">
+      <feDistantLight azimuth="45" elevation="38"/>
      </feDiffuseLighting>
-     <feBlend in="tornShape" in2="emboss" mode="soft-light"/>
+     <feComposite in="relief" in2="SourceGraphic" operator="arithmetic" k1="0" k2=".24" k3=".76" k4="0"/>
     </filter>
-    <filter id="fiberEdge" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
-     <feTurbulence type="fractalNoise" baseFrequency="0.48" numOctaves="2" seed="20261" result="fiberNoise"/>
-     <feComponentTransfer in="fiberNoise" result="fiberThreshold">
-      <feFuncR type="discrete" tableValues="0 0.08 0.28 0.72 1"/>
-      <feFuncG type="discrete" tableValues="0 0.08 0.28 0.72 1"/>
-      <feFuncB type="discrete" tableValues="0 0.08 0.28 0.72 1"/>
-      <feFuncA type="table" tableValues="0 0.12 0.42 0.8 1"/>
-     </feComponentTransfer>
-     <feDisplacementMap in="SourceAlpha" in2="fiberNoise" scale="28" xChannelSelector="R" yChannelSelector="G" result="roughAlpha"/>
-     <feMorphology in="roughAlpha" operator="dilate" radius="7" result="outerEdge"/>
-     <feMorphology in="roughAlpha" operator="erode" radius="1" result="innerEdge"/>
-     <feComposite in="outerEdge" in2="innerEdge" operator="out" result="edgeBand"/>
-     <feComposite in="fiberThreshold" in2="edgeBand" operator="in" result="edgeFibers"/>
-     <feDisplacementMap in="edgeFibers" in2="fiberNoise" scale="2"/>
+    <filter id="fiberErosion" x="-12%" y="-12%" width="124%" height="124%">
+     <feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="2" seed="59021" result="grain"/>
+     <feDisplacementMap in="SourceGraphic" in2="grain" scale="3" result="eroded"/>
+     <feComponentTransfer in="grain" result="grainAlpha"><feFuncA type="discrete" tableValues=".05 .16 .38 .7 1"/></feComponentTransfer>
+     <feComposite in="eroded" in2="grainAlpha" operator="in"/>
     </filter>
-    <filter id="edgeTint" x="-12%" y="-12%" width="124%" height="124%">
-     <feGaussianBlur stdDeviation="11"/>
+    <filter id="edgeAging" x="-10%" y="-10%" width="120%" height="120%">
+     <feTurbulence type="fractalNoise" baseFrequency=".055 .07" numOctaves="3" seed="7291" result="stain"/>
+     <feDisplacementMap in="SourceGraphic" in2="stain" scale="13" result="uneven"/>
+     <feGaussianBlur stdDeviation="8" in="uneven"/>
     </filter>
+    <clipPath id="roughClip"><path d="${topPath}" filter="url(#tearTop)"/></clipPath>
    </defs>
-   <rect x="${px+4.3}" y="${py+4.7}" width="${pw}" height="${ph}" rx="${Math.min(W*.026,H*.022)}" fill="#B89A72" filter="url(#torn)" opacity=".98"/>
-   <rect x="${px+2.2}" y="${py+2.4}" width="${pw}" height="${ph}" rx="${Math.min(W*.026,H*.022)}" fill="#B89A72" filter="url(#middle)" opacity=".95"/>
-   <rect x="${px+2.2}" y="${py+2.4}" width="${pw}" height="${ph}" rx="${Math.min(W*.026,H*.022)}" fill="none" stroke="#F7F0E2" stroke-width="2" opacity=".78" filter="url(#middle)"/>
-   <rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="${Math.min(W*.026,H*.022)}" fill="#78522d" stroke="#78522d" stroke-width="28" opacity=".28" filter="url(#edgeTint)"/>
-   <rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="${Math.min(W*.026,H*.022)}" fill="#EFE2C9" filter="url(#topTexture)"/>
-   <g>
-    <path d="M ${px+pw*.13} ${py+ph*.24} Q ${px+pw*.38} ${py+ph*.20} ${px+pw*.59} ${py+ph*.29} T ${px+pw*.91} ${py+ph*.34}" fill="none" stroke="#78522d" stroke-width="2" opacity=".065"/>
-    <path d="M ${px+pw*.08} ${py+ph*.62} Q ${px+pw*.39} ${py+ph*.57} ${px+pw*.62} ${py+ph*.66} T ${px+pw*.94} ${py+ph*.69}" fill="none" stroke="#fffaf0" stroke-width="1.2" opacity=".075"/>
-    <path d="M ${px+pw*.17} ${py+ph*.82} Q ${px+pw*.43} ${py+ph*.77} ${px+pw*.74} ${py+ph*.86}" fill="none" stroke="#78522d" stroke-width="1.5" opacity=".05"/>
+   <path d="${basePath}" fill="#C9AE86" filter="url(#layerShadow)"/>
+   <path d="${basePath}" fill="#C9AE86" filter="url(#tearBase)" transform="translate(9 9) rotate(-1.1 ${px+pw/2} ${py+ph/2})"/>
+   <path d="${midPath}" fill="#FFF7E6" filter="url(#tearMid)" transform="translate(3 2)"/>
+   <path d="${midPath}" fill="none" stroke="#FFF7E6" stroke-width="3.2" opacity=".9" filter="url(#fiberErosion)" transform="translate(3 2)"/>
+   <path d="${topPath}" fill="#EFE2C9" filter="url(#tearTop)"/>
+   <path d="${topPath}" fill="#9C7448" stroke="#9C7448" stroke-width="24" opacity=".22" filter="url(#edgeAging)"/>
+   <path d="${topPath}" fill="#EFE2C9" filter="url(#tearTop)"/>
+   <path d="${topPath}" fill="none" stroke="#FFF7E6" stroke-width="3.6" opacity=".82" filter="url(#fiberErosion)"/>
+   <g clip-path="url(#roughClip)" opacity=".24" style="mix-blend-mode:multiply">
+    <rect x="${px}" y="${py}" width="${pw}" height="${ph}" fill="#9C7448" filter="url(#cottonRelief)"/>
    </g>
-   <rect x="${px-8}" y="${py-8}" width="${pw+16}" height="${ph+16}" fill="#fffaf0" filter="url(#fiberEdge)" opacity=".78"/>
-   <rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="${Math.min(W*.026,H*.022)}" fill="none" stroke="#78522d" stroke-width="2" opacity=".22" filter="url(#torn)"/>
-   <rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="${Math.min(W*.026,H*.022)}" fill="none" stroke="#fffaf0" stroke-width="1" opacity=".7" filter="url(#torn)"/>
-   <rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="${Math.min(W*.026,H*.022)}" fill="none" filter="url(#fiberEdge)" opacity=".65"/>
+   <g clip-path="url(#roughClip)" opacity=".24">
+    <rect x="${px}" y="${py}" width="${pw}" height="${ph}" fill="#C9AE86" filter="url(#cottonRelief)"/>
+   </g>
+   <g>${edgeFibers}</g>
+   <g fill="none" stroke="#80613C" stroke-width="1" opacity=".42">
+    <path d="M ${px+38} ${py+30} H ${px+pw*.23} M ${px+pw*.77} ${py+30} H ${px+pw-38} M ${px+38} ${py+ph-30} H ${px+pw*.23} M ${px+pw*.77} ${py+ph-30} H ${px+pw-38}"/>
+   </g>
+   ${corner(px+18,py+18,1,1)}${corner(px+pw-18,py+18,-1,1)}${corner(px+18,py+ph-18,1,-1)}${corner(px+pw-18,py+ph-18,-1,-1)}
+   <g fill="#80613C" opacity=".48"><path d="M ${cx} ${py+25} l2 3 l-2 3 l-2 -3 Z"/><circle cx="${px+pw*.25}" cy="${py+31}" r="1.4"/><circle cx="${px+pw*.75}" cy="${py+31}" r="1.4"/></g>
+   <g clip-path="url(#roughClip)" fill="none" stroke-linecap="round">
+    <path d="M ${px+pw*.16} ${py+ph*.22} l42 -17 l31 8 M ${px+pw*.56} ${py+ph*.43} l58 13 l26 -9 M ${px+pw*.28} ${py+ph*.76} l52 -16 l37 9" stroke="#FFFaf0" stroke-width="1.2" opacity=".35" filter="url(#fiberErosion)"/>
+    <path d="M ${px+pw*.16} ${py+ph*.225} l42 -17 l31 8 M ${px+pw*.56} ${py+ph*.435} l58 13 l26 -9 M ${px+pw*.28} ${py+ph*.765} l52 -16 l37 9" stroke="#5A3C1E" stroke-width="1.4" opacity=".12" filter="url(#fiberErosion)"/>
+   </g>
   </svg>`;
+  paperImage=new Image();cache.set(cacheKey,paperImage);
   paperImage.onload=()=>{if(activeSeries?.id==='vintageVelvet'&&variant===1)renderCore()};
-  paperImage.onerror=()=>{cache.delete(cacheKey);console.error('[Anyee] Torn cotton-paper SVG failed to render.')};
+  paperImage.onerror=()=>{cache.delete(cacheKey);console.error('[Anyee] Rough cotton-paper SVG failed to render.')};
   paperImage.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
  }
  if(paperImage.complete&&paperImage.naturalWidth>0){
   ctx.drawImage(paperImage,0,0,W,H);
+  // 离屏 Canvas 纸浆杂质与短纤维：1–4px、随机角度，裁切在纸张范围内。
+  const paperNoise=document.createElement('canvas');paperNoise.width=512;paperNoise.height=512;
+  const nctx=paperNoise.getContext('2d'),img=nctx.createImageData(512,512);
+  for(let i=0;i<img.data.length;i+=4){const v=Math.random();img.data[i]=v>.5?105:246;img.data[i+1]=v>.5?77:232;img.data[i+2]=v>.5?48:204;img.data[i+3]=Math.floor(255*(.04+Math.random()*.12))}
+  nctx.putImageData(img,0,0);
+  ctx.save();ctx.beginPath();ctx.moveTo(px+pw*.02,py+ph*.01);ctx.lineTo(px+pw*.98,py+ph*.01);ctx.lineTo(px+pw*.99,py+ph*.99);ctx.lineTo(px+pw*.01,py+ph*.98);ctx.closePath();ctx.clip();
+  ctx.globalAlpha=.2;ctx.globalCompositeOperation='multiply';ctx.drawImage(paperNoise,px,py,pw,ph);
+  let seed=42817;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+  for(let i=0;i<2600;i++){const x=px+rand()*pw,y=py+rand()*ph,a=rand()*Math.PI*2,len=1+rand()*3;
+   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a)*len,y+Math.sin(a)*len);
+   ctx.lineWidth=.35+rand()*.65;ctx.strokeStyle=rand()>.5?'rgba(90,60,30,.24)':'rgba(255,250,235,.3)';ctx.stroke();
+  }
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+  for(let i=0;i<3;i++){const x=px+pw*(.16+i*.29),y=py+ph*(.2+i*.2),len=pw*(.18+rand()*.12),bend=(rand()-.5)*25;
+   ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+len*.48,y+bend,x+len,y+bend*.4);ctx.lineWidth=1.2;ctx.strokeStyle='rgba(90,60,30,.12)';ctx.shadowColor='rgba(90,60,30,.12)';ctx.shadowBlur=1.1;ctx.stroke();
+   ctx.beginPath();ctx.moveTo(x,y-1.3);ctx.quadraticCurveTo(x+len*.48,y+bend-1.3,x+len,y+bend*.4-1.3);ctx.lineWidth=.8;ctx.strokeStyle='rgba(255,250,235,.35)';ctx.shadowBlur=1;ctx.stroke();
+  }
+  ctx.restore();
   if(paletteOverride){
    ctx.save();ctx.globalCompositeOperation='color';ctx.globalAlpha=.78;ctx.fillStyle=selectedColor;ctx.fillRect(0,0,W,H);
    ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=.26;ctx.fillRect(0,0,W,H);ctx.restore();
   }
  }else{
-  // SVG 首次载入期间保留轻量暖纸占位，避免预览画布或整个编辑页空白。
+  // SVG 加载占位只在纸张区域内，不阻塞编辑器和其他控件。
   ctx.fillStyle='#EFE2C9';ctx.fillRect(px,py,pw,ph);
  }
  // 四款内置火漆印章，加一款独立的自定义上传印章；图片保存在当前浏览器。
@@ -424,7 +483,7 @@ function drawWaxSealCard(ctx,W,H){
  }
  if(sealImage.complete&&sealImage.naturalWidth>0){
   const sealW=W*.32,sealH=sealW*(sealImage.naturalHeight/sealImage.naturalWidth);
-  ctx.save();ctx.shadowColor='rgba(39,27,24,.30)';ctx.shadowBlur=W*.012;ctx.shadowOffsetX=W*.002;ctx.shadowOffsetY=H*.004;
+  ctx.save();ctx.shadowColor='rgba(39,27,24,.30)';ctx.shadowBlur=W*.018;ctx.shadowOffsetX=W*.004;ctx.shadowOffsetY=H*.009;
   ctx.drawImage(sealImage,cx-sealW/2,py-sealH/2,sealW,sealH);
   ctx.restore();
  }
