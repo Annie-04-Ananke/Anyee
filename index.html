@@ -359,7 +359,7 @@ function drawWaxSealCard(ctx,W,H){
   sealImage=new Image();
   drawWaxSealCard._sealImage=sealImage;
   sealImage.onload=()=>{if(typeof renderCore==='function')renderCore()};
-  sealImage.src='assets/wax-seal-ani.webp';
+  sealImage.src='assets/wax-seal-ani.webp?v=20261217';
  }
  if(sealImage.complete&&sealImage.naturalWidth>0){
   const sealW=W*.30,sealH=sealW*(sealImage.naturalHeight/sealImage.naturalWidth);
