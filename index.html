@@ -351,15 +351,16 @@ function drawWaxSealCard(ctx,W,H){
     {len:pw,point:t=>[px+pw*(1-t),py+ph],nx:0,ny:1},
     {len:ph,point:t=>[px,py+ph*(1-t)],nx:-1,ny:0}
    ],pts=[];
-   sides.forEach((side,si)=>{
-    const count=76,phase=r()*Math.PI*2,phase2=r()*Math.PI*2;
-    const broad=Array.from({length:3},()=>({at:.12+r()*.76,width:side.len*(.055+r()*.045),depth:(5+r()*7)*scale,sign:r()>.5?1:-1}));
+   sides.forEach(side=>{
+    const count=104,step=side.len/16,controls=Array.from({length:18},()=>((r()-.5)*2));
+    const fineControls=Array.from({length:50},()=>((r()-.5)*2));
     for(let i=0;i<count;i++){
-     const t=i/count,dist=t*side.len,q=side.point(t);
-     let wave=(3.8* Math.sin(dist/(side.len*.22)*Math.PI*2+phase)+2.1*Math.sin(dist/(side.len*.43)*Math.PI*2+phase2))*scale;
-     for(const n of broad){const z=(dist-n.at*side.len)/n.width;wave+=n.sign*n.depth*Math.exp(-z*z*1.35)}
-     // 仅低频、圆钝起伏；不叠加高频尖齿。
-     pts.push([q[0]+side.nx*wave+offsetX,q[1]+side.ny*wave+offsetY]);
+     const t=i/count,dist=t*side.len,q=side.point(t),u=dist/step,index=Math.floor(u),f=u-index;
+     const smooth=f*f*(3-2*f),broad=(controls[index]*(1-smooth)+controls[index+1]*smooth)*9.5*scale;
+     const fi=dist/(side.len/48),fidx=Math.floor(fi),ff=fi-fidx;
+     const fine=(fineControls[fidx]*(1-ff)+fineControls[fidx+1]*ff)*2.2*scale;
+     const off=broad+fine;
+     pts.push([q[0]+side.nx*off+offsetX,q[1]+side.ny*off+offsetY]);
     }
    });
    const path=new Path2D(),n=pts.length,mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],first=mid(pts[n-1],pts[0]);
@@ -368,17 +369,21 @@ function drawWaxSealCard(ctx,W,H){
    path.closePath();return{path,points:pts};
   };
   const topData=shape(164053),top=topData.path;
-  // 2–5px 错位叠纸：同一轮廓复用，避免边缘互相打架。
-  p.save();p.translate(4*scale,4*scale);p.shadowColor='rgba(66,43,23,.34)';p.shadowBlur=12*scale;p.shadowOffsetX=1*scale;p.shadowOffsetY=4*scale;p.fillStyle=baseTone;p.fill(top);p.restore();
-  p.save();p.translate(2*scale,2*scale);p.shadowColor='rgba(75,52,30,.18)';p.shadowBlur=5*scale;p.shadowOffsetY=2*scale;p.fillStyle=fiberTone;p.fill(top);p.restore();
-  p.save();p.shadowColor='rgba(72,48,25,.22)';p.shadowBlur=7*scale;p.shadowOffsetY=2.5*scale;p.fillStyle=paperTone;p.fill(top);p.restore();
+  // 两层偏移投影 + 多层纸板断面：外层深暖棕，内层白色纸浆。
+  p.save();p.translate(5*scale,5*scale);p.shadowColor='rgba(57,36,19,.38)';p.shadowBlur=13*scale;p.shadowOffsetX=2*scale;p.shadowOffsetY=5*scale;p.fillStyle=baseTone;p.fill(top);p.restore();
+  p.save();p.translate(3*scale,3*scale);p.shadowColor='rgba(80,55,31,.25)';p.shadowBlur=7*scale;p.shadowOffsetX=1*scale;p.shadowOffsetY=3*scale;p.fillStyle='#DCC5A1';p.fill(top);p.restore();
+  p.save();p.translate(1.8*scale,1.8*scale);p.fillStyle=fiberTone;p.fill(top);p.restore();
+  p.save();p.shadowColor='rgba(72,48,25,.24)';p.shadowBlur=7*scale;p.shadowOffsetY=2.5*scale;p.fillStyle=paperTone;p.fill(top);p.restore();
   // 纸面只在轮廓内部绘制；渐变保留棉纸暖白与边缘厚度。
   p.save();p.clip(top);
   const base=p.createLinearGradient(px,py,px+pw,py+ph);
   base.addColorStop(0,'#F7F0E2');base.addColorStop(.48,'#EFE2C9');base.addColorStop(1,'#E9D9BD');
   p.fillStyle=base;p.fillRect(px-40,py-40,pw+80,ph+80);
-  // 不规则焦边：模糊轮廓向内晕染，限制在纸张剪裁范围内。
-  p.save();p.filter='blur('+(12*scale)+'px)';p.lineWidth=30*scale;p.strokeStyle=burnTone;p.stroke(top);p.restore();
+  // 焦糖色做旧暗角：径向暖褐晕染与沿边缘向内的柔焦氧化层。
+  const vignette=p.createRadialGradient(px+pw*.5,py+ph*.48,Math.min(pw,ph)*.20,px+pw*.5,py+ph*.48,Math.max(pw,ph)*.72);
+  vignette.addColorStop(0,'rgba(120,82,45,0)');vignette.addColorStop(.72,'rgba(120,82,45,.035)');vignette.addColorStop(1,'rgba(120,82,45,.22)');
+  p.fillStyle=vignette;p.fillRect(px-30,py-30,pw+60,ph+60);
+  p.save();p.filter='blur('+(15*scale)+'px)';p.lineWidth=34*scale;p.strokeStyle='rgba(120,82,45,.23)';p.stroke(top);p.restore();
   // 512×512 离屏噪声贴图：细颗粒与交织纸浆纤维。
   const tex=document.createElement('canvas');tex.width=512;tex.height=512;
   const tx=tex.getContext('2d'),tr=randOf(450271);
@@ -396,20 +401,24 @@ function drawWaxSealCard(ctx,W,H){
   const pattern=p.createPattern(tex,'repeat');
   p.save();p.globalAlpha=.23;p.globalCompositeOperation='multiply';p.fillStyle=pattern;p.fillRect(px-30,py-30,pw+60,ph+60);p.restore();
   p.save();p.globalAlpha=.12;p.globalCompositeOperation='screen';p.fillStyle=pattern;p.fillRect(px-30,py-30,pw+60,ph+60);p.restore();
-  // 纸面微浮雕与 3 条极淡斜向折痕。
-  const fold=randOf(66193);
-  for(let i=0;i<3;i++){
-   const ax=px+pw*(.08+fold()*.82),ay=py+ph*(.08+fold()*.82);
-   const bx=px+pw*(.08+fold()*.82),by=py+ph*(.08+fold()*.82);
-   const mx=(ax+bx)/2+(fold()-.5)*pw*.12,my=(ay+by)/2+(fold()-.5)*ph*.12;
-   p.save();p.lineCap='round';p.lineJoin='round';p.beginPath();p.moveTo(ax,ay);p.quadraticCurveTo(mx,my,bx,by);p.lineWidth=(12+fold()*10)*scale;p.strokeStyle='rgba(120,91,59,.065)';p.stroke();
-   p.translate(-1.4*scale,-1.8*scale);p.beginPath();p.moveTo(ax,ay);p.quadraticCurveTo(mx,my,bx,by);p.lineWidth=5*scale;p.strokeStyle='rgba(255,250,237,.075)';p.stroke();p.restore();
+  // 删除旧版内部斜向水印条，改用低对比云状纸浆斑驳。
+  const cloud=document.createElement('canvas');cloud.width=512;cloud.height=512;
+  const cc=cloud.getContext('2d'),cr=randOf(772901);
+  cc.fillStyle='#B9A17B';cc.fillRect(0,0,512,512);
+  for(let i=0;i<115;i++){
+   const x=cr()*512,y=cr()*512,rad=24+cr()*92;
+   const g=cc.createRadialGradient(x,y,rad*.05,x,y,rad);
+   g.addColorStop(0,'rgba(100,70,38,'+(0.06+cr()*.12)+')');g.addColorStop(.55,'rgba(142,111,72,.045)');g.addColorStop(1,'rgba(142,111,72,0)');
+   cc.fillStyle=g;cc.beginPath();cc.arc(x,y,rad,0,Math.PI*2);cc.fill();
   }
+  const cloudPattern=p.createPattern(cloud,'repeat');
+  p.save();p.globalAlpha=.26;p.globalCompositeOperation='multiply';p.fillStyle=cloudPattern;p.fillRect(px-30,py-30,pw+60,ph+60);p.restore();
   for(let i=0;i<260;i++){const x=px+tr()*pw,y=py+tr()*ph,rad=(.35+tr()*.7)*scale;p.fillStyle='rgba(126,91,51,'+(.05+tr()*.08)+')';p.beginPath();p.arc(x,y,rad,0,Math.PI*2);p.fill()}
   p.restore();
-  // 纸浆断面：中层白棉絮露边 + 顶层柔和细线，不绘制连续硬描边。
-  p.save();p.translate(2*scale,2*scale);p.strokeStyle='rgba(247,240,226,.9)';p.lineWidth=2.2*scale;p.lineJoin='round';p.stroke(top);p.restore();
-  p.save();p.strokeStyle='rgba(184,154,114,.32)';p.lineWidth=.75*scale;p.lineJoin='round';p.stroke(top);p.restore();
+  // 纸板断面立体边：2px 内暗影 + 1px 暖白高光，沿不规则轮廓连续贴合。
+  p.save();p.shadowColor='rgba(91,61,34,.48)';p.shadowBlur=2.5*scale;p.shadowOffsetX=-.7*scale;p.shadowOffsetY=-.7*scale;
+  p.strokeStyle='rgba(105,75,46,.42)';p.lineWidth=2.2*scale;p.lineJoin='round';p.stroke(top);p.restore();
+  p.save();p.strokeStyle='rgba(255,250,235,.7)';p.lineWidth=1*scale;p.lineJoin='round';p.stroke(top);p.restore();
   // 外沿 4–8px 内的短纤维绒毛：少量、半透明、方向沿切线分布。
   const edgeRand=randOf(81927),pts=topData.points;
   for(let i=0;i<pts.length;i+=2){
@@ -423,9 +432,14 @@ function drawWaxSealCard(ctx,W,H){
   // 四角极细古典压纹，颜色压低，不干扰正文。
   const corner=(x,y,sx,sy)=>{
    p.save();p.translate(x,y);p.scale(sx,sy);p.strokeStyle=bronze;p.globalAlpha=.43;p.lineWidth=.85*scale;
-   p.beginPath();p.moveTo(0,22*scale);p.bezierCurveTo(0,8*scale,8*scale,2*scale,22*scale,2*scale);
-   p.moveTo(3*scale,19*scale);p.bezierCurveTo(8*scale,9*scale,14*scale,7*scale,21*scale,8*scale);
-   p.moveTo(8*scale,20*scale);p.bezierCurveTo(12*scale,14*scale,17*scale,13*scale,23*scale,14*scale);p.stroke();p.restore();
+   p.beginPath();p.moveTo(0,25*scale);p.bezierCurveTo(1*scale,9*scale,10*scale,1*scale,25*scale,1*scale);
+   p.bezierCurveTo(17*scale,3*scale,13*scale,8*scale,16*scale,11*scale);
+   p.bezierCurveTo(19*scale,14*scale,24*scale,12*scale,27*scale,8*scale);
+   p.moveTo(3*scale,21*scale);p.bezierCurveTo(7*scale,13*scale,13*scale,10*scale,19*scale,10*scale);
+   p.bezierCurveTo(13*scale,16*scale,14*scale,21*scale,20*scale,23*scale);
+   p.moveTo(8*scale,24*scale);p.bezierCurveTo(11*scale,18*scale,17*scale,17*scale,23*scale,18*scale);
+   p.moveTo(5*scale,5*scale);p.bezierCurveTo(12*scale,3*scale,10*scale,12*scale,5*scale,14*scale);
+   p.stroke();p.restore();
   };
   corner(px+20*scale,py+20*scale,1,1);corner(px+pw-20*scale,py+20*scale,-1,1);
   corner(px+20*scale,py+ph-20*scale,1,-1);corner(px+pw-20*scale,py+ph-20*scale,-1,-1);
