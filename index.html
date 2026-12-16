@@ -308,6 +308,7 @@ function renderCore(){
  if(s==='vintageVelvet'){
   const rand=(function(z){return function(){z=(z*9301+49297)%233280;return z/233280}})(4817);
   const bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#300309');bg.addColorStop(.3,'#650812');bg.addColorStop(.65,'#780d19');bg.addColorStop(1,'#35040a');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  if(paletteOverride){ctx.save();ctx.globalAlpha=.42;ctx.globalCompositeOperation='color';ctx.fillStyle=selectedColor;ctx.fillRect(0,0,W,H);ctx.restore()}
   for(let i=0;i<3800;i++){const x=rand()*W,y=rand()*H;ctx.fillStyle=rand()>.5?'rgba(255,210,195,.06)':'rgba(5,0,0,.09)';ctx.fillRect(x,y,.5+rand(),.5+rand())}
   for(let i=0;i<65;i++){const x=rand()*W,y=rand()*H,l=20+rand()*95;ctx.strokeStyle='rgba(255,190,177,.05)';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(x,y);ctx.bezierCurveTo(x+l*.3,y-4,x+l*.7,y+5,x+l,y+3);ctx.stroke()}
   const t=H*.125,b=H*.885,L=105,R=795,px=174,py=H*.245,pw=552,ph=H*.555,iv='#eee5d1',hi='#fff9e9',sh='#b9a98d';
@@ -332,7 +333,7 @@ function renderCore(){
   ctx.save();ctx.shadowColor='rgba(100,76,48,.18)';ctx.shadowBlur=5;ctx.fillStyle='#e8ddc8';ctx.beginPath();ctx.moveTo(350,b-58);ctx.quadraticCurveTo(450,b-5,550,b-58);ctx.quadraticCurveTo(525,b-15,450,b-22);ctx.quadraticCurveTo(375,b-15,350,b-58);ctx.fill();ctx.restore();
   const fs=Math.max(27,Math.min(43,42-(String(quote).length>100?7:String(quote).length>65?4:0)));ctx.fillStyle=customTextColor||'#514238';ctx.font='400 '+fs+'px '+serif;ctx.textAlign='center';const parts=String(quote).split(/\n+/),lines=[];parts.forEach((p,i)=>{lines.push.apply(lines,wrapText(ctx,p,460));if(i<parts.length-1)lines.push('')});const lh=fs*1.72,total=Math.max(1,lines.length)*lh;let yy=py+ph*.46-total/2+fs;lines.forEach(line=>{if(line)ctx.fillText(line,W/2,yy);yy+=lh});
   const meta=[work,creator].filter(Boolean).join('  ·  ');if(meta){ctx.fillStyle='#8a594d';ctx.font='italic 20px '+serif;ctx.fillText(meta,W/2,py+ph-64)}if(date){ctx.fillStyle='#a08d78';ctx.font='15px Georgia';ctx.fillText(date.replace(/-/g,' / '),W/2,py+ph-34)}if(extra){ctx.fillStyle='#8a7765';ctx.font='16px '+serif;ctx.fillText(extra,W/2,py+ph-12)}
-  ctx.textAlign='left';ctx.restore();return;
+  ctx.textAlign='left';return;
  }
  // 复古文学纸页：独立的文学书页版式，六种可切换纸张材质。
  if(classicPaper){
