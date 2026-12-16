@@ -342,14 +342,15 @@ function drawWaxSealCard(ctx,W,H){
  // 固定随机序列，生成自然手撕轮廓；每次重绘边缘保持稳定，不会闪烁。
  let seed=38171;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
  const paperPath=new Path2D();
- const tearX=W*.019,tearY=H*.014,steps=76;
+ const tearX=W*.043,tearY=H*.034,steps=112;
  const top=[],right=[],bottom=[],left=[];
  for(let i=0;i<=steps;i++){
-  const t=i/steps,fade=.28+.72*Math.sin(Math.PI*t);
-  top.push([px+t*pw,py+(rnd()-.5)*tearY*2*fade]);
-  right.push([px+pw+(rnd()-.5)*tearX*2*fade,py+t*ph]);
-  bottom.push([px+pw-t*pw,py+ph+(rnd()-.5)*tearY*2*fade]);
-  left.push([px+(rnd()-.5)*tearX*2*fade,py+ph-t*ph]);
+  const t=i/steps,fade=.72+.28*Math.sin(Math.PI*t);
+  const irregular=(scale)=>((rnd()-.5)*1.55+Math.sin(t* Math.PI*6+scale)*.22+Math.sin(t*Math.PI*17+scale*2)*.13);
+  top.push([px+t*pw,py+irregular(1)*tearY*fade]);
+  right.push([px+pw+irregular(2)*tearX*fade,py+t*ph]);
+  bottom.push([px+pw-t*pw,py+irregular(3)*tearY*fade]);
+  left.push([px+irregular(4)*tearX*fade,py+ph-t*ph]);
  }
  paperPath.moveTo(top[0][0],top[0][1]);
  [...top.slice(1),...right.slice(1),...bottom.slice(1),...left.slice(1)].forEach(([x,y])=>paperPath.lineTo(x,y));
@@ -361,7 +362,7 @@ function drawWaxSealCard(ctx,W,H){
  ctx.save();ctx.shadowColor='rgba(48,34,22,.22)';ctx.shadowBlur=Math.max(7,W*.009);ctx.shadowOffsetX=W*.002;ctx.shadowOffsetY=Math.max(4,H*.004);
  ctx.fillStyle='rgba(104,78,51,.12)';ctx.fill(paperPath);ctx.restore();
  // 暖象牙白纸面：上方略亮、下方略暖，保持克制的自然纸白。
- ctx.save();
+ ctx.save();ctx.clip(paperPath);
  const paper=ctx.createLinearGradient(px,py,px+pw*.08,py+ph);
  paper.addColorStop(0,'#fffdf8');paper.addColorStop(.34,'#faf6ee');paper.addColorStop(.72,'#f5efe5');paper.addColorStop(1,'#eee5d8');
  ctx.fillStyle=paper;ctx.fill(paperPath);
@@ -459,14 +460,17 @@ function drawWaxSealCard(ctx,W,H){
  ctx.strokeStyle='rgba(255,255,255,.92)';ctx.lineWidth=Math.max(1.8,W*.003);ctx.stroke(paperPath);
  // 沿四边零星伸出的细短纸纤维，模拟撕裂后露出的棉浆毛边。
  for(let i=0;i<420;i++){
-  const side=i%4,t=rnd()*.96+.02;
-  let x,y,dx,dy;
-  if(side===0){x=px+t*pw;y=py;dx=(rnd()-.5)*W*.006;dy=-(.5+rnd()*2.8)*W*.004}
-  else if(side===1){x=px+pw;y=py+t*ph;dx=(.5+rnd()*2.8)*W*.004;dy=(rnd()-.5)*H*.006}
-  else if(side===2){x=px+(1-t)*pw;y=py+ph;dx=(rnd()-.5)*W*.006;dy=(.5+rnd()*2.8)*W*.004}
-  else{x=px;y=py+(1-t)*ph;dx=-(.5+rnd()*2.8)*W*.004;dy=(rnd()-.5)*H*.006}
-  ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+dx*.45,y+dy*.45,x+dx,y+dy);
-  ctx.lineWidth=.45+rnd()*.85;ctx.strokeStyle=rnd()>.48?'rgba(255,255,255,.68)':'rgba(126,94,64,.25)';ctx.stroke();
+  const side=i%4,edge=side===0?top:side===1?right:side===2?bottom:left;
+  const index=1+Math.floor(rnd()*(edge.length-2)),[x,y]=edge[index];
+  const reach=W*(.002+rnd()*.006),along=(rnd()-.5)*W*.004;
+  let dx,dy;
+  if(side===0){dx=along;dy=-reach}
+  else if(side===1){dx=reach;dy=along}
+  else if(side===2){dx=along;dy=reach}
+  else{dx=-reach;dy=along}
+  ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+dx*.42+along*.18,y+dy*.42-along*.12,x+dx,y+dy);
+  ctx.lineWidth=.55+rnd()*1.05;
+  ctx.strokeStyle=rnd()>.43?'rgba(255,255,255,.82)':'rgba(112,79,51,.38)';ctx.stroke();
  }
 
  // 不再绘制矩形直边高光；纸张边缘只沿真实撕裂路径呈现明暗层次。
