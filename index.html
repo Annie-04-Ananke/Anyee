@@ -473,7 +473,7 @@ function drawWaxSealCard(ctx,W,H){
   const dried=(x,y,flip)=>{ctx.save();ctx.translate(x,y);ctx.scale(flip,1);ctx.strokeStyle='#80634B';ctx.lineWidth=1.2*scale;ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(13*scale,-24*scale,28*scale,-47*scale);ctx.stroke();for(let j=0;j<5;j++){const yy=(j-2)*10*scale,xx=(j-2)*5*scale;ctx.fillStyle=j%2?'#B28A72':'#C3A477';ctx.beginPath();ctx.ellipse(xx,yy-17*scale,3.2*scale,7*scale,-.55,0,Math.PI*2);ctx.fill()}ctx.fillStyle='#9B7565';for(let j=0;j<3;j++){ctx.beginPath();ctx.arc((j-1)*5*scale,-49*scale-j*3*scale,2.2*scale,0,Math.PI*2);ctx.fill()}ctx.restore()};
   dried(sx-12*scale,sy+sealH*.66,-1);dried(sx+sealW+12*scale,sy+sealH*.66,1);
   ctx.save();ctx.shadowColor='rgba(55,35,22,.48)';ctx.shadowBlur=11*scale;ctx.shadowOffsetX=1*scale;ctx.shadowOffsetY=5*scale;
-  ctx.filter='sepia(.62) saturate(2.6) hue-rotate(305deg) brightness(.68) contrast(1.18)';ctx.drawImage(sealImage,sx,sy,sealW,sealH);ctx.restore();
+  ctx.filter='sepia(.62) saturate(2.6) hue-rotate(305deg) brightness(.68) contrast(1.18)';ctx.drawImage(sealImage,sx,sy,sealW,sealH);ctx.filter='none';ctx.globalCompositeOperation='color';ctx.globalAlpha=.78;ctx.fillStyle='#7A1F2B';ctx.fillRect(sx,sy,sealW,sealH);ctx.restore();
  }
  // 文字版式与既有字段、字体、颜色设置保持一致。
  const fontMap={serif:'Georgia,"Songti SC","Noto Serif SC",serif',huiwen:'"Huiwen-mincho","汇文明朝体","Noto Serif SC",serif',dongguan:'"STDongGuanTi","上图东观体","Noto Serif SC",serif',hand:'"DymonShouXieTi","手写体","KaiTi",cursive',jinghua:'"KingHwaOldSong","京华老宋体","Noto Serif SC",serif',sans:'Arial,"Microsoft YaHei",sans-serif',mono:'monospace'};
