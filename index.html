@@ -365,27 +365,6 @@ function drawWaxSealCard(ctx,W,H){
  if(thought){ctx.fillStyle=ink;ctx.font='17px '+family;wrapText(ctx,thought,pw*.78).slice(0,2).forEach((line,i)=>ctx.fillText(line,cx,py+ph*.93+i*23))}
  ctx.restore();
 }
-function drawWaxSealCardFallback(ctx,W,H){
- // 最低兼容绘制：只使用基础 Canvas API，避免渐变、阴影或字体造成整张空白。
- ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.shadowBlur=0;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;
- ctx.fillStyle='#050505';ctx.fillRect(0,0,W,H);
- const x=W*.10,y=H*.129,w=W*.815,h=H*.642,cx=W*.5,cy=H*.128;
- ctx.fillStyle='#F5F0E8';ctx.fillRect(x,y,w,h);
- ctx.strokeStyle='#71352D';ctx.lineWidth=2;ctx.strokeRect(x+1,y+1,w-2,h-2);
- ctx.beginPath();ctx.arc(cx,cy,W*.12,0,Math.PI*2);ctx.fillStyle='#790D18';ctx.fill();
- ctx.lineWidth=7;ctx.strokeStyle='#B52B32';ctx.stroke();
- ctx.beginPath();ctx.arc(cx,cy,W*.096,0,Math.PI*2);ctx.lineWidth=2;ctx.strokeStyle='#4A040A';ctx.stroke();
- ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#D36A68';ctx.font='52px Georgia,serif';ctx.fillText('THS',cx,cy);
- const q=$('quote').value||'在这里写下值得收藏的一句话。';
- ctx.textBaseline='alphabetic';ctx.fillStyle='#40352E';ctx.font='36px Georgia,"Songti SC",serif';
- const lines=wrapText(ctx,q,w*.78).slice(0,8),lineH=58;
- let ty=y+h*.52-(lines.length-1)*lineH/2;
- lines.forEach(line=>{ctx.fillText(line,cx,ty);ty+=lineH});
- const author=[$('creator').value,$('role').value].filter(Boolean).join(' · ');
- if(author){ctx.font='italic 20px Georgia,serif';ctx.fillStyle='#80695A';ctx.fillText(author,cx,y+h*.84)}
- if($('date').value){ctx.font='15px Georgia,serif';ctx.fillStyle='#9B8977';ctx.fillText($('date').value.replace(/-/g,' / '),cx,y+h*.89)}
- ctx.textAlign='left';ctx.textBaseline='alphabetic';
-}
 function renderCore(){
  const c=$('preview'),ctx=c.getContext('2d');
  let W=900,H=1200;const ratioValue=$('ratio').value;if(ratioValue==='custom'){const cw=Math.max(240,Math.min(2400,Number($('customWidth').value)||900));const ch=Math.max(240,Math.min(3200,Number($('customHeight').value)||1200));H=Math.round(900*ch/cw)}else{const ratio=String(ratioValue||'3:4').split(':').map(Number);const validRatio=ratio.length===2&&ratio.every(Number.isFinite)&&ratio[0]>0&&ratio[1]>0;H=validRatio?Math.round(900*ratio[1]/ratio[0]):1200}if(!Number.isFinite(H)||H<1)H=1200;c.width=W;c.height=H;
