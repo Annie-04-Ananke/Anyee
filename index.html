@@ -457,7 +457,7 @@ function drawWaxSealCard(ctx,W,H){
  // 纸张压边与倒角：不规则边缘的暗线、纸白毛边与局部厚度。
  ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
  ctx.strokeStyle='rgba(91,65,43,.42)';ctx.lineWidth=Math.max(2.4,W*.0042);ctx.stroke(paperPath);
- ctx.strokeStyle='rgba(255,255,255,.92)';ctx.lineWidth=Math.max(1.8,W*.003);ctx.stroke(paperPath);
+ 
  // 沿四边零星伸出的细短纸纤维，模拟撕裂后露出的棉浆毛边。
  for(let i=0;i<420;i++){
   const side=i%4,edge=side===0?top:side===1?right:side===2?bottom:left;
