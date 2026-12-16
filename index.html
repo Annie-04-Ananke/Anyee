@@ -398,7 +398,7 @@ function drawWaxSealCard(ctx,W,H){
  ctx.strokeStyle='rgba(133,102,73,.20)';ctx.lineWidth=Math.max(1.4,W*.0018);ctx.stroke();
  ctx.beginPath();ctx.moveTo(px+5,py+5);ctx.lineTo(px+pw-5,py+5);ctx.moveTo(px+5,py+5);ctx.lineTo(px+5,py+ph-5);
  ctx.strokeStyle='rgba(255,255,255,.34)';ctx.lineWidth=.8;ctx.stroke();ctx.restore();
- // 三款独立透明 SVG 火漆印章；按所选款式加载，保留透明背景与原始浮雕细节。
+ // 四款透明火漆印章；前三款支持本机上传替换，第四款保留原版酒红玫瑰。
  const sealOption=waxSealOptions.find(item=>item.id===selectedWaxSeal)||waxSealOptions.find(item=>item.id==='burgundy');
  const sealSrc=getWaxSealSrc(sealOption);
  let sealImage=waxSealImageCache[sealOption.id];
