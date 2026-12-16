@@ -461,7 +461,7 @@ function drawWaxSealCard(ctx,W,H){
  }
  if(sealImage.complete&&sealImage.naturalWidth>0){
   // 锁定基础模板结构：印章宽度为纸宽的34%，中心压在纸张上沿，约一半印章位于纸外。
-  const sealW=W*.34,sealH=sealW*(sealImage.naturalHeight/sealImage.naturalWidth);
+  const sealW=pw*.34,sealH=sealW*(sealImage.naturalHeight/sealImage.naturalWidth);
   ctx.save();ctx.shadowColor=rgba(mix(sealTone,paperDeep,.24),.34);ctx.shadowBlur=W*.024;ctx.shadowOffsetX=W*.005;ctx.shadowOffsetY=H*.012;
   ctx.drawImage(sealImage,cx-sealW/2,py-sealH/2,sealW,sealH);
   ctx.restore();
