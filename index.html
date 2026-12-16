@@ -332,175 +332,77 @@ function installPaletteFillRectPatch(ctx,W,H){
  };
 }
 function drawWaxSealCard(ctx,W,H){
- // 复古丝绒·模板二：Canvas 2D 暖奶油厚棉纸本体。主题只改变色相，不改变纸张结构。
+ // 模板二：多尺度撕裂厚棉纸。配色通过 color 混合改变色相，保留明暗与结构。
  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
- const px=W*.10,py=H*.129,pw=W*.815,ph=H*.642,cx=px+pw/2;
- const scale=Math.max(.65,Math.min(1.65,W/800));
- const randFor=seed=>()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
- const hexRgb=h=>{const v=String(h).replace('#','');const n=parseInt(v,16);return[(n>>16)&255,(n>>8)&255,n&255]};
- const toRgba=(h,a)=>{const c=hexRgb(h);return 'rgba('+c[0]+','+c[1]+','+c[2]+','+a+')'};
- const mix=(a,b,t)=>{const x=hexRgb(a),y=hexRgb(b);return '#'+x.map((v,i)=>Math.round(v*(1-t)+y[i]*t).toString(16).padStart(2,'0')).join('')};
- const tint=paletteOverride?selectedColor:null;
- const tintPaper=h=>tint?mix(h,tint,.14):h;
- const paperHi=tintPaper('#FFF8EA'),paperMid=tintPaper('#F8EBD4'),paperDeep=tintPaper('#EAD4AE'),paperShade=tintPaper('#DFC59A');
- const pulpLight=tintPaper('#F6E9D2'),pulpDark=tintPaper('#E6CFA8');
- const padOne=tintPaper('#E8D2AC'),padTwo=tintPaper('#D6B988');
- const cornerTone=mix(tintPaper('#7D5C32'),selectedColor||'#7D5C32',.10);
+ const px=W*.10,py=H*.129,pw=W*.815,ph=H*.642,cx=px+pw/2,scale=Math.max(.7,Math.min(1.55,W/900));
+ const rndOf=s=>()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};
+ const rgb=h=>{const n=parseInt(h.slice(1),16);return[(n>>16)&255,(n>>8)&255,n&255]};
+ const rgba=(h,a)=>{const c=rgb(h);return 'rgba('+c[0]+','+c[1]+','+c[2]+','+a+')'};
+ const hi='#FFF8EA',mid='#F8EBD4',deep='#EAD4AE',shade='#DFC59A',fiberHi='#FAF0DF',fiberLo='#C9A878',padA='#E8D2AE',padB='#D4B484',bronze='#7B5A30';
  const sealTone=({olive:'#66764D',sapphire:'#41658D',lavender:'#8976A8',burgundy:'#78384A',custom:'#82766F'})[selectedWaxSeal]||'#78384A';
- const rgba=(h,alpha)=>{const v=hexRgb(h);return 'rgba('+v[0]+','+v[1]+','+v[2]+','+alpha+')'};
- const cacheKey=[W,H,paperHi,paperMid,paperDeep,paperShade,selectedWaxSeal].join('|');
- const cache=drawWaxSealCard.__paperCache||(drawWaxSealCard.__paperCache=new Map());
- let paperCanvas=cache.get(cacheKey);
- if(!paperCanvas){
-  paperCanvas=document.createElement('canvas');paperCanvas.width=W;paperCanvas.height=H;
-  const p=paperCanvas.getContext('2d');
-  const makePath=(seed,inset=0)=>{
-   const rnd=randFor(seed),x=px+inset,y=py+inset,w=pw-inset*2,h=ph-inset*2;
-   const sides=[
-    {len:w,point:t=>[x+w*t,y],normal:[0,-1]},
-    {len:h,point:t=>[x+w,y+h*t],normal:[1,0]},
-    {len:w,point:t=>[x+w*(1-t),y+h],normal:[0,1]},
-    {len:h,point:t=>[x,y+h*(1-t)],normal:[-1,0]}
+ const key=[W,H,paletteOverride?selectedColor:'base',selectedWaxSeal].join('|');
+ const cache=drawWaxSealCard.__paperCache||(drawWaxSealCard.__paperCache=new Map());let paper=cache.get(key);
+ if(!paper){
+  paper=document.createElement('canvas');paper.width=W;paper.height=H;const p=paper.getContext('2d');
+  const shape=seed=>{
+   const r=rndOf(seed),edges=[],sides=[
+    {len:pw,pt:t=>[px+pw*t,py],n:[0,-1]},
+    {len:ph,pt:t=>[px+pw,py+ph*t],n:[1,0]},
+    {len:pw,pt:t=>[px+pw*(1-t),py+ph],n:[0,1]},
+    {len:ph,pt:t=>[px,py+ph*(1-t)],n:[-1,0]}
    ];
-   const notches=sides.map((s,si)=>Array.from({length:4},()=>({side:si,at:.08+rnd()*.84,half:.006+rnd()*.014,depth:(3+rnd()*9)*scale}))).flat();
-   const pts=[];
-   sides.forEach((side,si)=>{
-    let d=0;
-    while(d<side.len){
-     const t=Math.min(1,d/side.len),base=side.point(t);
-     let n=(rnd()-.5)*4.4*scale;
-     if(rnd()>.965)n+=(rnd()>.5?1:-1)*(3+rnd()*6)*scale;
-     for(const q of notches)if(q.side===si)n-=Math.max(0,1-Math.abs(t-q.at)/q.half)*q.depth;
-     pts.push([base[0]+side.normal[0]*n,base[1]+side.normal[1]*n]);
-     d+=7+rnd()*11;
-    }
+   sides.forEach((s,si)=>{
+    const scallop=Array.from({length:2+Math.floor(r()*3)},()=>({t:.06+r()*.88,w:.012+r()*.018,d:(4+r()*3)*scale}));
+    const steps=Array.from({length:Math.ceil(s.len/22)},(_,i)=>({t:(i+r())/Math.ceil(s.len/22),w:.003+r()*.006,d:(r()>.5?1:-1)*(1+r()*2)*scale}));
+    const pts=[];for(let x=0;x<s.len;){const t=Math.min(1,x/s.len),q=s.pt(t);let off=(r()-.5)*.9*scale;
+     scallop.forEach(v=>{const k=Math.max(0,1-Math.abs(t-v.t)/v.w);off-=k*k*v.d});
+     steps.forEach(v=>{const k=Math.max(0,1-Math.abs(t-v.t)/v.w);off+=k*v.d});
+     off+=(r()-.5)*1.5*scale;pts.push([q[0]+s.n[0]*off,q[1]+s.n[1]*off,s.n[0],s.n[1]]);x+=3.2+r()*2.8;
+    }edges.push(pts);
    });
-   const path=new Path2D();path.moveTo(pts[0][0],pts[0][1]);
-   for(let i=1;i<pts.length;i++)path.lineTo(pts[i][0],pts[i][1]);
-   path.closePath();return path;
+   const path=new Path2D(),pts=edges.flat();path.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)path.lineTo(pts[i][0],pts[i][1]);path.closePath();return{path,edges};
   };
-  const backPath=makePath(41031,0),middlePath=makePath(92741,0),frontPath=makePath(164053,0);
-  const drawLayer=(path,dx,dy,fill,seed)=>{
-   p.save();p.translate(dx,dy);p.shadowColor='rgba(75,45,18,.30)';p.shadowOffsetX=2*scale;p.shadowOffsetY=(5+seed%5)*scale;p.shadowBlur=(6+seed%5)*scale;
-   p.fillStyle=fill;p.fill(path);p.restore();
-   p.save();p.translate(dx,dy);p.clip(path);const rr=randFor(seed);
-   p.globalAlpha=.20;p.strokeStyle=toRgba(pulpDark,.7);p.lineWidth=.8*scale;
-   for(let i=0;i<180;i++){const x=px+rr()*pw,y=py+rr()*ph,a=rr()*Math.PI*2,l=(1+rr()*3)*scale;p.beginPath();p.moveTo(x,y);p.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);p.stroke()}
-   p.restore();
-  };
-  drawLayer(backPath,10*scale,17*scale,padTwo,613);
-  drawLayer(middlePath,6*scale,10*scale,padOne,827);
-  // 前层垫纸只在右下形成可见厚度，避免整圈白色描边。
-  drawLayer(makePath(28117,0),3*scale,5*scale,tintPaper('#F0DDBB'),941);
-  p.save();p.shadowColor='rgba(92,57,25,.16)';p.shadowBlur=8*scale;p.shadowOffsetX=1*scale;p.shadowOffsetY=3*scale;
-  p.fillStyle=paperMid;p.fill(frontPath);p.restore();
-  p.save();p.clip(frontPath);
-  const base=p.createLinearGradient(px,py,px+pw,py+ph);
-  base.addColorStop(0,paperHi);base.addColorStop(.22,paperMid);base.addColorStop(.68,paperDeep);base.addColorStop(1,paperShade);
-  p.fillStyle=base;p.fillRect(px-8,py-8,pw+16,ph+16);
-  // 七块宽幅、柔和的揉皱隆起与暗谷；仅用暖白和浅茶褐，不画锐利折痕。
-  const bands=[
-   [.05,.17,.26,.12,24,-1], [.78,.08,.98,.24,31,1],
-   [.02,.43,.22,.52,29,-1], [.70,.39,.96,.50,34,1],
-   [.08,.79,.30,.91,27,1], [.58,.88,.91,.82,32,-1],
-   [.34,.05,.48,.17,22,1]
-  ];
-  p.save();p.lineCap='round';p.filter='blur('+((10+3)*scale)+'px)';
-  for(const [ax,ay,bx,by,width,kind] of bands){
-   const grad=p.createLinearGradient(px+pw*ax,py+ph*ay,px+pw*bx,py+ph*by);
-   if(kind>0){grad.addColorStop(0,'rgba(255,249,236,.02)');grad.addColorStop(.5,'rgba(255,249,236,.12)');grad.addColorStop(1,'rgba(255,249,236,.015)')}
-   else{grad.addColorStop(0,'rgba(183,140,85,.015)');grad.addColorStop(.5,'rgba(183,140,85,.105)');grad.addColorStop(1,'rgba(183,140,85,.012)')}
-   p.beginPath();p.moveTo(px+pw*ax,py+ph*ay);p.quadraticCurveTo(px+pw*((ax+bx)/2)+((ay<by)?8:-8)*scale,py+ph*((ay+by)/2),px+pw*bx,py+ph*by);
-   p.lineWidth=width*scale;p.strokeStyle=grad;p.stroke();
-  }
-  p.filter='none';p.restore();
-  // 中高频暖色纸浆颗粒：独立暖白/浅茶色噪点，绝不叠灰色噪声。
-  const nr=randFor(72831);
-  for(let i=0;i<18500;i++){
-   const x=px+nr()*pw,y=py+nr()*ph,r=(.18+nr()*.62)*scale;
-   p.fillStyle=nr()>.56?'rgba(255,248,231,.13)':'rgba(145,101,52,.075)';
-   p.beginPath();p.arc(x,y,r,0,Math.PI*2);p.fill();
-  }
-  // 1500 条短棉纤维与少量褐色杂质点。
-  for(let i=0;i<1500;i++){
-   const x=px+nr()*pw,y=py+nr()*ph,a=nr()*Math.PI*2,l=(1+nr()*3)*scale;
-   p.beginPath();p.moveTo(x,y);p.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);
-   p.lineWidth=(.35+nr()*.45)*scale;
-   p.strokeStyle=nr()>.30?'rgba(255,248,232,.22)':'rgba(126,83,42,.19)';p.stroke();
-  }
-  for(let i=0;i<420;i++){
-   const x=px+nr()*pw,y=py+nr()*ph,r=(.22+nr()*.7)*scale;
-   p.fillStyle='rgba(125,82,38,'+(.10+nr()*.12)+')';p.beginPath();p.arc(x,y,r,0,Math.PI*2);p.fill();
-  }
+  const edgeDetail=(sh,seed)=>{const r=rndOf(seed);sh.edges.forEach((e,side)=>{
+   for(let i=0;i<e.length-1;i+=2){if(r()>.7)continue;const a=e[i],b=e[i+1];p.beginPath();p.moveTo(a[0],a[1]);p.lineTo(b[0],b[1]);p.strokeStyle=side===0||side===3?rgba(fiberHi,.2+r()*.25):rgba(fiberLo,.16+r()*.2);p.lineWidth=(1+r()*2.5)*scale;p.lineCap='round';p.stroke()}
+   for(let i=0;i<e.length;i+=3){if(r()>.5)continue;const q=e[i],l=(.5+r())*1.5*scale;p.beginPath();p.moveTo(q[0],q[1]);p.lineTo(q[0]+q[2]*l+(r()-.5),q[1]+q[3]*l+(r()-.5));p.strokeStyle=r()>.5?rgba(fiberHi,.32):rgba(fiberLo,.25);p.lineWidth=(.3+r()*.6)*scale;p.stroke()}
+  })};
+  const back=shape(41831),under=shape(92741),front=shape(164053);
+  const layer=(sh,dx,dy,color,seed,angle)=>{p.save();p.translate(cx,py+ph/2);p.rotate(angle*Math.PI/180);p.translate(-cx,-py-ph/2);p.translate(dx,dy);p.shadowColor='rgba(65,38,15,.32)';p.shadowBlur=8*scale;p.shadowOffsetX=2*scale;p.shadowOffsetY=7*scale;p.fillStyle=color;p.fill(sh.path);p.restore();
+   p.save();p.translate(cx,py+ph/2);p.rotate(angle*Math.PI/180);p.translate(-cx,-py-ph/2);p.translate(dx,dy);p.fillStyle=color;p.fill(sh.path);edgeDetail(sh,seed);p.restore()};
+  layer(back,17*scale,19*scale,padB,601,1.2);layer(under,9*scale,10*scale,padA,827,-.55);layer(front,0,0,mid,1049,0);
+  p.save();p.clip(front.path);
+  const g=p.createLinearGradient(px,py,px+pw,py+ph);g.addColorStop(0,hi);g.addColorStop(.23,mid);g.addColorStop(.72,deep);g.addColorStop(1,shade);p.fillStyle=g;p.fillRect(px-20,py-20,pw+40,ph+40);
+  // 不规则多边形纸面：面片只做极低反差的暖色受光变化。
+  const rr=rndOf(88127),nodes=[];for(let y=0;y<5;y++){nodes[y]=[];for(let x=0;x<6;x++)nodes[y][x]=[px+pw*(x/5+(rr()-.5)*.04),py+ph*(y/4+(rr()-.5)*.05)]}
+  for(let y=0;y<4;y++)for(let x=0;x<5;x++){const a=nodes[y][x],b=nodes[y][x+1],c=nodes[y+1][x+1],d=nodes[y+1][x];[[a,b,c],[a,c,d]].forEach((t,i)=>{p.beginPath();p.moveTo(t[0][0],t[0][1]);p.lineTo(t[1][0],t[1][1]);p.lineTo(t[2][0],t[2][1]);p.closePath();p.fillStyle=i?'rgba(183,140,85,.025)':'rgba(255,249,232,.035)';p.fill()})}
+  // 10 条交错弧形折痕，分别形成暖白脊与浅茶褐暗谷，正文中央自动减弱。
+  const cr=rndOf(66193),lines=[];for(let i=0;i<10;i++){const left=cr()<.5,ax=px+pw*(left?.02+cr()*.28:.70+cr()*.28),ay=py+ph*(.02+cr()*.96),bx=px+pw*(left?.62+cr()*.36:.02+cr()*.34),by=py+ph*(.02+cr()*.96);lines.push([ax,ay,(ax+bx)/2+(cr()-.5)*pw*.1,(ay+by)/2+(cr()-.5)*ph*.22,bx,by])}
+  p.save();p.lineCap='round';p.filter='blur('+5.5*scale+'px)';lines.forEach(q=>{const strength=Math.abs((q[0]+q[4])/2-cx)<pw*.22?.55:1;p.beginPath();p.moveTo(q[0],q[1]);p.quadraticCurveTo(q[2],q[3],q[4],q[5]);p.lineWidth=(6+cr()*8)*scale;p.strokeStyle='rgba(255,250,236,'+(.16*strength)+')';p.stroke();p.save();p.translate(2*scale,3*scale);p.beginPath();p.moveTo(q[0],q[1]);p.quadraticCurveTo(q[2],q[3],q[4],q[5]);p.lineWidth=(8+cr()*10)*scale;p.strokeStyle='rgba(140,95,45,'+(.075*strength)+')';p.stroke();p.restore()});
+  p.filter='blur('+21*scale+'px)';const low=p.createLinearGradient(px,py,px+pw,py+ph);low.addColorStop(0,'rgba(255,249,232,.08)');low.addColorStop(1,'rgba(140,95,45,.08)');p.fillStyle=low;p.fillRect(px,py,pw,ph);p.restore();
+  // 双尺度暖色冷压颗粒、短棉纤维与天然褐色杂质。
+  const nr=rndOf(72831);for(let i=0;i<9000;i++){const x=px+nr()*pw,y=py+nr()*ph,r=(.35+nr()*1.35)*scale;p.fillStyle=nr()>.5?'rgba(255,248,231,.12)':'rgba(151,106,57,.065)';p.beginPath();p.arc(x,y,r,0,7);p.fill()}
+  p.save();p.globalCompositeOperation='soft-light';p.globalAlpha=.25;for(let i=0;i<18000;i++){const x=px+nr()*pw,y=py+nr()*ph,v=.12+nr()*.48;p.fillStyle=nr()>.5?'#FFF8E8':'#A77B48';p.fillRect(x,y,v*scale,v*scale)}p.restore();
+  for(let i=0;i<2100;i++){const x=px+nr()*pw,y=py+nr()*ph,a=nr()*6.283,l=(1+nr()*3)*scale;p.beginPath();p.moveTo(x,y);p.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);p.lineWidth=(.35+nr()*.45)*scale;p.strokeStyle=nr()>.42?'rgba(255,249,234,.25)':'rgba(126,83,42,.20)';p.stroke()}
+  for(let i=0;i<520;i++){const x=px+nr()*pw,y=py+nr()*ph,r=(.2+nr()*.65)*scale;p.fillStyle='rgba(125,82,38,'+(.1+nr()*.13)+')';p.beginPath();p.arc(x,y,r,0,7);p.fill()}
+  // 四边 10~18px 暖褐旧化晕染。
+  const edges=[[p.createLinearGradient(px,py,px,py+16*scale),[px,py,pw,16*scale]],[p.createLinearGradient(px+pw,py,px+pw-16*scale,py),[px+pw-16*scale,py,16*scale,ph]],[p.createLinearGradient(px,py+ph,px,py+ph-16*scale),[px,py+ph-16*scale,pw,16*scale]],[p.createLinearGradient(px,py,px+16*scale,py),[px,py,16*scale,ph]]];
+  edges.forEach(([eg,rect])=>{eg.addColorStop(0,'rgba(125,82,38,.15)');eg.addColorStop(1,'rgba(125,82,38,0)');p.fillStyle=eg;p.fillRect(...rect)});
   p.restore();
-  // 断面旧化：暖褐柔边，只在内侧局部显现，不画整圈白条。
-  p.save();p.clip(frontPath);p.strokeStyle='rgba(125,82,38,.18)';p.lineWidth=5*scale;p.filter='blur(2.5px)';p.stroke(frontPath);p.restore();
-  // 手撕边缘的断续暖米色纸浆断面，使用不同 seed，四边缺口彼此不对称。
-  const edgeRand=randFor(391827),edgeColors=[pulpLight,pulpDark];
-  for(let edge=0;edge<4;edge++){
-   const er=randFor(7319+edge*7919),count=105;
-   for(let i=0;i<count;i++){
-    const t=(i+er()*.8)/count,depth=(.8+er()*3.6)*scale,len=(1+er()*3.2)*scale;
-    let x,y,nx,ny;
-    if(edge===0){x=px+pw*t;y=py;nx=0;ny=1}
-    else if(edge===1){x=px+pw;y=py+ph*t;nx=-1;ny=0}
-    else if(edge===2){x=px+pw*(1-t);y=py+ph;nx=0;ny=-1}
-    else{x=px;y=py+ph*(1-t);nx=1;ny=0}
-    if(er()>.72)continue;
-    p.beginPath();p.moveTo(x,y);p.lineTo(x+nx*depth+len*.25,y+ny*depth-len*.2);p.lineTo(x+nx*(depth+len*.35),y+ny*(depth+len*.35));
-    p.strokeStyle=toRgba(edgeColors[er()>.55?0:1],.20+er()*.16);p.lineWidth=(.35+er()*.7)*scale;p.stroke();
-   }
-  }
-  // 四角古铜卷草、细线与星点。
-  const corner=(x,y,sx,sy)=>{
-   p.save();p.translate(x,y);p.scale(sx,sy);p.strokeStyle=cornerTone;p.fillStyle=cornerTone;p.globalAlpha=.56;p.lineWidth=1.05*scale;
-   p.beginPath();p.moveTo(0,25*scale);p.bezierCurveTo(0,9*scale,8*scale,3*scale,23*scale,3*scale);
-   p.moveTo(3*scale,22*scale);p.bezierCurveTo(7*scale,12*scale,13*scale,8*scale,21*scale,8*scale);
-   p.moveTo(7*scale,23*scale);p.bezierCurveTo(11*scale,17*scale,15*scale,14*scale,23*scale,14*scale);
-   p.moveTo(4*scale,4*scale);p.bezierCurveTo(13*scale,2*scale,9*scale,16*scale,3*scale,14*scale);
-   p.moveTo(15*scale,3*scale);p.bezierCurveTo(15*scale,9*scale,21*scale,10*scale,24*scale,8*scale);p.stroke();
-   p.beginPath();p.moveTo(12*scale,1*scale);p.lineTo(14*scale,4*scale);p.lineTo(12*scale,7*scale);p.lineTo(10*scale,4*scale);p.closePath();p.fill();
-   p.beginPath();p.arc(4*scale,4*scale,1.1*scale,0,Math.PI*2);p.arc(21*scale,21*scale,.9*scale,0,Math.PI*2);p.fill();
-   p.restore();
-  };
-  p.save();p.strokeStyle=cornerTone;p.globalAlpha=.48;p.lineWidth=.8*scale;
-  p.beginPath();p.moveTo(px+42*scale,py+31*scale);p.lineTo(px+pw*.22,py+31*scale);p.moveTo(px+pw*.78,py+31*scale);p.lineTo(px+pw-42*scale,py+31*scale);
-  p.moveTo(px+42*scale,py+ph-31*scale);p.lineTo(px+pw*.22,py+ph-31*scale);p.moveTo(px+pw*.78,py+ph-31*scale);p.lineTo(px+pw-42*scale,py+ph-31*scale);p.stroke();
-  p.restore();
-  corner(px+17*scale,py+17*scale,1,1);corner(px+pw-17*scale,py+17*scale,-1,1);
-  corner(px+17*scale,py+ph-17*scale,1,-1);corner(px+pw-17*scale,py+ph-17*scale,-1,-1);
-  p.save();p.fillStyle=cornerTone;p.globalAlpha=.55;
-  for(const [x,y] of [[cx,py+26*scale],[px+pw*.25,py+31*scale],[px+pw*.75,py+31*scale]]){
-   p.beginPath();p.arc(x,y,1.25*scale,0,Math.PI*2);p.fill();
-  }p.restore();
-  cache.set(cacheKey,paperCanvas);
+  edgeDetail(front,1731);
+  // 古铜卷草、连接细线和星点。
+  const corner=(x,y,sx,sy)=>{p.save();p.translate(x,y);p.scale(sx,sy);p.strokeStyle=bronze;p.fillStyle=bronze;p.globalAlpha=.61;p.lineWidth=1.25*scale;p.beginPath();p.moveTo(0,28*scale);p.bezierCurveTo(0,10*scale,9*scale,3*scale,27*scale,3*scale);p.moveTo(3*scale,24*scale);p.bezierCurveTo(7*scale,13*scale,16*scale,8*scale,25*scale,9*scale);p.moveTo(8*scale,25*scale);p.bezierCurveTo(12*scale,18*scale,18*scale,15*scale,27*scale,15*scale);p.moveTo(4*scale,4*scale);p.bezierCurveTo(15*scale,1*scale,11*scale,17*scale,3*scale,15*scale);p.moveTo(17*scale,3*scale);p.bezierCurveTo(17*scale,10*scale,23*scale,11*scale,28*scale,8*scale);p.stroke();p.beginPath();p.moveTo(13*scale,1*scale);p.lineTo(15*scale,4*scale);p.lineTo(13*scale,7*scale);p.lineTo(11*scale,4*scale);p.closePath();p.fill();p.beginPath();p.arc(4*scale,4*scale,1.1*scale,0,7);p.arc(23*scale,23*scale,.9*scale,0,7);p.fill();p.restore()};
+  p.save();p.strokeStyle=bronze;p.globalAlpha=.55;p.lineWidth=.85*scale;p.beginPath();p.moveTo(px+45*scale,py+34*scale);p.lineTo(px+pw*.22,py+34*scale);p.moveTo(px+pw*.78,py+34*scale);p.lineTo(px+pw-45*scale,py+34*scale);p.moveTo(px+45*scale,py+ph-34*scale);p.lineTo(px+pw*.22,py+ph-34*scale);p.moveTo(px+pw*.78,py+ph-34*scale);p.lineTo(px+pw-45*scale,py+ph-34*scale);p.stroke();p.restore();
+  corner(px+18*scale,py+18*scale,1,1);corner(px+pw-18*scale,py+18*scale,-1,1);corner(px+18*scale,py+ph-18*scale,1,-1);corner(px+pw-18*scale,py+ph-18*scale,-1,-1);
+  p.save();p.fillStyle=bronze;p.globalAlpha=.6;[[cx,py+28*scale],[px+pw*.25,py+34*scale],[px+pw*.75,py+34*scale]].forEach(q=>{p.beginPath();p.arc(q[0],q[1],1.35*scale,0,7);p.fill()});p.restore();
+  if(paletteOverride&&selectedColor){p.save();p.globalCompositeOperation='color';p.globalAlpha=.58;p.fillStyle=selectedColor;p.fillRect(0,0,W,H);p.restore()}
+  cache.set(key,paper);
  }
- ctx.drawImage(paperCanvas,0,0,W,H);
-
-// 四款内置火漆印章，加一款独立的自定义上传印章；图片保存在当前浏览器。
- const sealOption=waxSealOptions.find(item=>item.id===selectedWaxSeal)||waxSealOptions.find(item=>item.id==='burgundy');
- const sealSrc=getWaxSealSrc(sealOption);
- let sealImage=waxSealImageCache[sealOption.id];
- if(!sealImage){
-  sealImage=new Image();waxSealImageCache[sealOption.id]=sealImage;
-  sealImage.onload=()=>{if(typeof renderCore==='function')renderCore()};
-  sealImage.onerror=()=>showToast('火漆印章载入失败，请刷新页面重试');
-  sealImage.src=sealSrc+(sealSrc.startsWith('data:')?'':'?v=20261217');
- }
- if(sealImage.complete&&sealImage.naturalWidth>0){
-  // 锁定基础模板结构：印章宽度为纸宽的34%，中心压在纸张上沿，约一半印章位于纸外。
-  const sealW=pw*.34,sealH=sealW*(sealImage.naturalHeight/sealImage.naturalWidth);
-  ctx.save();ctx.shadowColor=rgba(mix(sealTone,paperDeep,.24),.34);ctx.shadowBlur=W*.024;ctx.shadowOffsetX=W*.005;ctx.shadowOffsetY=H*.012;
-  ctx.save();
-  // 印章与纸张接触处的轻微受压暗影。
-  ctx.fillStyle='rgba('+hexRgb(mix(sealTone,paperDeep,.30)).join(',')+',.16)';
-  ctx.shadowColor='rgba(85,55,25,.30)';ctx.shadowBlur=W*.018;ctx.shadowOffsetY=H*.006;
-  ctx.beginPath();ctx.ellipse(cx,py+sealH*.035,sealW*.52,Math.max(3,sealH*.06),0,0,Math.PI*2);ctx.fill();
-  ctx.restore();
-  ctx.drawImage(sealImage,cx-sealW/2,py-sealH/2,sealW,sealH);
-  ctx.restore();
- }
+ ctx.drawImage(paper,0,0,W,H);
+ const sealOption=waxSealOptions.find(item=>item.id===selectedWaxSeal)||waxSealOptions.find(item=>item.id==='burgundy'),sealSrc=getWaxSealSrc(sealOption);
+ let sealImage=waxSealImageCache[sealOption.id];if(!sealImage){sealImage=new Image();waxSealImageCache[sealOption.id]=sealImage;sealImage.onload=()=>{if(typeof renderCore==='function')renderCore()};sealImage.onerror=()=>showToast('火漆印章载入失败，请刷新页面重试');sealImage.src=sealSrc+(sealSrc.startsWith('data:')?'':'?v=20261217')}
+ if(sealImage.complete&&sealImage.naturalWidth>0){const sealW=pw*.355,sealH=sealW*sealImage.naturalHeight/sealImage.naturalWidth;ctx.save();ctx.shadowColor='rgba(65,38,15,.38)';ctx.shadowBlur=W*.025;ctx.shadowOffsetX=W*.004;ctx.shadowOffsetY=H*.014;ctx.beginPath();ctx.ellipse(cx,py+sealH*.045,sealW*.53,Math.max(4,sealH*.065),0,0,Math.PI*2);ctx.fillStyle='rgba(104,66,30,.19)';ctx.fill();ctx.drawImage(sealImage,cx-sealW/2,py-sealH/2,sealW,sealH);ctx.restore()}
  // 文字排版沿用现有字段与字体设置
+
  const fontMap={serif:'Georgia,"Songti SC","Noto Serif SC",serif',huiwen:'"Huiwen-mincho","汇文明朝体","Noto Serif SC",serif',dongguan:'"STDongGuanTi","上图东观体","Noto Serif SC",serif',hand:'"DymonShouXieTi","手写体","KaiTi",cursive',jinghua:'"KingHwaOldSong","京华老宋体","Noto Serif SC",serif',sans:'Arial,"Microsoft YaHei",sans-serif',mono:'monospace'};
  const fontKey=$('font').value,family=fontKey==='custom'&&customFont?'AnyeeCustom':(fontMap[fontKey]||fontMap.serif);
  const quote=$('quote').value||'在这里写下值得收藏的一句话。';
