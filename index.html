@@ -372,8 +372,9 @@ function drawWaxSealCard(ctx,W,H){
       <feFuncB type="discrete" tableValues="0 0.08 0.28 0.72 1"/>
       <feFuncA type="table" tableValues="0 0.12 0.42 0.8 1"/>
      </feComponentTransfer>
-     <feMorphology in="SourceAlpha" operator="dilate" radius="7" result="outerEdge"/>
-     <feMorphology in="SourceAlpha" operator="erode" radius="1" result="innerEdge"/>
+     <feDisplacementMap in="SourceAlpha" in2="fiberNoise" scale="28" xChannelSelector="R" yChannelSelector="G" result="roughAlpha"/>
+     <feMorphology in="roughAlpha" operator="dilate" radius="7" result="outerEdge"/>
+     <feMorphology in="roughAlpha" operator="erode" radius="1" result="innerEdge"/>
      <feComposite in="outerEdge" in2="innerEdge" operator="out" result="edgeBand"/>
      <feComposite in="fiberThreshold" in2="edgeBand" operator="in" result="edgeFibers"/>
      <feDisplacementMap in="edgeFibers" in2="fiberNoise" scale="2"/>
@@ -388,16 +389,13 @@ function drawWaxSealCard(ctx,W,H){
       <feFuncA type="table" tableValues="0 0.04 0.11 0.17"/>
      </feComponentTransfer>
     </filter>
-    <clipPath id="paperClip"><rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="${Math.min(W*.026,H*.022)}" filter="url(#torn)"/></clipPath>
    </defs>
    <rect x="${px+4.3}" y="${py+4.7}" width="${pw}" height="${ph}" rx="${Math.min(W*.026,H*.022)}" fill="#B89A72" filter="url(#torn)" opacity=".98"/>
    <rect x="${px+2.2}" y="${py+2.4}" width="${pw}" height="${ph}" rx="${Math.min(W*.026,H*.022)}" fill="#B89A72" filter="url(#middle)" opacity=".95"/>
    <rect x="${px+2.2}" y="${py+2.4}" width="${pw}" height="${ph}" rx="${Math.min(W*.026,H*.022)}" fill="none" stroke="#F7F0E2" stroke-width="2" opacity=".78" filter="url(#middle)"/>
    <rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="${Math.min(W*.026,H*.022)}" fill="#78522d" stroke="#78522d" stroke-width="28" opacity=".28" filter="url(#edgeTint)"/>
    <rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="${Math.min(W*.026,H*.022)}" fill="#EFE2C9" filter="url(#topTexture)"/>
-   <g clip-path="url(#paperClip)">
-    <rect x="${px-4}" y="${py-4}" width="${pw+8}" height="${ph+8}" fill="#EFE2C9"/>
-    <rect x="${px}" y="${py}" width="${pw}" height="${ph}" fill="#9a7047" opacity=".13" filter="url(#paperStain)" style="mix-blend-mode:multiply"/>
+   <g>
     <path d="M ${px+pw*.13} ${py+ph*.24} Q ${px+pw*.38} ${py+ph*.20} ${px+pw*.59} ${py+ph*.29} T ${px+pw*.91} ${py+ph*.34}" fill="none" stroke="#78522d" stroke-width="2" opacity=".065"/>
     <path d="M ${px+pw*.08} ${py+ph*.62} Q ${px+pw*.39} ${py+ph*.57} ${px+pw*.62} ${py+ph*.66} T ${px+pw*.94} ${py+ph*.69}" fill="none" stroke="#fffaf0" stroke-width="1.2" opacity=".075"/>
     <path d="M ${px+pw*.17} ${py+ph*.82} Q ${px+pw*.43} ${py+ph*.77} ${px+pw*.74} ${py+ph*.86}" fill="none" stroke="#78522d" stroke-width="1.5" opacity=".05"/>
