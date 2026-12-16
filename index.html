@@ -357,7 +357,7 @@ function drawWaxSealCard(ctx,W,H){
   for(let i=0;i<76;i++){const edge=Math.floor(rr()*4),t=.018+rr()*.964,depth=2+rr()*12,len=2+rr()*9,x=edge===0?px+pw*t:edge===1?px+pw-depth:edge===2?px+pw*(1-t):px+depth,y=edge===0?py+depth:edge===1?py+ph*t:edge===2?py+ph-depth:py+ph*(1-t),a=(rr()-.5)*2.2,b=(rr()-.5)*2.2,shade=rr()>.48?'#A87945':'#E8D3B0';edgeTears.push('<path d="M '+(x-len*.5).toFixed(1)+' '+(y+a).toFixed(1)+' l '+(len*.34).toFixed(1)+' '+(b-depth*.12).toFixed(1)+' l '+(len*.31).toFixed(1)+' '+(a*.45+depth*.08).toFixed(1)+' l '+(len*.22).toFixed(1)+' '+(-b*.55).toFixed(1)+'" fill="none" stroke="'+shade+'" stroke-width="'+(.65+rr()*1.65).toFixed(2)+'" stroke-linecap="round" opacity="'+(.12+rr()*.22).toFixed(2)+'"/>')}
   const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'">'+
   '<defs>'+
-  '<linearGradient id="paperCream" x1="0" y1="0" x2=".82" y2="1"><stop offset="0" stop-color="#FFF9EC"/><stop offset=".42" stop-color="#F8ECD6"/><stop offset="1" stop-color="#EED9B7"/></linearGradient>'+
+  '<linearGradient id="paperCream" x1="0" y1="0" x2=".82" y2="1"><stop offset="0" stop-color="#FBF0DC"/><stop offset=".42" stop-color="#F4E5C9"/><stop offset="1" stop-color="#E6CEA6"/></linearGradient>'+
   '<linearGradient id="pulpGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4E7D0"/><stop offset=".52" stop-color="#E8D3B0"/><stop offset="1" stop-color="#EAD8BA"/></linearGradient>'+
   '<filter id="tearTop" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".016 .019" numOctaves="4" seed="48127" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="19" xChannelSelector="R" yChannelSelector="G" result="moved"/><feComposite in="moved" in2="SourceGraphic" operator="in"/></filter>'+
   '<filter id="tearMid" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".014 .018" numOctaves="4" seed="71309" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="17" xChannelSelector="R" yChannelSelector="G" result="moved"/><feComposite in="moved" in2="SourceGraphic" operator="in"/></filter>'+
@@ -405,7 +405,7 @@ function drawWaxSealCard(ctx,W,H){
   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.restore();
   if(paletteOverride){ctx.save();ctx.clip(paperClipPath);ctx.globalCompositeOperation='color';ctx.globalAlpha=.78;ctx.fillStyle=selectedColor;ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=.26;ctx.fillRect(0,0,W,H);ctx.restore()}
  }else{
-  ctx.save();ctx.clip(paperClipPath);const g=ctx.createLinearGradient(px,py,px+pw,py+ph);g.addColorStop(0,'#FFF9EC');g.addColorStop(.5,'#F8ECD6');g.addColorStop(1,'#EED9B7');ctx.fillStyle=g;ctx.fill(paperClipPath);ctx.restore();
+  ctx.save();ctx.clip(paperClipPath);const g=ctx.createLinearGradient(px,py,px+pw,py+ph);g.addColorStop(0,'#FBF0DC');g.addColorStop(.5,'#F4E5C9');g.addColorStop(1,'#E6CEA6');ctx.fillStyle=g;ctx.fill(paperClipPath);ctx.restore();
  }
  // 四款内置火漆印章，加一款独立的自定义上传印章；图片保存在当前浏览器。
  const sealOption=waxSealOptions.find(item=>item.id===selectedWaxSeal)||waxSealOptions.find(item=>item.id==='burgundy');
