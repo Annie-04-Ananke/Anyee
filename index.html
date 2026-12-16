@@ -315,13 +315,13 @@ function drawWaxSealCard(ctx,W,H){
  }
  // 细密纸浆颗粒：大小、明暗、密度自然变化
  // 纸浆微颗粒：提高颗粒实际像素尺寸与明暗层次，缩小预览时仍能看见自然纸感。
- for(let i=0;i<14500;i++){
+ for(let i=0;i<18000;i++){
   const x=px+rnd()*pw,y=py+rnd()*ph,r=.38+rnd()*1.05,tone=rnd();
   ctx.fillStyle=tone>.61?'rgba(255,255,255,'+(.12+rnd()*.20)+')':tone>.17?'rgba(111,84,59,'+(.035+rnd()*.075)+')':'rgba(188,153,111,.095)';
   ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
  }
  // 长短不一的棉麻纸浆纤维：粗细、弯曲与深浅随机，避免规则网点感。
- for(let i=0;i<1150;i++){
+ for(let i=0;i<1550;i++){
   const x=px+rnd()*pw,y=py+rnd()*ph,len=4+rnd()*34,drift=(rnd()-.5)*5.5;
   ctx.beginPath();ctx.moveTo(x,y);ctx.bezierCurveTo(x+len*.22,y+drift,x+len*.72,y-drift*.62,x+len,y+drift*.3);
   ctx.lineWidth=.48+rnd()*.92;
@@ -329,7 +329,7 @@ function drawWaxSealCard(ctx,W,H){
   ctx.stroke();
  }
  // 交错的细纤维与浅压痕，形成纸浆交织、微微起伏的触感。
- for(let i=0;i<360;i++){
+ for(let i=0;i<500;i++){
   const x=px+rnd()*pw,y=py+rnd()*ph,len=7+rnd()*22,slant=(rnd()-.5)*5;
   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+len,y+slant);
   ctx.lineWidth=.55+rnd()*.55;
@@ -344,8 +344,13 @@ function drawWaxSealCard(ctx,W,H){
  const waxOval=(rx,ry,fill,stroke,lineWidth=1)=>{
   ellipsePath(cx,cy,rx,ry);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lineWidth;ctx.stroke()}
  };
- // 蜡封立体主体：深酒红边缘、中央柔亮高光、厚实外缘
- ctx.save();ctx.shadowColor='rgba(30,0,3,.48)';ctx.shadowBlur=W*.022;ctx.shadowOffsetY=H*.006;
+ // 蜡封立体主体：先绘制向下偏移的深色蜡体底沿，制造可见厚度。
+ ctx.save();ctx.shadowColor='rgba(20,0,3,.58)';ctx.shadowBlur=W*.025;ctx.shadowOffsetY=H*.009;
+ const underWax=ctx.createRadialGradient(cx-W*.04,cy-H*.035,2,cx+W*.008,cy+H*.008,W*.15);
+ underWax.addColorStop(0,'#8f1820');underWax.addColorStop(.55,'#5c050d');underWax.addColorStop(1,'#260105');
+ waxOval(W*.127,H*.069,underWax,'#240105',W*.0032);ctx.restore();
+ // 主体蜡层：深酒红边缘、中央柔亮高光与多层压印倒角。
+ ctx.save();ctx.shadowColor='rgba(30,0,3,.56)';ctx.shadowBlur=W*.024;ctx.shadowOffsetY=H*.007;
  const wax=ctx.createRadialGradient(cx-W*.045,cy-H*.038,2,cx+W*.008,cy+H*.004,W*.145);
  wax.addColorStop(0,'#c34b4d');wax.addColorStop(.22,'#a92730');wax.addColorStop(.53,'#86101a');wax.addColorStop(.78,'#650710');wax.addColorStop(1,'#350207');
  waxOval(W*.125,H*.066,wax,'#390308',W*.004);ctx.restore();
@@ -401,14 +406,22 @@ function drawWaxSealCard(ctx,W,H){
   ctx.beginPath();ctx.moveTo(-W*.0025,0);ctx.quadraticCurveTo(0,-H*.0008,W*.0025,0);ctx.strokeStyle='rgba(255,174,157,.82)';ctx.lineWidth=W*.00055;ctx.stroke();
   ctx.restore();
  }
- // 细密绳纹环：双向交错曲线配合阴刻暗线与凸缘高光，增强模具压纹层次。
- for(let i=0;i<72;i++){
-  const a=i*Math.PI*2/72,rx=W*.073,ry=H*.033;
-  const x=cx+Math.cos(a)*rx,y=cy+Math.sin(a)*ry;
-  ctx.beginPath();ctx.arc(x,y,W*.0027,a-Math.PI*.68,a+Math.PI*.68);
-  ctx.strokeStyle='rgba(39,0,5,.78)';ctx.lineWidth=W*.0018;ctx.stroke();
-  ctx.beginPath();ctx.arc(x-W*.00045,y-H*.00055,W*.0022,a-Math.PI*.62,a+Math.PI*.58);
-  ctx.strokeStyle='rgba(255,163,151,.82)';ctx.lineWidth=W*.0008;ctx.stroke();
+ // 双层绳纹：内外两道绳环错位排列，暗部与窄高光形成扭绳起伏。
+ for(const band of [{rx:W*.078,ry:H*.035,phase:0},{rx:W*.068,ry:H*.030,phase:Math.PI/72}]){
+  for(let i=0;i<144;i++){
+   const a=i*Math.PI*2/144+band.phase,x=cx+Math.cos(a)*band.rx,y=cy+Math.sin(a)*band.ry;
+   const strand=W*.00215;
+   ctx.beginPath();ctx.ellipse(x,y,strand*1.42,strand*.88,a+Math.PI/2,0,Math.PI*2);
+   ctx.fillStyle='rgba(35,0,5,.76)';ctx.fill();
+   ctx.beginPath();ctx.ellipse(x-W*.00035,y-H*.00038,strand*.83,strand*.48,a+Math.PI/2,0,Math.PI*2);
+   ctx.fillStyle='rgba(255,166,154,.84)';ctx.fill();
+  }
+ }
+ // 第二道细珠边：与主珠边错位，增加压模的层叠细节。
+ for(let i=0;i<96;i++){
+  const a=i*Math.PI*2/96+Math.PI/96,x=cx+Math.cos(a)*W*.099,y=cy+Math.sin(a)*H*.047;
+  ctx.beginPath();ctx.arc(x,y,W*.00135,0,Math.PI*2);ctx.fillStyle='rgba(39,0,5,.78)';ctx.fill();
+  ctx.beginPath();ctx.arc(x-W*.00032,y-H*.00038,W*.00062,0,Math.PI*2);ctx.fillStyle='rgba(255,179,164,.88)';ctx.fill();
  }
  // Ani 花体：优先使用系统可用的铜版/手写花体字体，并叠加压痕、凸面渐变与细高光。
  ctx.textAlign='center';ctx.textBaseline='middle';
