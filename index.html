@@ -469,7 +469,7 @@ function drawWaxSealCard(ctx,W,H){
   let nx=side===0?ty:side===1?ty:side===2?-ty:-ty;
   let ny=side===0?-tx:side===1?tx:side===2?tx:-tx;
   if(side===1){nx=ty;ny=-tx}
-  if(side===3){nx=-ty;ny=tx}
+  if(side===3){nx=ty;ny=-tx}
   const flip=rnd()>.86?-1:1,normal=W*(.0012+rnd()*.0058),tangent=(rnd()-.5)*W*.0048;
   const reach=normal*(flip<0?.42:1);
   const ex=x+nx*reach+tx*tangent,ey=y+ny*reach+ty*tangent;
@@ -496,7 +496,7 @@ function drawWaxSealCard(ctx,W,H){
   let tx=b[0]-a[0],ty=b[1]-a[1],tl=Math.hypot(tx,ty)||1;tx/=tl;ty/=tl;
   let nx=side===0?ty:side===1?ty:side===2?-ty:-ty;
   let ny=side===0?-tx:side===1?tx:side===2?tx:-tx;
-  if(side===1){nx=ty;ny=-tx}if(side===3){nx=-ty;ny=tx}
+  if(side===1){nx=ty;ny=-tx}if(side===3){nx=ty;ny=-tx}
   const len=W*(.001+rnd()*.0028),off=(rnd()-.5)*W*.0018;
   ctx.beginPath();ctx.moveTo(x+tx*off,y+ty*off);
   ctx.quadraticCurveTo(x+nx*len*.55+tx*off,y+ny*len*.55+ty*off,x+nx*len+tx*off*1.5,y+ny*len+ty*off*1.5);
