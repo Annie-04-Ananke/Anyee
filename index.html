@@ -341,11 +341,13 @@ function drawWaxSealCard(ctx,W,H){
  const toHex=c=>'#'+c.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
  const mix=(a,b,t)=>{const x=hexRgb(a),y=hexRgb(b);return toHex(x.map((v,i)=>v*(1-t)+y[i]*t))};
  const rgba=(h,alpha)=>{const c=hexRgb(h);return 'rgba('+c[0]+','+c[1]+','+c[2]+','+alpha+')'};
- const paperTone=paletteOverride?selectedColor:'#F4E5C9';
+ const themeTint=paletteOverride?selectedColor:null;
+ const tintPaper=base=>themeTint?mix(base,themeTint,.14):base;
+ const paperHi=tintPaper('#FFF8EA'),paperTone=tintPaper('#F6E8CE'),paperDeep=tintPaper('#EBD7B2');
  const sealTone=({olive:'#66764D',sapphire:'#41658D',lavender:'#8976A8',burgundy:'#78384A',custom:'#82766F'})[selectedWaxSeal]||'#78384A';
- const paperLight=mix(paperTone,'#FFFFFF',.72),paperMid=mix(paperTone,'#FFFFFF',.34),paperDeep=mix(paperTone,'#5C4C50',.25);
- const pulpTone=mix(paperTone,'#FFFFFF',.62),pulpDeep=mix(paperTone,'#5C4C50',.22);
- const neutralShadow=mix(mix(paperDeep,sealTone,.18),'#56545A',.24),cornerTone=mix(paperDeep,sealTone,.12);
+ const paperLight=paperHi,paperMid=paperTone;
+ const pulpTone=tintPaper('#F8EEDC'),pulpDeep=tintPaper('#B99568');
+ const neutralShadow=mix(mix(paperDeep,sealTone,.12),'#765638',.18),cornerTone=mix(tintPaper('#806849'),sealTone,.10);
  const cacheKey=W+'x'+H+'-'+paperTone+'-'+selectedWaxSeal;
  const clipCache=drawWaxSealCard.__clipCache||(drawWaxSealCard.__clipCache=new Map());
  let paperImage=cache.get(cacheKey),paperClipPath=clipCache.get(cacheKey)||null;
@@ -354,20 +356,20 @@ function drawWaxSealCard(ctx,W,H){
   function roughPaperPath(seed,inset){
    const rnd=randFor(seed),x=px+inset,y=py+inset,w=pw-inset*2,h=ph-inset*2,pts=[];
    const sides=[{len:w,point:t=>[x+w*t,y],normal:[0,-1]},{len:h,point:t=>[x+w,y+h*t],normal:[1,0]},{len:w,point:t=>[x+w*(1-t),y+h],normal:[0,1]},{len:h,point:t=>[x,y+h*(1-t)],normal:[-1,0]}];
-   const notches=Array.from({length:4},(_,side)=>Array.from({length:3+Math.floor(rnd()*3)},()=>({side,at:.07+rnd()*.86,half:.009+rnd()*.018,depth:5+rnd()*10}))).flat();
+   const notches=Array.from({length:4},(_,side)=>Array.from({length:3+Math.floor(rnd()*3)},()=>({side,at:.07+rnd()*.86,half:.009+rnd()*.018,depth:6+rnd()*12}))).flat();
    sides.forEach((side,si)=>{let travelled=0;while(travelled<side.len){const t=Math.min(.999,travelled/side.len),base=side.point(t);let d=(rnd()-.5)*9;const roll=rnd();if(roll>.91)d-=3+rnd()*5;if(roll<.075)d+=3+rnd()*7;notches.forEach(n=>{if(n.side===si){const strength=Math.max(0,1-Math.abs(t-n.at)/n.half);d-=strength*n.depth;}});if(rnd()>.965)d+=5+rnd()*7;pts.push([base[0]+side.normal[0]*d,base[1]+side.normal[1]*d]);travelled+=13+rnd()*17;}});
    return 'M '+pts.map(p=>p[0].toFixed(2)+' '+p[1].toFixed(2)).join(' L ')+' Z';
   }
   const topPath=roughPaperPath(38171,0),midPath=roughPaperPath(92741,1.2),basePath=roughPaperPath(164053,2.8),rearPath=roughPaperPath(284719,4.1);
   paperClipPath=new Path2D(topPath);clipCache.set(cacheKey,paperClipPath);
-  const corner=(x,y,sx,sy)=>'<g transform="translate('+x+' '+y+') scale('+sx+' '+sy+')" fill="none" stroke="'+cornerTone+'" stroke-width=".92" opacity=".40"><path d="M0 22 C0 9 7 3 20 3 M3 20 C6 12 11 8 19 8 M7 21 C10 16 14 14 20 14 M3 4 C8 4 9 7 9 11 C9 14 6 15 4 13 M15 3 C15 8 19 9 22 8"/><path d="M11 2 l1.5 -1.5 l1.5 1.5 l-1.5 1.5 Z" fill="'+cornerTone+'"/><circle cx="4" cy="4" r=".9" fill="'+cornerTone+'"/><circle cx="20" cy="20" r=".8" fill="'+cornerTone+'"/></g>';
+  const corner=(x,y,sx,sy)=>'<g transform="translate('+x+' '+y+') scale('+sx+' '+sy+')" fill="none" stroke="'+cornerTone+'" stroke-width=".92" opacity=".52"><path d="M0 22 C0 9 7 3 20 3 M3 20 C6 12 11 8 19 8 M7 21 C10 16 14 14 20 14 M3 4 C8 4 9 7 9 11 C9 14 6 15 4 13 M15 3 C15 8 19 9 22 8"/><path d="M11 2 l1.5 -1.5 l1.5 1.5 l-1.5 1.5 Z" fill="'+cornerTone+'"/><circle cx="4" cy="4" r=".9" fill="'+cornerTone+'"/><circle cx="20" cy="20" r=".8" fill="'+cornerTone+'"/></g>';
   const rr=randFor(8200),fibers=[],specks=[],edgeTears=[];
   for(let i=0;i<1100;i++){const x=px+rr()*pw,y=py+rr()*ph,ang=rr()*6.283,len=1+rr()*4;fibers.push('<path d="M '+x.toFixed(1)+' '+y.toFixed(1)+' l '+(Math.cos(ang)*len).toFixed(1)+' '+(Math.sin(ang)*len).toFixed(1)+'" stroke="'+(i%3?pulpDeep:pulpTone)+'" stroke-width="'+(.35+rr()*.6).toFixed(2)+'"/>')}
   for(let i=0;i<260;i++){const x=px+rr()*pw,y=py+rr()*ph,r=.25+rr()*.85;specks.push('<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r.toFixed(2)+'" fill="'+(rr()>.45?pulpDeep:pulpTone)+'" opacity="'+(.09+rr()*.09).toFixed(2)+'"/>')}
   for(let i=0;i<76;i++){const edge=Math.floor(rr()*4),t=.018+rr()*.964,depth=2+rr()*12,len=2+rr()*9,x=edge===0?px+pw*t:edge===1?px+pw-depth:edge===2?px+pw*(1-t):px+depth,y=edge===0?py+depth:edge===1?py+ph*t:edge===2?py+ph-depth:py+ph*(1-t),a=(rr()-.5)*2.2,b=(rr()-.5)*2.2,shade=rr()>.48?pulpDeep:pulpTone;edgeTears.push('<path d="M '+(x-len*.5).toFixed(1)+' '+(y+a).toFixed(1)+' l '+(len*.34).toFixed(1)+' '+(b-depth*.12).toFixed(1)+' l '+(len*.31).toFixed(1)+' '+(a*.45+depth*.08).toFixed(1)+' l '+(len*.22).toFixed(1)+' '+(-b*.55).toFixed(1)+'" fill="none" stroke="'+shade+'" stroke-width="'+(.65+rr()*1.65).toFixed(2)+'" stroke-linecap="round" opacity="'+(.12+rr()*.22).toFixed(2)+'"/>')}
   const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'">'+
   '<defs>'+
-  '<linearGradient id="paperCream" x1="0" y1="0" x2=".82" y2="1"><stop offset="0" stop-color="'+mix(paperTone,"#FFFFFF",.58)+'"/><stop offset=".42" stop-color="'+paperTone+'"/><stop offset="1" stop-color="'+mix(paperTone,"#5C4C50",.12)+'"/></linearGradient>'+
+  '<linearGradient id="paperCream" x1="0" y1="0" x2=".82" y2="1"><stop offset="0" stop-color="'+paperHi+'"/><stop offset=".42" stop-color="'+paperTone+'"/><stop offset="1" stop-color="'+paperDeep+'"/></linearGradient>'+
   '<linearGradient id="pulpGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+pulpTone+'"/><stop offset=".52" stop-color="'+paperTone+'"/><stop offset="1" stop-color="'+pulpTone+'"/></linearGradient>'+
   '<filter id="tearTop" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".016 .019" numOctaves="4" seed="48127" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="19" xChannelSelector="R" yChannelSelector="G" result="moved"/><feComposite in="moved" in2="SourceGraphic" operator="in"/></filter>'+
   '<filter id="tearMid" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".014 .018" numOctaves="4" seed="71309" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="17" xChannelSelector="R" yChannelSelector="G" result="moved"/><feComposite in="moved" in2="SourceGraphic" operator="in"/></filter>'+
@@ -379,9 +381,9 @@ function drawWaxSealCard(ctx,W,H){
   '<filter id="creaseSoft" x="-20%" y="-30%" width="140%" height="160%"><feGaussianBlur stdDeviation="5.5"/></filter>'+
   '<filter id="wrinkleBlur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="11"/></filter>'+
   '<clipPath id="paperClip"><path d="'+topPath+'"/></clipPath></defs>'+
-  '<g filter="url(#warmShadow)" transform="translate(16 16) rotate(1.35 '+(px+pw/2)+' '+(py+ph/2)+')"><path d="'+rearPath+'" fill="'+mix(paperTone,"#5C4C50",.16)+'" filter="url(#tearBase)"/></g>'+
-  '<g filter="url(#warmShadow)" transform="translate(11 11) rotate(-.9 '+(px+pw/2)+' '+(py+ph/2)+')"><path d="'+basePath+'" fill="'+pulpTone+'" filter="url(#tearBase)"/></g>'+
-  '<g filter="url(#warmShadow)" transform="translate(7 7) rotate(.55 '+(px+pw/2)+' '+(py+ph/2)+')"><path d="'+midPath+'" fill="'+mix(paperTone,"#FFFFFF",.20)+'" filter="url(#tearMid)"/></g>'+
+  '<g filter="url(#warmShadow)" transform="translate(10 10) rotate(1.0 '+(px+pw/2)+' '+(py+ph/2)+')"><path d="'+rearPath+'" fill="'+paperDeep+'" filter="url(#tearBase)"/></g>'+
+  '<g filter="url(#warmShadow)" transform="translate(6 6) rotate(-.55 '+(px+pw/2)+' '+(py+ph/2)+')"><path d="'+basePath+'" fill="'+pulpTone+'" filter="url(#tearBase)"/></g>'+
+  
   '<path d="'+topPath+'" fill="url(#paperCream)" filter="url(#tearTop)"/>'+
   '<path d="'+topPath+'" fill="none" stroke="'+pulpTone+'" stroke-width="4.8" stroke-dasharray="1 3 2 9 1 5 3 12" stroke-linecap="round" opacity=".64" filter="url(#pulpEdge)"/>'+
   '<path d="'+topPath+'" fill="none" stroke="'+pulpDeep+'" stroke-width="7.5" stroke-dasharray="2 31 1 47 4 38" stroke-linecap="round" opacity=".20" filter="url(#creaseSoft)"/>'+
@@ -445,7 +447,7 @@ function drawWaxSealCard(ctx,W,H){
   ctx.restore();
   
  }else{
-  ctx.save();ctx.clip(paperClipPath);const g=ctx.createLinearGradient(px,py,px+pw,py+ph);g.addColorStop(0,mix(paperTone,'#FFFFFF',.58));g.addColorStop(.5,paperTone);g.addColorStop(1,mix(paperTone,'#5C4C50',.12));ctx.fillStyle=g;ctx.fill(paperClipPath);ctx.restore();
+  ctx.save();ctx.clip(paperClipPath);const g=ctx.createLinearGradient(px,py,px+pw,py+ph);g.addColorStop(0,paperHi);g.addColorStop(.5,paperTone);g.addColorStop(1,paperDeep);ctx.fillStyle=g;ctx.fill(paperClipPath);ctx.restore();
  }
  // 四款内置火漆印章，加一款独立的自定义上传印章；图片保存在当前浏览器。
  const sealOption=waxSealOptions.find(item=>item.id===selectedWaxSeal)||waxSealOptions.find(item=>item.id==='burgundy');
@@ -458,8 +460,9 @@ function drawWaxSealCard(ctx,W,H){
   sealImage.src=sealSrc+(sealSrc.startsWith('data:')?'':'?v=20261217');
  }
  if(sealImage.complete&&sealImage.naturalWidth>0){
-  const sealW=W*.32,sealH=sealW*(sealImage.naturalHeight/sealImage.naturalWidth);
-  ctx.save();ctx.shadowColor=rgba(mix(sealTone,paperDeep,.34),.30);ctx.shadowBlur=W*.022;ctx.shadowOffsetX=W*.004;ctx.shadowOffsetY=H*.010;
+  // 锁定基础模板结构：印章宽度为纸宽的34%，中心压在纸张上沿，约一半印章位于纸外。
+  const sealW=W*.34,sealH=sealW*(sealImage.naturalHeight/sealImage.naturalWidth);
+  ctx.save();ctx.shadowColor=rgba(mix(sealTone,paperDeep,.24),.34);ctx.shadowBlur=W*.024;ctx.shadowOffsetX=W*.005;ctx.shadowOffsetY=H*.012;
   ctx.drawImage(sealImage,cx-sealW/2,py-sealH/2,sealW,sealH);
   ctx.restore();
  }
