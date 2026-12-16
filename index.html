@@ -365,19 +365,22 @@ function drawWaxSealCard(ctx,W,H){
   const edgeDetail=(sh,seed)=>{const r=rndOf(seed);sh.edges.forEach((e,side)=>{
    for(let i=0;i<e.length-1;i+=2){if(r()>.7)continue;const a=e[i],b=e[i+1];p.beginPath();p.moveTo(a[0],a[1]);p.lineTo(b[0],b[1]);p.strokeStyle=side===0||side===3?rgba(fiberHi,.2+r()*.25):rgba(fiberLo,.16+r()*.2);p.lineWidth=(1+r()*2.5)*scale;p.lineCap='round';p.stroke()}
    for(let i=0;i<e.length;i+=3){if(r()>.5)continue;const q=e[i],l=(.5+r())*1.5*scale;p.beginPath();p.moveTo(q[0],q[1]);p.lineTo(q[0]+q[2]*l+(r()-.5),q[1]+q[3]*l+(r()-.5));p.strokeStyle=r()>.5?rgba(fiberHi,.32):rgba(fiberLo,.25);p.lineWidth=(.3+r()*.6)*scale;p.stroke()}
-  })};
+  });
+   // 撕口外沿蓬松短纤维：断续、短小、顺着纸浆撕裂方向外翘。
+   for(let side=0;side<sh.edges.length;side++){const e=sh.edges[side],total=e.length;for(let i=0;i<total;i++){if(r()>.56)continue;const q=e[i],len=(.5+r()*1.5)*scale,along=(r()-.5)*2.2*scale,normal=(.35+r()*1.65)*scale;p.beginPath();p.moveTo(q[0],q[1]);p.quadraticCurveTo(q[0]+q[2]*normal*.45+along*.35,q[1]+q[3]*normal*.45-along*.25,q[0]+q[2]*normal+along,q[1]+q[3]*normal-along*.35);p.strokeStyle=r()>.48?rgba(fiberHi,.24+r()*.34):rgba(fiberLo,.18+r()*.25);p.lineWidth=(.35+r()*.55)*scale;p.lineCap='round';p.stroke()}}
+  };
   const back=shape(41831),under=shape(92741),front=shape(164053);
   const layer=(sh,dx,dy,color,seed,angle)=>{p.save();p.translate(cx,py+ph/2);p.rotate(angle*Math.PI/180);p.translate(-cx,-py-ph/2);p.translate(dx,dy);p.shadowColor='rgba(65,38,15,.32)';p.shadowBlur=8*scale;p.shadowOffsetX=2*scale;p.shadowOffsetY=7*scale;p.fillStyle=color;p.fill(sh.path);p.restore();
    p.save();p.translate(cx,py+ph/2);p.rotate(angle*Math.PI/180);p.translate(-cx,-py-ph/2);p.translate(dx,dy);p.fillStyle=color;p.fill(sh.path);edgeDetail(sh,seed);p.restore()};
-  layer(back,17*scale,19*scale,padB,601,1.2);layer(under,9*scale,10*scale,padA,827,-.55);layer(front,0,0,mid,1049,0);
+  layer(back,16*scale,17*scale,padB,601,.9);layer(under,10*scale,11*scale,padA,827,-.42);layer(front,0,0,mid,1049,0);
   p.save();p.clip(front.path);
   const g=p.createLinearGradient(px,py,px+pw,py+ph);g.addColorStop(0,hi);g.addColorStop(.23,mid);g.addColorStop(.72,deep);g.addColorStop(1,shade);p.fillStyle=g;p.fillRect(px-20,py-20,pw+40,ph+40);
   // 不规则多边形纸面：面片只做极低反差的暖色受光变化。
   const rr=rndOf(88127),nodes=[];for(let y=0;y<5;y++){nodes[y]=[];for(let x=0;x<6;x++)nodes[y][x]=[px+pw*(x/5+(rr()-.5)*.04),py+ph*(y/4+(rr()-.5)*.05)]}
   for(let y=0;y<4;y++)for(let x=0;x<5;x++){const a=nodes[y][x],b=nodes[y][x+1],c=nodes[y+1][x+1],d=nodes[y+1][x];[[a,b,c],[a,c,d]].forEach((t,i)=>{p.beginPath();p.moveTo(t[0][0],t[0][1]);p.lineTo(t[1][0],t[1][1]);p.lineTo(t[2][0],t[2][1]);p.closePath();p.fillStyle=i?'rgba(183,140,85,.025)':'rgba(255,249,232,.035)';p.fill()})}
-  // 10 条交错弧形折痕，分别形成暖白脊与浅茶褐暗谷，正文中央自动减弱。
-  const cr=rndOf(66193),lines=[];for(let i=0;i<10;i++){const left=cr()<.5,ax=px+pw*(left?.02+cr()*.28:.70+cr()*.28),ay=py+ph*(.02+cr()*.96),bx=px+pw*(left?.62+cr()*.36:.02+cr()*.34),by=py+ph*(.02+cr()*.96);lines.push([ax,ay,(ax+bx)/2+(cr()-.5)*pw*.1,(ay+by)/2+(cr()-.5)*ph*.22,bx,by])}
-  p.save();p.lineCap='round';p.filter='blur('+5.5*scale+'px)';lines.forEach(q=>{const strength=Math.abs((q[0]+q[4])/2-cx)<pw*.22?.55:1;p.beginPath();p.moveTo(q[0],q[1]);p.quadraticCurveTo(q[2],q[3],q[4],q[5]);p.lineWidth=(6+cr()*8)*scale;p.strokeStyle='rgba(255,250,236,'+(.16*strength)+')';p.stroke();p.save();p.translate(2*scale,3*scale);p.beginPath();p.moveTo(q[0],q[1]);p.quadraticCurveTo(q[2],q[3],q[4],q[5]);p.lineWidth=(8+cr()*10)*scale;p.strokeStyle='rgba(140,95,45,'+(.075*strength)+')';p.stroke();p.restore()});
+  // 8 条宽幅揉皱折痕面：先铺柔和背光谷，再叠暖白隆起脊，中心文字区减弱。
+  const cr=rndOf(66193),lines=[];for(let i=0;i<8;i++){const ax=px+pw*(.02+cr()*.96),ay=py+ph*(.02+cr()*.96),bx=px+pw*(.02+cr()*.96),by=py+ph*(.02+cr()*.96);lines.push([ax,ay,(ax+bx)/2+(cr()-.5)*pw*.16,(ay+by)/2+(cr()-.5)*ph*.18,bx,by])}
+  p.save();p.lineCap='round';lines.forEach(q=>{const strength=Math.abs((q[0]+q[4])/2-cx)<pw*.24?.58:1;const width=(12+cr()*16)*scale,blur=(8+cr()*6)*scale;p.filter='blur('+blur+'px)';p.beginPath();p.moveTo(q[0],q[1]);p.quadraticCurveTo(q[2],q[3],q[4],q[5]);p.lineWidth=width*1.45;p.strokeStyle='rgba(135,90,42,'+(.105*strength)+')';p.stroke();p.save();p.translate(-1.2*scale,-1.8*scale);p.beginPath();p.moveTo(q[0],q[1]);p.quadraticCurveTo(q[2],q[3],q[4],q[5]);p.lineWidth=width;p.strokeStyle='rgba(255,249,235,'+(.34*strength)+')';p.stroke();p.restore()});p.filter='none';
   p.filter='blur('+21*scale+'px)';const low=p.createLinearGradient(px,py,px+pw,py+ph);low.addColorStop(0,'rgba(255,249,232,.08)');low.addColorStop(1,'rgba(140,95,45,.08)');p.fillStyle=low;p.fillRect(px,py,pw,ph);p.restore();
   // 双尺度暖色冷压颗粒、短棉纤维与天然褐色杂质。
   const nr=rndOf(72831);for(let i=0;i<9000;i++){const x=px+nr()*pw,y=py+nr()*ph,r=(.35+nr()*1.35)*scale;p.fillStyle=nr()>.5?'rgba(255,248,231,.12)':'rgba(151,106,57,.065)';p.beginPath();p.arc(x,y,r,0,7);p.fill()}
@@ -394,13 +397,19 @@ function drawWaxSealCard(ctx,W,H){
   p.save();p.strokeStyle=bronze;p.globalAlpha=.55;p.lineWidth=.85*scale;p.beginPath();p.moveTo(px+45*scale,py+34*scale);p.lineTo(px+pw*.22,py+34*scale);p.moveTo(px+pw*.78,py+34*scale);p.lineTo(px+pw-45*scale,py+34*scale);p.moveTo(px+45*scale,py+ph-34*scale);p.lineTo(px+pw*.22,py+ph-34*scale);p.moveTo(px+pw*.78,py+ph-34*scale);p.lineTo(px+pw-45*scale,py+ph-34*scale);p.stroke();p.restore();
   corner(px+18*scale,py+18*scale,1,1);corner(px+pw-18*scale,py+18*scale,-1,1);corner(px+18*scale,py+ph-18*scale,1,-1);corner(px+pw-18*scale,py+ph-18*scale,-1,-1);
   p.save();p.fillStyle=bronze;p.globalAlpha=.6;[[cx,py+28*scale],[px+pw*.25,py+34*scale],[px+pw*.75,py+34*scale]].forEach(q=>{p.beginPath();p.arc(q[0],q[1],1.35*scale,0,7);p.fill()});p.restore();
-  if(paletteOverride&&selectedColor){p.save();p.globalCompositeOperation='source-atop';p.globalAlpha=.24;p.fillStyle=selectedColor;p.fillRect(0,0,W,H);p.restore()}
+  if(paletteOverride&&selectedColor){
+   // 只替换纸张像素的色相，保留每个像素原有明度、纹理、阴影和透明度。
+   const image=p.getImageData(0,0,W,H),data=image.data,hex=String(selectedColor).replace('#',''),target=parseInt(hex.length===3?hex.split('').map(v=>v+v).join(''):hex,16),tr=((target>>16)&255)/255,tg=((target>>8)&255)/255,tb=(target&255)/255;
+   const toHsl=(r,g,b)=>{const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn,l=(mx+mn)/2;let h=0,ss=0;if(d){ss=d/(1-Math.abs(2*l-1));switch(mx){case r:h=((g-b)/d)%6;break;case g:h=(b-r)/d+2;break;default:h=(r-g)/d+4}h*=60;if(h<0)h+=360}return[h,ss,l]};
+   const toRgb=(h,ss,l)=>{const c=(1-Math.abs(2*l-1))*ss,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2;let a=0,b=0,d=0;if(h<60){a=c;b=x}else if(h<120){a=x;b=c}else if(h<180){b=c;d=x}else if(h<240){b=x;d=c}else if(h<300){a=x;d=c}else{a=c;d=x}return[(a+m)*255,(b+m)*255,(d+m)*255]};
+   const hue=toHsl(tr,tg,tb)[0];for(let i=0;i<data.length;i+=4){if(data[i+3]===0)continue;const hsl=toHsl(data[i]/255,data[i+1]/255,data[i+2]/255),sat=Math.min(.48,Math.max(hsl[1],toHsl(tr,tg,tb)[1]*.48)),rgbv=toRgb(hue,sat,hsl[2]);data[i]=rgbv[0];data[i+1]=rgbv[1];data[i+2]=rgbv[2]}p.putImageData(image,0,0);
+  }
   cache.set(key,paper);
  }
  ctx.drawImage(paper,0,0,W,H);
  const sealOption=waxSealOptions.find(item=>item.id===selectedWaxSeal)||waxSealOptions.find(item=>item.id==='burgundy'),sealSrc=getWaxSealSrc(sealOption);
  let sealImage=waxSealImageCache[sealOption.id];if(!sealImage){sealImage=new Image();waxSealImageCache[sealOption.id]=sealImage;sealImage.onload=()=>{if(typeof renderCore==='function')renderCore()};sealImage.onerror=()=>showToast('火漆印章载入失败，请刷新页面重试');sealImage.src=sealSrc+(sealSrc.startsWith('data:')?'':'?v=20261217')}
- if(sealImage.complete&&sealImage.naturalWidth>0){const sealW=pw*.355,sealH=sealW*sealImage.naturalHeight/sealImage.naturalWidth;ctx.save();ctx.shadowColor='rgba(65,38,15,.38)';ctx.shadowBlur=W*.025;ctx.shadowOffsetX=W*.004;ctx.shadowOffsetY=H*.014;ctx.beginPath();ctx.ellipse(cx,py+sealH*.045,sealW*.53,Math.max(4,sealH*.065),0,0,Math.PI*2);ctx.fillStyle='rgba(104,66,30,.19)';ctx.fill();ctx.drawImage(sealImage,cx-sealW/2,py-sealH/2,sealW,sealH);ctx.restore()}
+ if(sealImage.complete&&sealImage.naturalWidth>0){const sealW=pw*.35,sealH=sealW*sealImage.naturalHeight/sealImage.naturalWidth,sx=cx-sealW/2,sy=py-sealH/2;ctx.save();ctx.shadowColor='rgba(76,47,22,.34)';ctx.shadowBlur=W*.009;ctx.shadowOffsetX=0;ctx.shadowOffsetY=H*.002;ctx.drawImage(sealImage,sx,sy,sealW,sealH);ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.drawImage(sealImage,sx,sy,sealW,sealH);ctx.restore()}
  // 文字排版沿用现有字段与字体设置
 
  const fontMap={serif:'Georgia,"Songti SC","Noto Serif SC",serif',huiwen:'"Huiwen-mincho","汇文明朝体","Noto Serif SC",serif',dongguan:'"STDongGuanTi","上图东观体","Noto Serif SC",serif',hand:'"DymonShouXieTi","手写体","KaiTi",cursive',jinghua:'"KingHwaOldSong","京华老宋体","Noto Serif SC",serif',sans:'Arial,"Microsoft YaHei",sans-serif',mono:'monospace'};
