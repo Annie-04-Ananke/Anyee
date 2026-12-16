@@ -344,13 +344,13 @@ function drawWaxSealCard(ctx,W,H){
   function roughPaperPath(seed,inset){
    const rnd=randFor(seed),x=px+inset,y=py+inset,w=pw-inset*2,h=ph-inset*2,pts=[];
    const sides=[{len:w,point:t=>[x+w*t,y],normal:[0,-1]},{len:h,point:t=>[x+w,y+h*t],normal:[1,0]},{len:w,point:t=>[x+w*(1-t),y+h],normal:[0,1]},{len:h,point:t=>[x,y+h*(1-t)],normal:[-1,0]}];
-   const notches=Array.from({length:3+Math.floor(rnd()*2)},()=>({side:Math.floor(rnd()*4),at:.12+rnd()*.76,half:.035+rnd()*.035,depth:12+rnd()*13}));
+   const notches=[{side:0,at:.18+rnd()*.25,half:.018+rnd()*.018,depth:7+rnd()*8},{side:3,at:.22+rnd()*.3,half:.02+rnd()*.02,depth:8+rnd()*9},...Array.from({length:2+Math.floor(rnd()*2)},()=>({side:Math.floor(rnd()*4),at:.10+rnd()*.80,half:.025+rnd()*.05,depth:10+rnd()*17}))];
    sides.forEach((side,si)=>{let travelled=0;while(travelled<side.len){const t=Math.min(.999,travelled/side.len),base=side.point(t);let d=(rnd()-.5)*9;const roll=rnd();if(roll>.91)d-=3+rnd()*5;if(roll<.075)d+=3+rnd()*7;notches.forEach(n=>{if(n.side===si){const strength=Math.max(0,1-Math.abs(t-n.at)/n.half);d-=strength*n.depth;}});if(rnd()>.965)d+=5+rnd()*7;pts.push([base[0]+side.normal[0]*d,base[1]+side.normal[1]*d]);travelled+=13+rnd()*17;}});
    return 'M '+pts.map(p=>p[0].toFixed(2)+' '+p[1].toFixed(2)).join(' L ')+' Z';
   }
   const topPath=roughPaperPath(38171,0),midPath=roughPaperPath(92741,1.2),basePath=roughPaperPath(164053,2.8);
   paperClipPath=new Path2D(topPath);clipCache.set(cacheKey,paperClipPath);
-  const corner=(x,y,sx,sy)=>'<g transform="translate('+x+' '+y+') scale('+sx+' '+sy+')" fill="none" stroke="#8C6A3E" stroke-width="1.05" opacity=".52"><path d="M0 27 C0 11 8 3 25 3 M4 25 C7 14 13 10 24 10 M8 26 C12 19 17 17 25 17 M3 5 C9 5 11 8 11 13 C11 17 7 18 5 15 M18 3 C18 9 22 11 27 10"/><path d="M13 2 l2 -2 l2 2 l-2 2 Z" fill="#89643B"/><circle cx="5" cy="5" r="1.2" fill="#89643B"/><circle cx="25" cy="25" r="1" fill="#89643B"/></g>';
+  const corner=(x,y,sx,sy)=>'<g transform="translate('+x+' '+y+') scale('+sx+' '+sy+')" fill="none" stroke="#876236" stroke-width="1.12" opacity=".56"><path d="M0 27 C0 11 8 3 25 3 M4 25 C7 14 13 10 24 10 M8 26 C12 19 17 17 25 17 M3 5 C9 5 11 8 11 13 C11 17 7 18 5 15 M18 3 C18 9 22 11 27 10"/><path d="M13 2 l2 -2 l2 2 l-2 2 Z" fill="#876236"/><circle cx="5" cy="5" r="1.2" fill="#89643B"/><circle cx="25" cy="25" r="1" fill="#89643B"/></g>';
   const rr=randFor(8200),fibers=[],specks=[],ageMarks=[];
   for(let i=0;i<1100;i++){const x=px+rr()*pw,y=py+rr()*ph,ang=rr()*6.283,len=1+rr()*4;fibers.push('<path d="M '+x.toFixed(1)+' '+y.toFixed(1)+' l '+(Math.cos(ang)*len).toFixed(1)+' '+(Math.sin(ang)*len).toFixed(1)+'" stroke="'+(i%3?'#B88D5D':'#FFFCF2')+'" stroke-width="'+(.35+rr()*.6).toFixed(2)+'"/>')}
   for(let i=0;i<145;i++){const x=px+rr()*pw,y=py+rr()*ph,r=.3+rr()*.75;specks.push('<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r.toFixed(2)+'" fill="#80552F" opacity=".14"/>')}
@@ -363,19 +363,20 @@ function drawWaxSealCard(ctx,W,H){
   '<filter id="tearBase" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".018 .015" numOctaves="4" seed="92653" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="21" xChannelSelector="R" yChannelSelector="G" result="moved"/><feComposite in="moved" in2="SourceGraphic" operator="in"/></filter>'+
   '<filter id="warmShadow" x="-28%" y="-28%" width="165%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="8" result="blur"/><feOffset in="blur" dx="5" dy="7" result="offset"/><feFlood flood-color="#4B2D14" flood-opacity=".28" result="warm"/><feComposite in="warm" in2="offset" operator="in" result="shadow"/><feMerge><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'+
   '<filter id="warmTexture" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".026 .034" numOctaves="4" seed="36191" result="noise"/><feColorMatrix in="noise" type="matrix" values=".13 0 0 0 .82 0 .10 0 0 .71 0 0 .065 0 .49 0 0 0 .17 0" result="warmNoise"/><feComposite in="warmNoise" in2="SourceGraphic" operator="in"/></filter>'+
-  '<filter id="pulpEdge" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".25" numOctaves="2" seed="59021" result="fine"/><feDisplacementMap in="SourceGraphic" in2="fine" scale="1.4" result="fibers"/><feComposite in="fibers" in2="SourceGraphic" operator="in"/></filter>'+
+  '<filter id="pulpEdge" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".25" numOctaves="2" seed="59021" result="fine"/><feDisplacementMap in="SourceGraphic" in2="fine" scale="1.8" result="fibers"/><feComposite in="fibers" in2="SourceGraphic" operator="in"/></filter>'+
+  '<filter id="wrinkleBlur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="11"/></filter>'+
   '<clipPath id="paperClip"><path d="'+topPath+'"/></clipPath></defs>'+
   '<g filter="url(#warmShadow)" transform="translate(12 12) rotate(1.2 '+(px+pw/2)+' '+(py+ph/2)+')"><path d="'+basePath+'" fill="#D6B98C" filter="url(#tearBase)"/></g>'+
   '<g filter="url(#warmShadow)" transform="translate(7 7) rotate(-.7 '+(px+pw/2)+' '+(py+ph/2)+')"><path d="'+midPath+'" fill="#E6CFA9" filter="url(#tearMid)"/></g>'+
   '<path d="'+midPath+'" fill="none" stroke="#FFF9EC" stroke-width="4" opacity=".96" filter="url(#pulpEdge)" transform="translate(3 3)"/>'+
+  '<path d="'+topPath+'" fill="none" stroke="#FFF8EA" stroke-width="3.2" opacity=".72" filter="url(#pulpEdge)"/>'+
   '<path d="'+topPath+'" fill="url(#paperCream)" filter="url(#tearTop)"/>'+
   '<g clip-path="url(#paperClip)"><rect x="'+px+'" y="'+py+'" width="'+pw+'" height="'+ph+'" fill="#EED9B7" opacity=".15" style="mix-blend-mode:soft-light" filter="url(#warmTexture)"/>'+
   ageMarks.join('')+
   '<path d="'+topPath+'" fill="none" stroke="#915F2D" stroke-width="13" stroke-dasharray="11 19 4 27 16 33" opacity=".13" stroke-linejoin="round" filter="url(#warmTexture)"/>'+
-  '<path d="M '+(px+pw*.12)+' '+(py+ph*.23)+' Q '+(px+pw*.25)+' '+(py+ph*.18)+' '+(px+pw*.39)+' '+(py+ph*.27)+' T '+(px+pw*.68)+' '+(py+ph*.24)+' M '+(px+pw*.31)+' '+(py+ph*.56)+' Q '+(px+pw*.47)+' '+(py+ph*.49)+' '+(px+pw*.63)+' '+(py+ph*.58)+' T '+(px+pw*.88)+' '+(py+ph*.53)+' M '+(px+pw*.14)+' '+(py+ph*.79)+' Q '+(px+pw*.28)+' '+(py+ph*.73)+' '+(px+pw*.43)+' '+(py+ph*.82)+'" fill="none" stroke="#8C643C" stroke-width="1.1" opacity=".10" stroke-linecap="round"/>'+
-  '<path d="M '+(px+pw*.12)+' '+(py+ph*.22)+' Q '+(px+pw*.25)+' '+(py+ph*.17)+' '+(px+pw*.39)+' '+(py+ph*.26)+' T '+(px+pw*.68)+' '+(py+ph*.23)+' M '+(px+pw*.31)+' '+(py+ph*.55)+' Q '+(px+pw*.47)+' '+(py+ph*.48)+' '+(px+pw*.63)+' '+(py+ph*.57)+' T '+(px+pw*.88)+' '+(py+ph*.52)+' M '+(px+pw*.14)+' '+(py+ph*.78)+' Q '+(px+pw*.28)+' '+(py+ph*.72)+' '+(px+pw*.43)+' '+(py+ph*.81)+'" fill="none" stroke="#FFFCF2" stroke-width="1.5" opacity=".52" stroke-linecap="round"/>'+
+  '<g fill="none" stroke-linecap="round" filter="url(#wrinkleBlur)"><path d="M '+(px+pw*.13)+' '+(py+ph*.17)+' Q '+(px+pw*.26)+' '+(py+ph*.34)+' '+(px+pw*.39)+' '+(py+ph*.42)+' T '+(px+pw*.58)+' '+(py+ph*.51)+'" stroke="rgba(140,95,45,.08)" stroke-width="13"/><path d="M '+(px+pw*.12)+' '+(py+ph*.16)+' Q '+(px+pw*.25)+' '+(py+ph*.33)+' '+(px+pw*.38)+' '+(py+ph*.41)+' T '+(px+pw*.57)+' '+(py+ph*.50)+'" stroke="rgba(255,251,240,.35)" stroke-width="10"/><path d="M '+(px+pw*.74)+' '+(py+ph*.22)+' Q '+(px+pw*.61)+' '+(py+ph*.40)+' '+(px+pw*.55)+' '+(py+ph*.59)+' T '+(px+pw*.32)+' '+(py+ph*.84)+'" stroke="rgba(140,95,45,.08)" stroke-width="12"/><path d="M '+(px+pw*.73)+' '+(py+ph*.21)+' Q '+(px+pw*.60)+' '+(py+ph*.39)+' '+(px+pw*.54)+' '+(py+ph*.58)+' T '+(px+pw*.31)+' '+(py+ph*.83)+'" stroke="rgba(255,251,240,.35)" stroke-width="9"/><path d="M '+(px+pw*.16)+' '+(py+ph*.72)+' Q '+(px+pw*.31)+' '+(py+ph*.63)+' '+(px+pw*.43)+' '+(py+ph*.73)+' T '+(px+pw*.69)+' '+(py+ph*.68)+'" stroke="rgba(140,95,45,.08)" stroke-width="11"/><path d="M '+(px+pw*.15)+' '+(py+ph*.71)+' Q '+(px+pw*.30)+' '+(py+ph*.62)+' '+(px+pw*.42)+' '+(py+ph*.72)+' T '+(px+pw*.68)+' '+(py+ph*.67)+'" stroke="rgba(255,251,240,.35)" stroke-width="8"/></g>'+
   '<g stroke-linecap="round" opacity=".46">'+fibers.join('')+'</g>'+specks.join('')+'</g>'+
-  '<path d="'+topPath+'" fill="none" stroke="#FFF9EC" stroke-width="2.6" opacity=".92" filter="url(#pulpEdge)"/>'+
+  '<path d="'+topPath+'" fill="none" stroke="#FFF8EA" stroke-width="3.4" opacity=".88" filter="url(#pulpEdge)"/>'+
   '<g fill="none" stroke="#8C6A3E" stroke-width="1" opacity=".52"><path d="M '+(px+38)+' '+(py+30)+' H '+(px+pw*.23)+' M '+(px+pw*.77)+' '+(py+30)+' H '+(px+pw-38)+' M '+(px+38)+' '+(py+ph-30)+' H '+(px+pw*.23)+' M '+(px+pw*.77)+' '+(py+ph-30)+' H '+(px+pw-38)+'"/></g>'+
   corner(px+18,py+18,1,1)+corner(px+pw-18,py+18,-1,1)+corner(px+18,py+ph-18,1,-1)+corner(px+pw-18,py+ph-18,-1,-1)+
   '<g fill="#8C6A3E" opacity=".52"><path d="M '+cx+' '+(py+25)+' l2 3 l-2 3 l-2 -3 Z"/><circle cx="'+(px+pw*.25)+'" cy="'+(py+31)+'" r="1.4"/><circle cx="'+(px+pw*.75)+'" cy="'+(py+31)+'" r="1.4"/></g></svg>';
@@ -393,7 +394,7 @@ function drawWaxSealCard(ctx,W,H){
   ctx.globalAlpha=.52;ctx.globalCompositeOperation='soft-light';ctx.drawImage(paperNoise,px,py,pw,ph);
   let seed=42817;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
   for(let i=0;i<2200;i++){const x=px+rand()*pw,y=py+rand()*ph,a=rand()*Math.PI*2,len=1+rand()*4;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a)*len,y+Math.sin(a)*len);ctx.lineWidth=.35+rand()*.5;ctx.strokeStyle=rand()>.38?'rgba(130,90,50,.17)':'rgba(255,252,242,.52)';ctx.stroke()}
-  for(let i=0;i<3;i++){const x=px+pw*(.10+rand()*.42),y=py+ph*(.12+rand()*.66),len=pw*(.22+rand()*.22),rise=(rand()-.5)*ph*.19;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+len*.46,y+rise*.72,x+len,y+rise);ctx.lineWidth=1.25;ctx.strokeStyle='rgba(130,90,50,.10)';ctx.stroke();ctx.beginPath();ctx.moveTo(x-1.1,y-1.1);ctx.quadraticCurveTo(x+len*.46-1.1,y+rise*.72-1.1,x+len-1.1,y+rise-1.1);ctx.lineWidth=1.55;ctx.strokeStyle='rgba(255,252,242,.45)';ctx.stroke()}
+  ctx.save();ctx.globalCompositeOperation='soft-light';ctx.filter='blur(15px)';for(let i=0;i<3;i++){const x=px+pw*(.12+rand()*.48),y=py+ph*(.12+rand()*.66),len=pw*(.18+rand()*.24),rise=(rand()-.5)*ph*.22;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+len*.42,y+rise*.58,x+len,y+rise);ctx.lineWidth=11+rand()*9;ctx.strokeStyle='rgba(140,95,45,.08)';ctx.stroke();ctx.beginPath();ctx.moveTo(x-2,y-2);ctx.quadraticCurveTo(x+len*.42-2,y+rise*.58-2,x+len-2,y+rise-2);ctx.lineWidth=8+rand()*7;ctx.strokeStyle='rgba(255,251,240,.35)';ctx.stroke()}ctx.filter='none';ctx.restore();
   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.restore();
   if(paletteOverride){ctx.save();ctx.clip(paperClipPath);ctx.globalCompositeOperation='color';ctx.globalAlpha=.78;ctx.fillStyle=selectedColor;ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=.26;ctx.fillRect(0,0,W,H);ctx.restore()}
  }else{
@@ -411,7 +412,7 @@ function drawWaxSealCard(ctx,W,H){
  }
  if(sealImage.complete&&sealImage.naturalWidth>0){
   const sealW=W*.32,sealH=sealW*(sealImage.naturalHeight/sealImage.naturalWidth);
-  ctx.save();ctx.shadowColor='rgba(120,78,38,.28)';ctx.shadowBlur=W*.018;ctx.shadowOffsetX=W*.004;ctx.shadowOffsetY=H*.009;
+  ctx.save();ctx.shadowColor='rgba(120,78,38,.36)';ctx.shadowBlur=W*.024;ctx.shadowOffsetX=W*.005;ctx.shadowOffsetY=H*.012;
   ctx.drawImage(sealImage,cx-sealW/2,py-sealH/2,sealW,sealH);
   ctx.restore();
  }
