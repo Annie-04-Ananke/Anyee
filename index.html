@@ -400,7 +400,7 @@ function renderCore(){
    <path d="M270 165 C251 188 222 199 194 201" fill="none" stroke="#260206" stroke-opacity=".35" stroke-width="4" stroke-linecap="round"/>
    </svg>`;
    const img=new Image();window.__anyeeWaxSealSvgImage=img;
-   img.onload=()=>{if(typeof renderCore==='function'){renderCore();if(typeof renderTemplateThumbnails==='function')renderTemplateThumbnails()}};
+   img.onload=()=>{if(activeSeries&&activeSeries.id==='vintageVelvet'&&variant===1)render()};
    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
   }
   const waxImg=window.__anyeeWaxSealSvgImage,cx=W*.5,cy=H*.128,sealW=W*.27,sealH=H*.132;
