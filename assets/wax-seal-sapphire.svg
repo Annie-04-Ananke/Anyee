@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+<defs>
+ <radialGradient id="wax" cx="35%" cy="24%" r="80%"><stop stop-color="#6d9bc2"/><stop offset=".25" stop-color="#24547f"/><stop offset=".62" stop-color="#0e3157"/><stop offset="1" stop-color="#071a34"/></radialGradient>
+ <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d8efff"/><stop offset=".2" stop-color="#39739d"/><stop offset=".48" stop-color="#08213f"/><stop offset=".76" stop-color="#8db6d2"/><stop offset="1" stop-color="#071a31"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#fff1c4"/><stop offset=".23" stop-color="#c89c57"/><stop offset=".5" stop-color="#80552e"/><stop offset=".76" stop-color="#f6d99b"/><stop offset="1" stop-color="#9d6c3c"/></linearGradient>
+ <filter id="shadow" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="10"/></filter>
+ <filter id="emboss"><feGaussianBlur in="SourceAlpha" stdDeviation="2" result="b"/><feSpecularLighting in="b" surfaceScale="5" specularConstant=".9" specularExponent="18" lighting-color="#fff1c9" result="s"><feDistantLight azimuth="225" elevation="55"/></feSpecularLighting><feComposite in="s" in2="SourceAlpha" operator="in" result="lit"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="lit"/></feMerge></filter>
+ <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".65" numOctaves="2" seed="14"/><feColorMatrix values="0 0 0 0 .35 0 0 0 0 .5 0 0 0 0 .7 0 0 0 .13 0"/></filter>
+ <g id="leaf"><path d="M0 0 C-17 -17 -17 -34 1 -44 C18 -29 17 -13 0 0Z" fill="url(#gold)" stroke="#77552f" stroke-width="2"/><path d="M0 -2 Q0 -23 1 -40" fill="none" stroke="#fff2c9" stroke-width="2"/></g>
+ <g id="flower"><g fill="url(#gold)" stroke="#805b35" stroke-width="2"><ellipse cy="-27" rx="17" ry="33"/><ellipse cy="-27" rx="17" ry="33" transform="rotate(72)"/><ellipse cy="-27" rx="17" ry="33" transform="rotate(144)"/><ellipse cy="-27" rx="17" ry="33" transform="rotate(216)"/><ellipse cy="-27" rx="17" ry="33" transform="rotate(288)"/></g><path d="M-8 -4 Q0 -17 8 -4" fill="none" stroke="#fff1c4" stroke-width="3"/><circle r="11" fill="#9b713d" stroke="#fff0c1" stroke-width="3"/></g>
+</defs>
+<ellipse cx="320" cy="342" rx="292" ry="284" fill="#020b17" opacity=".5" filter="url(#shadow)"/>
+<path d="M320 18 C404 20 477 48 533 109 C591 170 618 242 615 327 C617 414 585 487 526 545 C468 603 397 625 316 619 C233 621 161 590 105 532 C47 473 20 399 24 315 C22 232 53 159 111 101 C168 43 239 18 320 18Z" fill="url(#rim)" stroke="#d9efff" stroke-width="5"/>
+<path d="M320 39 C398 39 465 66 515 120 C565 173 592 239 590 321 C592 401 563 468 511 520 C460 572 393 598 317 595 C243 596 179 570 128 519 C77 466 49 400 50 320 C48 243 77 174 128 122 C180 69 245 40 320 39Z" fill="url(#wax)" stroke="#0a2544" stroke-width="10"/>
+<circle cx="320" cy="318" r="242" fill="none" stroke="#b7d9f0" stroke-opacity=".58" stroke-width="3"/>
+<circle cx="320" cy="318" r="229" fill="none" stroke="#061a31" stroke-width="9"/>
+<circle cx="320" cy="318" r="218" fill="none" stroke="#8bb4d2" stroke-opacity=".38" stroke-width="2"/>
+<g filter="url(#emboss)" fill="none" stroke="url(#gold)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M319 533 C312 465 314 400 321 331 C327 261 322 203 318 126"/>
+ <path d="M313 473 C264 427 218 375 184 317 C160 278 128 254 94 241"/>
+ <path d="M319 438 C372 398 420 347 452 293 C475 254 507 229 542 217"/>
+ <path d="M318 356 C278 334 253 298 241 257 M324 312 C365 286 388 249 400 207"/>
+</g>
+<g filter="url(#emboss)">
+ <use href="#leaf" transform="translate(279 433) rotate(-49)"/><use href="#leaf" transform="translate(244 395) rotate(-56)"/><use href="#leaf" transform="translate(210 352) rotate(-61)"/><use href="#leaf" transform="translate(166 291) rotate(-67)"/>
+ <use href="#leaf" transform="translate(355 417) rotate(48)"/><use href="#leaf" transform="translate(391 377) rotate(52)"/><use href="#leaf" transform="translate(429 329) rotate(51)"/><use href="#leaf" transform="translate(477 264) rotate(58)"/>
+ <use href="#leaf" transform="translate(318 266) rotate(4)"/><use href="#leaf" transform="translate(315 210) rotate(-6)"/><use href="#leaf" transform="translate(321 160) rotate(8)"/>
+ <use href="#flower" transform="translate(252 330) scale(1.16)"/><use href="#flower" transform="translate(397 236) scale(.57)"/>
+</g>
+<g fill="url(#gold)" stroke="#87613a" stroke-width="2"><circle cx="175" cy="236" r="7"/><circle cx="195" cy="219" r="5"/><circle cx="460" cy="202" r="7"/><circle cx="479" cy="187" r="5"/><circle cx="444" cy="461" r="6"/><circle cx="464" cy="444" r="5"/></g>
+<path d="M67 274 C86 153 177 66 297 48" fill="none" stroke="#e7f6ff" stroke-opacity=".56" stroke-width="8" stroke-linecap="round"/>
+<path d="M563 398 C544 497 463 571 364 587" fill="none" stroke="#03162b" stroke-opacity=".45" stroke-width="9" stroke-linecap="round"/>
+<rect width="640" height="640" filter="url(#grain)" opacity=".25"/>
+</svg>
