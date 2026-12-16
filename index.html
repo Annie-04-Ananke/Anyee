@@ -363,7 +363,7 @@ function drawWaxSealCard(ctx,W,H){
   '<filter id="pulpEdge" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".25" numOctaves="2" seed="59021" result="fine"/><feDisplacementMap in="SourceGraphic" in2="fine" scale="1.4" result="fibers"/><feComposite in="fibers" in2="SourceGraphic" operator="in"/></filter>'+
   '<clipPath id="paperClip"><path d="'+topPath+'"/></clipPath></defs>'+
   '<g filter="url(#warmShadow)" transform="translate(10 10) rotate(.8 '+(px+pw/2)+' '+(py+ph/2)+')"><path d="'+basePath+'" fill="#E8D4B4" filter="url(#tearBase)"/></g>'+
-  '<path d="'+midPath+'" fill="#F7EBD6" filter="url(#tearMid)" transform="translate(6 6)"/>'+
+  '<g filter="url(#warmShadow)" transform="translate(6 6)"><path d="'+midPath+'" fill="#F7EBD6" filter="url(#tearMid)"/></g>'+
   '<path d="'+midPath+'" fill="none" stroke="#FFF9EC" stroke-width="4" opacity=".96" filter="url(#pulpEdge)" transform="translate(3 3)"/>'+
   '<path d="'+topPath+'" fill="url(#paperCream)" filter="url(#tearTop)"/>'+
   '<g clip-path="url(#paperClip)"><rect x="'+px+'" y="'+py+'" width="'+pw+'" height="'+ph+'" fill="#F7EBD6" opacity=".075" style="mix-blend-mode:soft-light" filter="url(#warmTexture)"/>'+
