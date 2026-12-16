@@ -115,6 +115,7 @@ const series=[
  {id:'lit',kind:'book',name:'文学',count:9,desc:'纸和铅字的味道',sub:'书页实景与暖调光影',variants:['书页特写','咖啡书页','手写信纸','暖光书页','白玫瑰书页','牛皮纸条','灰纸印字','暗调开卷','床品书封']},
  {id:'minimal',kind:'book',name:'极简',count:8,desc:'只留最重要的那几句',sub:'留白、色块与强对比',variants:['光影引号','红字纸纹','竖排水印','档案留白','红白色块','信笺排版','黑底红字','蓝字水印']},
  {id:'classicPaper',kind:'book',name:'复古文学纸页',count:6,desc:'像一页值得珍藏的旧书纸页',sub:'明朝体、细横线与六种纸张材质',variants:['原始象牙白','暗黑做旧皮革','复古牛皮纸','明亮羊皮纸','泛黄宣纸','冷灰棉麻纸']},
+ {id:'vintageVelvet',kind:'book',name:'复古丝绒系列',count:1,desc:'酒红丝绒与象牙白立体蕾丝',sub:'复古钩针蕾丝、红色缎带与奶油白信笺',variants:['酒红蕾丝信笺']},
  {id:'ticket',kind:'film',name:'影视票根',count:5,desc:'把一场故事留作纪念',sub:'票券、齿孔与观影档案',variants:['黑色场记板长票','竖版影院票','横版复古电影票','黑底收藏票','可撕双联票']},
  {id:'poster',kind:'film',name:'影视海报台词',count:2,desc:'让喜欢的台词成为海报',sub:'剧照、蒙版与中英文字',variants:['半透明色块','暗部留白']}
 ];
@@ -144,6 +145,7 @@ function swatchFor(seriesId,index){
   mag:['linear-gradient(145deg,#d9c4ab,#f4eee2)','linear-gradient(145deg,#f5efe4,#c8c0b3)','linear-gradient(145deg,#fff,#d8d5ce)','linear-gradient(145deg,#e8dfd0,#b7a88e)','linear-gradient(145deg,#fff,#e9e8e2)','linear-gradient(145deg,#f4ead9,#b9b5a9)'],
   lit:['linear-gradient(145deg,#f0e4d1,#87765f)','linear-gradient(145deg,#b8a991,#eee8dc)','linear-gradient(145deg,#343638,#ddd9cd)','linear-gradient(145deg,#e8d2ad,#f6e9ce)','linear-gradient(145deg,#e7e6e0,#fff)','linear-gradient(145deg,#c3a16d,#564332)','linear-gradient(145deg,#d2d4d0,#6d786e)','linear-gradient(145deg,#111,#cbbfa8)','linear-gradient(145deg,#eee,#c4c2b8)'],
   minimal:['linear-gradient(145deg,#f5f1e8,#d1c5b4)','linear-gradient(145deg,#fff,#dbd8d1)','linear-gradient(145deg,#e8dfd1,#c9bba4)','linear-gradient(145deg,#fff,#eee)','linear-gradient(145deg,#a83a29,#f5e6d2)','linear-gradient(145deg,#f9f8f3,#d6d2c9)','linear-gradient(145deg,#050505,#303030)','linear-gradient(145deg,#fff,#bcd0ec)'],
+  vintageVelvet:['linear-gradient(145deg,#790d18,#32050b)'],
   classicPaper:['linear-gradient(145deg,#F8F6F0,#F2EFE7)','linear-gradient(145deg,#171716,#49433D)','linear-gradient(145deg,#746052,#9A806C)','linear-gradient(145deg,#F5E6C4,#E3CEA4)','linear-gradient(145deg,#E6CB91,#C7A365)','linear-gradient(145deg,#F0EFEB,#DCDCD7)'],
   ticket:['linear-gradient(145deg,#050505,#272727)','linear-gradient(145deg,#95c2d0,#f7f5eb)','linear-gradient(145deg,#dfd1b0,#f8f0de)','linear-gradient(145deg,#050505,#f8f7f0)','linear-gradient(145deg,#303744,#f1e7d2)'],
   poster:['linear-gradient(145deg,#17212b,#73777b)','linear-gradient(145deg,#151515,#555b61)']
@@ -151,7 +153,7 @@ function swatchFor(seriesId,index){
  return (sets[seriesId]||[])[index]||'linear-gradient(145deg,#e9e3d8,#fffdf8)';
 }
 function seriesCover(s){
- const covers={cat:'🐈‍⬛',mood:'🌲',journal:'🦋',mag:'☕',lit:'📖',minimal:'Aa',classicPaper:'文',ticket:'🎟',poster:'▣'};
+ const covers={cat:'🐈‍⬛',mood:'🌲',journal:'🦋',mag:'☕',lit:'📖',minimal:'Aa',classicPaper:'文',vintageVelvet:'❀',ticket:'🎟',poster:'▣'};
  return covers[s.id]||'✦';
 }
 function renderTemplateThumbnails(){
@@ -223,6 +225,7 @@ function setTemplateRatio(){
  if(activeSeries.id==='ticket')next=['16:9','3:4','16:9','3:4','3:4'][variant]||'3:4';
  if(activeSeries.id==='poster')next=variant===0?'3:4':'16:9';
  if(activeSeries.id==='classicPaper')next='4:5';
+ if(activeSeries.id==='vintageVelvet')next='3:4';
  $('ratio').value=next;
  updateRatioButtons();
 }
@@ -301,6 +304,36 @@ function renderCore(){
  const ink=(s==='cat'&&v===5)||ticket&&v===0||minimal&&v===6||poster?'#fff':(s==='mood'&&[0,2,5,6,7,8].includes(v))?'#fff':'#38352f';
  const dateIndex=kind==='book'?2:3,roleIndex=kind==='book'?3:2;
  const quote=$('quote').value||'在这里写下值得收藏的一句话。',work=isShown(0)?$('work').value:'',creator=isShown(1)?$('creator').value:'',thought=isShown(4)?$('thought').value:'',date=isShown(dateIndex)?$('date').value:'',extra=isShown(5)?$('extra').value:'',role=isShown(roleIndex)?$('role').value:'';
+ // 复古丝绒系列：独立程序化绘制分支，不改变其他系列。
+ if(s==='vintageVelvet'){
+  const rand=(function(z){return function(){z=(z*9301+49297)%233280;return z/233280}})(4817);
+  const bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#300309');bg.addColorStop(.3,'#650812');bg.addColorStop(.65,'#780d19');bg.addColorStop(1,'#35040a');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  for(let i=0;i<3800;i++){const x=rand()*W,y=rand()*H;ctx.fillStyle=rand()>.5?'rgba(255,210,195,.06)':'rgba(5,0,0,.09)';ctx.fillRect(x,y,.5+rand(),.5+rand())}
+  for(let i=0;i<65;i++){const x=rand()*W,y=rand()*H,l=20+rand()*95;ctx.strokeStyle='rgba(255,190,177,.05)';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(x,y);ctx.bezierCurveTo(x+l*.3,y-4,x+l*.7,y+5,x+l,y+3);ctx.stroke()}
+  const t=H*.125,b=H*.885,L=105,R=795,px=174,py=H*.245,pw=552,ph=H*.555,iv='#eee5d1',hi='#fff9e9',sh='#b9a98d';
+  const dot=(x,y,r,fill,stroke)=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}};
+  const scallop=(x,y,r)=>{ctx.save();ctx.shadowColor='rgba(25,7,4,.25)';ctx.shadowBlur=7;ctx.shadowOffsetY=3;dot(x,y,r,iv,hi);ctx.restore();dot(x,y,r-5,null,sh);dot(x,y,r-10,null,hi);for(let k=0;k<12;k++){const q=k*Math.PI/6;dot(x+Math.cos(q)*(r-7),y+Math.sin(q)*(r-7),2,'#fffaf0',sh)}};
+  ctx.save();ctx.shadowColor='rgba(16,3,3,.35)';ctx.shadowBlur=18;ctx.shadowOffsetY=8;ctx.fillStyle=iv;ctx.beginPath();ctx.roundRect(L,t,R-L,b-t,30);ctx.fill();ctx.restore();
+  for(let x=L+5;x<R-5;x+=66){scallop(x,t+7,37);scallop(x,b-7,37)}for(let y=t+54;y<b-35;y+=66){scallop(L+5,y,36);scallop(R-5,y,36)}
+  for(let y=t+13;y<py+3;y+=12)for(let x=L+24;x<R-18;x+=13)dot(x,y,2,'#fff9ed',sh);
+  for(let y=py+ph-2;y<b-10;y+=12)for(let x=L+24;x<R-18;x+=13)dot(x,y,2,'#fff9ed',sh);
+  for(let y=py+8;y<py+ph-8;y+=13){for(let x=L+17;x<px-8;x+=13)dot(x,y,2,'#fff9ed',sh);for(let x=px+pw+8;x<R-10;x+=13)dot(x,y,2,'#fff9ed',sh)}
+  const flower=(x,y,r)=>{for(let i=0;i<8;i++){ctx.save();ctx.translate(x,y);ctx.rotate(i*Math.PI/4);ctx.beginPath();ctx.ellipse(0,-r*.52,r*.22,r*.48,0,0,Math.PI*2);ctx.fillStyle='#f8f0df';ctx.fill();ctx.strokeStyle=sh;ctx.stroke();ctx.restore()}dot(x,y,r*.2,'#c9b99b',hi)};
+  for(let x=L+42;x<R-35;x+=132){flower(x,t+42,18);flower(x,b-38,17)}for(let y=t+125;y<b-90;y+=132){flower(L+40,y,17);flower(R-40,y,17)}
+  ctx.strokeStyle=sh;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(225,t+83);ctx.bezierCurveTo(300,t+25,365,t+116,450,t+72);ctx.bezierCurveTo(535,t+28,600,t+116,675,t+82);ctx.stroke();
+  const leaf=(x,y,a)=>{ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.beginPath();ctx.ellipse(0,0,18,7,0,0,Math.PI*2);ctx.fillStyle='#f8f0df';ctx.fill();ctx.strokeStyle=sh;ctx.stroke();ctx.restore()};
+  for(let x=290;x<=610;x+=40){leaf(x,t+69,x%80?-.6:.6);leaf(x,t+91,x%80?.5:-.5)}flower(330,t+83,22);flower(570,t+83,22);
+  ctx.save();ctx.shadowColor='rgba(70,48,25,.22)';ctx.shadowBlur=14;ctx.shadowOffsetY=5;const pg=ctx.createLinearGradient(px,py,px+pw,py+ph);pg.addColorStop(0,'#f2ead9');pg.addColorStop(.5,'#f8f2e5');pg.addColorStop(1,'#eee5d3');ctx.fillStyle=pg;ctx.fillRect(px,py,pw,ph);ctx.restore();
+  for(let i=0;i<1000;i++){const x=px+rand()*pw,y=py+rand()*ph;ctx.fillStyle=rand()>.5?'rgba(255,255,255,.08)':'rgba(145,119,83,.035)';ctx.fillRect(x,y,.6,.6)}
+  const rb=ctx.createLinearGradient(0,t+35,0,t+190);rb.addColorStop(0,'#ff7770');rb.addColorStop(.25,'#bd101b');rb.addColorStop(.55,'#76030c');rb.addColorStop(.8,'#d51d28');rb.addColorStop(1,'#4b0208');
+  ctx.save();ctx.shadowColor='rgba(37,0,3,.42)';ctx.shadowBlur=9;ctx.shadowOffsetY=5;ctx.strokeStyle=rb;ctx.lineWidth=19;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(447,t+88);ctx.bezierCurveTo(386,t+15,345,t+42,394,t+76);ctx.bezierCurveTo(421,t+95,440,t+91,450,t+86);ctx.bezierCurveTo(490,t+20,554,t+35,510,t+75);ctx.bezierCurveTo(489,t+94,466,t+92,450,t+86);ctx.stroke();ctx.beginPath();ctx.moveTo(445,t+88);ctx.bezierCurveTo(420,t+125,380,t+143,385,t+185);ctx.moveTo(458,t+88);ctx.bezierCurveTo(495,t+112,532,t+126,566,t+151);ctx.stroke();ctx.restore();
+  ctx.save();ctx.fillStyle=rb;ctx.beginPath();ctx.ellipse(450,t+88,15,13,-.25,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(255,190,174,.75)';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(391,t+54);ctx.quadraticCurveTo(415,t+75,435,t+82);ctx.moveTo(477,t+52);ctx.quadraticCurveTo(461,t+73,457,t+80);ctx.stroke();ctx.restore();
+  ctx.strokeStyle=sh;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(250,b-68);ctx.bezierCurveTo(290,b-135,350,b-30,450,b-78);ctx.bezierCurveTo(550,b-30,610,b-135,650,b-68);ctx.stroke();for(let x=290;x<=610;x+=38){leaf(x,b-75,x%76?-.5:.5);leaf(x,b-48,x%76?.5:-.5)}
+  ctx.save();ctx.shadowColor='rgba(100,76,48,.18)';ctx.shadowBlur=5;ctx.fillStyle='#e8ddc8';ctx.beginPath();ctx.moveTo(350,b-58);ctx.quadraticCurveTo(450,b-5,550,b-58);ctx.quadraticCurveTo(525,b-15,450,b-22);ctx.quadraticCurveTo(375,b-15,350,b-58);ctx.fill();ctx.restore();
+  const fs=Math.max(27,Math.min(43,42-(String(quote).length>100?7:String(quote).length>65?4:0)));ctx.fillStyle=customTextColor||'#514238';ctx.font='400 '+fs+'px '+serif;ctx.textAlign='center';const parts=String(quote).split(/\n+/),lines=[];parts.forEach((p,i)=>{lines.push.apply(lines,wrapText(ctx,p,460));if(i<parts.length-1)lines.push('')});const lh=fs*1.72,total=Math.max(1,lines.length)*lh;let yy=py+ph*.46-total/2+fs;lines.forEach(line=>{if(line)ctx.fillText(line,W/2,yy);yy+=lh});
+  const meta=[work,creator].filter(Boolean).join('  ·  ');if(meta){ctx.fillStyle='#8a594d';ctx.font='italic 20px '+serif;ctx.fillText(meta,W/2,py+ph-64)}if(date){ctx.fillStyle='#a08d78';ctx.font='15px Georgia';ctx.fillText(date.replace(/-/g,' / '),W/2,py+ph-34)}if(extra){ctx.fillStyle='#8a7765';ctx.font='16px '+serif;ctx.fillText(extra,W/2,py+ph-12)}
+  ctx.textAlign='left';ctx.restore();return;
+ }
  // 复古文学纸页：独立的文学书页版式，六种可切换纸张材质。
  if(classicPaper){
   const paperKeys=['ivory','dark','kraft','parchment','aged','cool'];
