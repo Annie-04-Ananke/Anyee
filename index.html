@@ -342,10 +342,10 @@ function drawWaxSealCard(ctx,W,H){
  // 固定随机序列，生成自然手撕轮廓；每次重绘边缘保持稳定，不会闪烁。
  let seed=38171;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
  const paperPath=new Path2D();
- const tearX=W*.0068,tearY=H*.0048,steps=42;
+ const tearX=W*.019,tearY=H*.014,steps=76;
  const top=[],right=[],bottom=[],left=[];
  for(let i=0;i<=steps;i++){
-  const t=i/steps,fade=Math.sin(Math.PI*t);
+  const t=i/steps,fade=.28+.72*Math.sin(Math.PI*t);
   top.push([px+t*pw,py+(rnd()-.5)*tearY*2*fade]);
   right.push([px+pw+(rnd()-.5)*tearX*2*fade,py+t*ph]);
   bottom.push([px+pw-t*pw,py+ph+(rnd()-.5)*tearY*2*fade]);
@@ -411,7 +411,7 @@ function drawWaxSealCard(ctx,W,H){
   ctx.stroke();
  }
  // 手工纸的自然旧化与轻微褶皱：仅限纸面区域，透明画布不受影响。
- ctx.save();ctx.beginPath();ctx.rect(px,py,pw,ph);ctx.clip();
+ ctx.save();ctx.clip(paperPath);
  // 低对比度纸浆云斑与岁月留下的细小暖灰痕迹。
  for(let i=0;i<115;i++){
   const x=px+rnd()*pw,y=py+rnd()*ph,rx=W*(.002+rnd()*.012),ry=H*(.001+rnd()*.008);
@@ -455,26 +455,22 @@ function drawWaxSealCard(ctx,W,H){
  ctx.restore();
  // 纸张压边与倒角：不规则边缘的暗线、纸白毛边与局部厚度。
  ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
- ctx.strokeStyle='rgba(118,91,66,.32)';ctx.lineWidth=Math.max(1.5,W*.0022);ctx.stroke(paperPath);
- ctx.strokeStyle='rgba(255,255,255,.78)';ctx.lineWidth=Math.max(1.1,W*.0017);ctx.stroke(paperPath);
+ ctx.strokeStyle='rgba(91,65,43,.42)';ctx.lineWidth=Math.max(2.4,W*.0042);ctx.stroke(paperPath);
+ ctx.strokeStyle='rgba(255,255,255,.92)';ctx.lineWidth=Math.max(1.8,W*.003);ctx.stroke(paperPath);
  // 沿四边零星伸出的细短纸纤维，模拟撕裂后露出的棉浆毛边。
- for(let i=0;i<190;i++){
+ for(let i=0;i<420;i++){
   const side=i%4,t=rnd()*.96+.02;
   let x,y,dx,dy;
-  if(side===0){x=px+t*pw;y=py;dx=(rnd()-.5)*W*.006;dy=-(.5+rnd()*1.8)*W*.0025}
-  else if(side===1){x=px+pw;y=py+t*ph;dx=(.5+rnd()*1.8)*W*.0025;dy=(rnd()-.5)*H*.006}
-  else if(side===2){x=px+(1-t)*pw;y=py+ph;dx=(rnd()-.5)*W*.006;dy=(.5+rnd()*1.8)*W*.0025}
-  else{x=px;y=py+(1-t)*ph;dx=-(.5+rnd()*1.8)*W*.0025;dy=(rnd()-.5)*H*.006}
+  if(side===0){x=px+t*pw;y=py;dx=(rnd()-.5)*W*.006;dy=-(.5+rnd()*2.8)*W*.004}
+  else if(side===1){x=px+pw;y=py+t*ph;dx=(.5+rnd()*2.8)*W*.004;dy=(rnd()-.5)*H*.006}
+  else if(side===2){x=px+(1-t)*pw;y=py+ph;dx=(rnd()-.5)*W*.006;dy=(.5+rnd()*2.8)*W*.004}
+  else{x=px;y=py+(1-t)*ph;dx=-(.5+rnd()*2.8)*W*.004;dy=(rnd()-.5)*H*.006}
   ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+dx*.45,y+dy*.45,x+dx,y+dy);
   ctx.lineWidth=.45+rnd()*.85;ctx.strokeStyle=rnd()>.48?'rgba(255,255,255,.68)':'rgba(126,94,64,.25)';ctx.stroke();
  }
 
- ctx.beginPath();ctx.moveTo(px+1,py+2);ctx.lineTo(px+pw-1,py+2);ctx.moveTo(px+2,py+1);ctx.lineTo(px+2,py+ph-1);
- ctx.strokeStyle='rgba(255,255,255,.88)';ctx.lineWidth=Math.max(1.5,W*.0022);ctx.stroke();
- ctx.beginPath();ctx.moveTo(px+pw-2,py+3);ctx.lineTo(px+pw-2,py+ph-2);ctx.lineTo(px+3,py+ph-2);
- ctx.strokeStyle='rgba(133,102,73,.20)';ctx.lineWidth=Math.max(1.4,W*.0018);ctx.stroke();
- ctx.beginPath();ctx.moveTo(px+5,py+5);ctx.lineTo(px+pw-5,py+5);ctx.moveTo(px+5,py+5);ctx.lineTo(px+5,py+ph-5);
- ctx.strokeStyle='rgba(255,255,255,.34)';ctx.lineWidth=.8;ctx.stroke();ctx.restore();
+ // 不再绘制矩形直边高光；纸张边缘只沿真实撕裂路径呈现明暗层次。
+ ctx.restore();
  // 四款内置火漆印章，加一款独立的自定义上传印章；图片保存在当前浏览器。
  const sealOption=waxSealOptions.find(item=>item.id===selectedWaxSeal)||waxSealOptions.find(item=>item.id==='burgundy');
  const sealSrc=getWaxSealSrc(sealOption);
