@@ -39,7 +39,7 @@
 .editor-bottom{display:flex;align-items:center;gap:8px;padding:11px 15px 14px;border-top:1px solid #eee8df;background:#fffdf9}.reset-button{border:1px solid #ded7cc;background:#fffdfa;color:#81786d;border-radius:9px;padding:11px 12px;font-size:11px}.generate-button{flex:1;border:0;border-radius:11px;background:#348a6b;color:#fff;padding:13px 12px;font-size:13px;font-weight:600;box-shadow:0 5px 14px rgba(49,130,101,.18)}.generate-button:hover{background:#28785d}
 .preview-column{min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;padding:18px 11px 8px}.preview-topline{width:100%;display:flex;align-items:end;justify-content:space-between;gap:8px;padding:0 6px 11px}.preview-topline h2{font:600 22px "Songti SC",STSong,serif;margin:3px 0 0;color:#39332c}.preview-counter{font-size:10px;color:#a49a8e;white-space:nowrap}.live-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#60a17f;margin:0 5px 1px 8px}
 .preview-stage{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;padding:7px 12px 13px}#preview{display:block;max-height:100%;max-width:100%;width:auto;height:auto;object-fit:contain;box-shadow:0 11px 27px rgba(44,35,25,.19);border-radius:10px;background:#fff}
-.preview-stage.wax-seal-stage{flex:0 0 auto;min-height:470px}.preview-column.wax-seal-column{min-height:680px}#preview.wax-seal-preview{display:block;visibility:visible;opacity:1;flex:none;width:min(100%,300px);height:auto;max-width:100%;max-height:450px;aspect-ratio:2/3;object-fit:contain;background:#050505;box-shadow:0 11px 27px rgba(44,35,25,.19);}
+.preview-stage.wax-seal-stage{flex:0 0 auto;min-height:470px;background:transparent}.preview-column.wax-seal-column{min-height:680px;background:transparent}#preview.wax-seal-preview{display:block;visibility:visible;opacity:1;flex:none;width:min(100%,300px);height:auto;max-width:100%;max-height:450px;aspect-ratio:2/3;object-fit:contain;background:transparent;box-shadow:none;}
 .preview-actions{width:100%;display:flex;justify-content:center;gap:12px;padding:10px 0 7px}.download-button,.save-button{min-width:145px;border:1px solid #d8d0c5;border-radius:28px;padding:12px 18px;background:#fbf9f4;color:#675f55;font-size:12px}.save-button{border-color:#4b967a;color:#317b61;background:#fbfffb}.download-button span,.save-button span{font-size:15px;margin-right:7px}.preview-footnote{font-size:9px;color:#aaa196;text-align:center;margin:4px 0 0;line-height:1.5}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,15px);opacity:0;pointer-events:none;padding:10px 17px;border-radius:24px;background:#36352f;color:#fff;font-size:12px;box-shadow:0 7px 22px #0002;transition:.2s;z-index:30}.toast.show{opacity:1;transform:translate(-50%,0)}
 .modal-backdrop{position:fixed;inset:0;background:rgba(37,33,28,.35);display:grid;place-items:center;padding:18px;z-index:25}.modal-backdrop.hidden{display:none}.works-modal{width:min(760px,100%);max-height:min(80vh,700px);overflow:auto;background:#fffdf8;border:1px solid #e7dfd3;border-radius:20px;padding:22px;box-shadow:0 20px 80px #0002}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.modal-head h2{margin:4px 0 0;font:24px "Songti SC",STSong,serif}.saved-works-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:13px}.saved-work{border:1px solid #e6ded2;background:#fff;border-radius:12px;padding:8px;text-align:left}.saved-work img{width:100%;aspect-ratio:3/4;object-fit:contain;background:#f2eee6;border-radius:7px}.saved-work strong{display:block;font-size:11px;margin:7px 0 3px}.saved-work small{display:block;font-size:10px;color:#999}
@@ -293,56 +293,111 @@ function installPaletteFillRectPatch(ctx,W,H){
  };
 }
 function drawWaxSealCard(ctx,W,H){
- // 火漆藏笺重建版：只使用基础 Canvas 2D API，独立于其他系列的绘制补丁。
+ // 火漆藏笺：透明画布 + 暖象牙白纤维纸 + 精细酒红浮雕蜡印。
  ctx.save();
  ctx.setTransform(1,0,0,1,0,0);
  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
  ctx.shadowBlur=0;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;
- ctx.fillStyle='#050505';ctx.fillRect(0,0,W,H);
+ // 不绘制画布底色：纸张以外保持透明。
  const px=W*.10,py=H*.129,pw=W*.815,ph=H*.642,cx=W*.5,cy=H*.128;
- // 暖象牙白纸张
- ctx.save();ctx.shadowColor='rgba(0,0,0,.32)';ctx.shadowBlur=16;ctx.shadowOffsetY=5;
+ // 纸张柔和投影与暖象牙白底色
+ ctx.save();ctx.shadowColor='rgba(52,38,26,.20)';ctx.shadowBlur=Math.max(8,W*.012);ctx.shadowOffsetY=Math.max(2,H*.003);
  const paper=ctx.createLinearGradient(px,py,px+pw,py+ph);
- paper.addColorStop(0,'#faf6ee');paper.addColorStop(.52,'#f5f0e8');paper.addColorStop(1,'#eee7dc');
+ paper.addColorStop(0,'#fbf8f1');paper.addColorStop(.48,'#f6f1e8');paper.addColorStop(1,'#f0e9de');
  ctx.fillStyle=paper;ctx.fillRect(px,py,pw,ph);ctx.restore();
- // 细密纸浆颗粒与少量纤维
+ // 纸浆云纹：极浅的暖灰、奶油白层次，不做旧黄斑。
  let seed=38171;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
- for(let i=0;i<3000;i++){const x=px+rnd()*pw,y=py+rnd()*ph;ctx.fillStyle=rnd()>.52?'rgba(255,255,255,.18)':'rgba(115,91,67,.045)';ctx.fillRect(x,y,.5+rnd()*.8,.5+rnd()*.8)}
- for(let i=0;i<130;i++){const x=px+rnd()*pw,y=py+rnd()*ph,l=3+rnd()*15;ctx.strokeStyle=rnd()>.5?'rgba(255,255,255,.19)':'rgba(132,108,83,.075)';ctx.lineWidth=.55;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+l,y+(rnd()-.5)*1.5);ctx.stroke()}
- ctx.strokeStyle='#743a32';ctx.lineWidth=1.5;ctx.strokeRect(px+.5,py+.5,pw-1,ph-1);
- if(paletteOverride){ctx.save();ctx.globalCompositeOperation='color';ctx.globalAlpha=.14;ctx.fillStyle=selectedColor;ctx.fillRect(px,py,pw,ph);ctx.restore()}
- // 火漆外轮廓：用缩放圆形构造椭圆，避免依赖额外绘图方法
- const waxOval=(rx,ry,fill,stroke,lineWidth=1)=>{
-  ctx.beginPath();ctx.save();ctx.translate(cx,cy);ctx.scale(rx,ry);ctx.arc(0,0,1,0,Math.PI*2);ctx.restore();
-  if(fill){ctx.fillStyle=fill;ctx.fill()}
-  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lineWidth;ctx.stroke()}
- };
- ctx.save();ctx.shadowColor='rgba(0,0,0,.62)';ctx.shadowBlur=20;ctx.shadowOffsetY=8;
- const wax=ctx.createRadialGradient(cx-W*.045,cy-H*.035,2,cx,cy,W*.16);
- wax.addColorStop(0,'#bd3439');wax.addColorStop(.35,'#94151e');wax.addColorStop(.72,'#690811');wax.addColorStop(1,'#350307');
- waxOval(W*.125,H*.066,wax,'#390308',5);ctx.restore();
- waxOval(W*.119,H*.061,null,'#bd4246',5);
- waxOval(W*.105,H*.052,'#780b14','#4a0409',3);
- waxOval(W*.095,H*.045,null,'rgba(219,94,91,.72)',2);
- // 环形压纹、珠点和古典卷草
- for(let i=0;i<36;i++){
-  const a=i*Math.PI*2/36,x=cx+Math.cos(a)*W*.088,y=cy+Math.sin(a)*H*.037;
-  ctx.beginPath();ctx.arc(x,y,2.2,0,Math.PI*2);ctx.fillStyle=i%2?'#c34b4d':'#4a050b';ctx.fill();
-  ctx.beginPath();ctx.arc(cx+Math.cos(a)*W*.097,cy+Math.sin(a)*H*.044,1.15,0,Math.PI*2);ctx.fillStyle='rgba(235,133,124,.8)';ctx.fill();
+ for(let i=0;i<46;i++){
+  const x=px+rnd()*pw,y=py+rnd()*ph,rx=W*(.012+rnd()*.045),ry=H*(.004+rnd()*.014);
+  const g=ctx.createRadialGradient(x,y,0,x,y,Math.max(rx,ry));
+  g.addColorStop(0,rnd()>.48?'rgba(255,255,255,.105)':'rgba(155,128,98,.035)');g.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle=g;ctx.fillRect(x-rx,y-ry,rx*2,ry*2);
  }
- for(let side of [-1,1]){
-  ctx.save();ctx.strokeStyle='rgba(223,119,111,.72)';ctx.lineWidth=1.7;
-  for(let j=0;j<4;j++){const x=cx+side*(W*.035+j*5),y=cy+(j-1.5)*9;ctx.beginPath();ctx.moveTo(x,y+11);ctx.bezierCurveTo(x-side*12,y+3,x+side*12,y-5,x,y-12);ctx.bezierCurveTo(x-side*6,y-7,x-side*7,y+1,x,y+2);ctx.stroke()}
+ // 细密纸浆颗粒：大小、明暗、密度自然变化
+ for(let i=0;i<7600;i++){
+  const x=px+rnd()*pw,y=py+rnd()*ph,r=.22+rnd()*.72;
+  const tone=rnd();
+  ctx.fillStyle=tone>.56?'rgba(255,255,255,'+(.07+rnd()*.15)+')':tone>.13?'rgba(119,96,72,'+(.018+rnd()*.045)+')':'rgba(181,151,116,.055)';
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+ }
+ // 长短交错的植物纤维、纸浆丝与微弱压纹
+ for(let i=0;i<560;i++){
+  const x=px+rnd()*pw,y=py+rnd()*ph,len=2+rnd()*23,drift=(rnd()-.5)*3.2;
+  ctx.beginPath();ctx.moveTo(x,y);ctx.bezierCurveTo(x+len*.28,y+drift,x+len*.68,y-drift*.45,x+len,y+drift*.25);
+  ctx.lineWidth=.35+rnd()*.65;
+  ctx.strokeStyle=rnd()>.53?'rgba(255,255,255,'+(.13+rnd()*.19)+')':'rgba(125,101,76,'+(.035+rnd()*.075)+')';
+  ctx.stroke();
+ }
+ // 极细的交织纸纤维纹理
+ for(let i=0;i<120;i++){
+  const x=px+rnd()*pw,y=py+rnd()*ph,len=5+rnd()*13;
+  ctx.strokeStyle=rnd()>.5?'rgba(255,255,255,.14)':'rgba(153,126,96,.055)';
+  ctx.lineWidth=.45;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+len,y+(rnd()-.5)*2);ctx.stroke();
+ }
+ // 纸张边缘：细暖棕描边与内侧柔和压痕
+ ctx.strokeStyle='rgba(116,72,57,.78)';ctx.lineWidth=1.35;ctx.strokeRect(px+.5,py+.5,pw-1,ph-1);
+ ctx.strokeStyle='rgba(255,255,255,.52)';ctx.lineWidth=.8;ctx.strokeRect(px+2,py+2,pw-4,ph-4);
+ // 火漆椭圆路径工具
+ const ellipsePath=(x,y,rx,ry)=>{ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2)};
+ const waxOval=(rx,ry,fill,stroke,lineWidth=1)=>{
+  ellipsePath(cx,cy,rx,ry);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lineWidth;ctx.stroke()}
+ };
+ // 蜡封立体主体：深酒红边缘、中央柔亮高光、厚实外缘
+ ctx.save();ctx.shadowColor='rgba(30,0,3,.48)';ctx.shadowBlur=W*.022;ctx.shadowOffsetY=H*.006;
+ const wax=ctx.createRadialGradient(cx-W*.045,cy-H*.038,2,cx+W*.008,cy+H*.004,W*.145);
+ wax.addColorStop(0,'#c34b4d');wax.addColorStop(.22,'#a92730');wax.addColorStop(.53,'#86101a');wax.addColorStop(.78,'#650710');wax.addColorStop(1,'#350207');
+ waxOval(W*.125,H*.066,wax,'#390308',W*.004);ctx.restore();
+ waxOval(W*.120,H*.062,null,'#b83a40',W*.0038);
+ waxOval(W*.115,H*.058,null,'rgba(45,0,5,.82)',W*.0018);
+ waxOval(W*.108,H*.053,'#790b15','#4a0309',W*.0026);
+ waxOval(W*.101,H*.048,null,'rgba(215,91,91,.72)',W*.0014);
+ // 多重细密同心压印线，形成模具压出的层叠浮雕边缘
+ for(let i=0;i<5;i++){
+  const rx=W*(.096-i*.0034),ry=H*(.045-i*.0018);
+  ellipsePath(cx,cy,rx,ry);ctx.lineWidth=i%2?W*.0008:W*.0011;
+  ctx.strokeStyle=i%2?'rgba(45,0,5,.58)':'rgba(238,126,119,.48)';ctx.stroke();
+ }
+ // 外圈珠边：每颗珠点均带暗部和高光
+ for(let i=0;i<64;i++){
+  const a=i*Math.PI*2/64,x=cx+Math.cos(a)*W*.092,y=cy+Math.sin(a)*H*.043;
+  ctx.beginPath();ctx.arc(x,y,W*.0019,0,Math.PI*2);ctx.fillStyle='#4a0309';ctx.fill();
+  ctx.beginPath();ctx.arc(x-W*.00045,y-H*.0005,W*.00085,0,Math.PI*2);ctx.fillStyle='rgba(255,157,145,.76)';ctx.fill();
+ }
+ // 内圈精致花叶纹：双侧卷草、叶片与小型涡卷
+ for(const side of [-1,1]){
+  ctx.save();ctx.strokeStyle='rgba(224,126,119,.78)';ctx.lineWidth=W*.00135;ctx.lineCap='round';ctx.lineJoin='round';
+  for(let j=0;j<5;j++){
+   const x=cx+side*W*(.025+j*.009),y=cy+(j-2)*H*.008;
+   ctx.beginPath();ctx.moveTo(x,y+H*.009);
+   ctx.bezierCurveTo(x-side*W*.012,y+H*.004,x+side*W*.009,y-H*.006,x,y-H*.013);
+   ctx.bezierCurveTo(x-side*W*.006,y-H*.008,x-side*W*.008,y+H*.001,x,y+H*.003);ctx.stroke();
+   ctx.beginPath();ctx.ellipse(x+side*W*.004,y-H*.003,W*.0032,H*.0022,side*.55,0,Math.PI*2);ctx.stroke();
+  }
+  // 卷草末端的细小涡卷
+  for(let j=0;j<3;j++){
+   const x=cx+side*W*(.052+j*.006),y=cy+(j-1)*H*.015;
+   ctx.beginPath();ctx.arc(x,y,W*.005,side===1?Math.PI*.15:Math.PI*.85,side===1?Math.PI*1.7:Math.PI*2.7,side<0);ctx.stroke();
+  }
   ctx.restore();
  }
- // THS 压印字样与高光
+ // 上下方对称小型花饰
+ for(const sign of [-1,1]){
+  ctx.save();ctx.translate(cx,cy+sign*H*.034);ctx.strokeStyle='rgba(224,126,119,.82)';ctx.fillStyle='rgba(88,3,12,.65)';ctx.lineWidth=W*.0012;
+  ctx.beginPath();ctx.moveTo(0,-sign*H*.007);ctx.bezierCurveTo(-W*.008,-sign*H*.002,-W*.008,sign*H*.004,0,sign*H*.008);ctx.bezierCurveTo(W*.008,sign*H*.004,W*.008,-sign*H*.002,0,-sign*H*.007);ctx.stroke();
+  for(let k=-1;k<=1;k++){ctx.beginPath();ctx.ellipse(k*W*.006,sign*H*.001,W*.0025,H*.004,k*.45,0,Math.PI*2);ctx.fill();ctx.stroke()}
+  ctx.restore();
+ }
+ // THS 字母采用深色压痕 + 红色凸面 + 顶部高光，模拟压印立体字
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold '+Math.round(W*.075)+'px Georgia,"Times New Roman",serif';
- ctx.fillStyle='rgba(32,0,3,.72)';ctx.fillText('THS',cx+2,cy+4);
- ctx.fillStyle='#a52b30';ctx.fillText('THS',cx,cy+1);
- ctx.fillStyle='rgba(242,139,130,.55)';ctx.fillText('THS',cx-1,cy-1);
- ctx.save();ctx.globalAlpha=.28;ctx.strokeStyle='#f18b80';ctx.lineWidth=3;
- ctx.beginPath();ctx.arc(cx-W*.018,cy-H*.033,W*.064,Math.PI*1.12,Math.PI*1.78);ctx.stroke();ctx.restore();
- // 文字排版
+ ctx.fillStyle='rgba(30,0,3,.76)';ctx.fillText('THS',cx+W*.002,cy+H*.003);
+ ctx.fillStyle='#8d111b';ctx.fillText('THS',cx,cy+H*.001);
+ ctx.fillStyle='rgba(244,139,129,.58)';ctx.fillText('THS',cx-W*.001,cy-H*.001);
+ // 中心字样上下微小装饰点
+ for(const sign of [-1,1]){
+  ctx.beginPath();ctx.arc(cx,cy+sign*H*.029,W*.0021,0,Math.PI*2);ctx.fillStyle='#d16b67';ctx.fill();
+  ctx.beginPath();ctx.arc(cx,cy+sign*H*.029,W*.001,0,Math.PI*2);ctx.fillStyle='#4b0309';ctx.fill();
+ }
+ // 文字排版沿用现有字段与字体设置
  const fontMap={serif:'Georgia,"Songti SC","Noto Serif SC",serif',huiwen:'"Huiwen-mincho","汇文明朝体","Noto Serif SC",serif',dongguan:'"STDongGuanTi","上图东观体","Noto Serif SC",serif',hand:'"DymonShouXieTi","手写体","KaiTi",cursive',jinghua:'"KingHwaOldSong","京华老宋体","Noto Serif SC",serif',sans:'Arial,"Microsoft YaHei",sans-serif',mono:'monospace'};
  const fontKey=$('font').value,family=fontKey==='custom'&&customFont?'AnyeeCustom':(fontMap[fontKey]||fontMap.serif);
  const quote=$('quote').value||'在这里写下值得收藏的一句话。';
