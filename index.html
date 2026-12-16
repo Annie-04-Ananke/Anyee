@@ -115,7 +115,7 @@ const series=[
  {id:'lit',kind:'book',name:'文学',count:9,desc:'纸和铅字的味道',sub:'书页实景与暖调光影',variants:['书页特写','咖啡书页','手写信纸','暖光书页','白玫瑰书页','牛皮纸条','灰纸印字','暗调开卷','床品书封']},
  {id:'minimal',kind:'book',name:'极简',count:8,desc:'只留最重要的那几句',sub:'留白、色块与强对比',variants:['光影引号','红字纸纹','竖排水印','档案留白','红白色块','信笺排版','黑底红字','蓝字水印']},
  {id:'classicPaper',kind:'book',name:'复古文学纸页',count:6,desc:'像一页值得珍藏的旧书纸页',sub:'明朝体、细横线与六种纸张材质',variants:['原始象牙白','暗黑做旧皮革','复古牛皮纸','明亮羊皮纸','泛黄宣纸','冷灰棉麻纸']},
- {id:'vintageVelvet',kind:'book',name:'复古丝绒系列',count:2,desc:'酒红丝绒与古典珍藏信笺',sub:'酒红丝绒、古典信笺与立体火漆封印',variants:['酒红蕾丝信笺','火漆封印信笺']},
+ {id:'vintageVelvet',kind:'book',name:'复古丝绒系列',count:2,desc:'酒红丝绒与古典珍藏信笺',sub:'酒红丝绒、古典信笺与立体火漆封印',variants:['酒红蕾丝信笺','火漆藏笺']},
  {id:'ticket',kind:'film',name:'影视票根',count:5,desc:'把一场故事留作纪念',sub:'票券、齿孔与观影档案',variants:['黑色场记板长票','竖版影院票','横版复古电影票','黑底收藏票','可撕双联票']},
  {id:'poster',kind:'film',name:'影视海报台词',count:2,desc:'让喜欢的台词成为海报',sub:'剧照、蒙版与中英文字',variants:['半透明色块','暗部留白']}
 ];
@@ -372,6 +372,7 @@ function renderCore(){
 
  // 复古丝绒系列·火漆藏笺：独立绘制，不影响既有酒红蕾丝信笺。
  if(s==='vintageVelvet' && v===1){
+  try{
   const rand=(function(z){return function(){z=(z*9301+49297)%233280;return z/233280}})(8241);
   // 深色画布与柔和暗角，保留参考图中纸张周围的黑色留白。
   ctx.fillStyle='#050505';ctx.fillRect(0,0,W,H);
@@ -491,6 +492,35 @@ function renderCore(){
   if(date){ctx.fillStyle='#9B8977';ctx.font='15px Georgia,"Times New Roman",serif';ctx.fillText(date.replace(/-/g,' / '),cx,py+ph*.88)}
   if(thought){ctx.fillStyle=customTextColor||'#665448';ctx.font='17px '+family;const note=wrapText(ctx,thought,maxTextW).slice(0,2);note.forEach((line,i)=>ctx.fillText(line,cx,py+ph*.93+i*23))}
   ctx.textAlign='left';ctx.textBaseline='alphabetic';return;
+  }catch(error){
+   // 火漆款的高级纹理若在特定浏览器失败，退回基础 Canvas 绘制，绝不留空白预览。
+   console.error('[Anyee] 火漆藏笺绘制失败，已启用备用渲染：',error);
+   try{
+    ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.shadowBlur=0;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;
+    ctx.clearRect(0,0,W,H);ctx.fillStyle='#050505';ctx.fillRect(0,0,W,H);
+    const fx=W*.09,fy=H*.129,fw=W*.82,fh=H*.652;
+    ctx.fillStyle='#F5F0E7';ctx.fillRect(fx,fy,fw,fh);
+    ctx.strokeStyle='#71352D';ctx.lineWidth=2;ctx.strokeRect(fx+1,fy+1,fw-2,fh-2);
+    const sx=W*.5,sy=H*.128;
+    ctx.save();ctx.translate(sx,sy);ctx.scale(1,.72);
+    ctx.beginPath();ctx.arc(0,0,W*.124,0,Math.PI*2);ctx.fillStyle='#790D15';ctx.fill();
+    ctx.lineWidth=9;ctx.strokeStyle='#B52A30';ctx.stroke();
+    ctx.beginPath();ctx.arc(0,0,W*.098,0,Math.PI*2);ctx.lineWidth=2;ctx.strokeStyle='rgba(235,105,100,.7)';ctx.stroke();
+    ctx.restore();
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='52px Georgia,"Times New Roman",serif';
+    ctx.fillStyle='#D36A68';ctx.fillText('THS',sx,sy);
+    const fallbackQuote=String(quote||'在这里写下值得收藏的一句话。');
+    ctx.textBaseline='alphabetic';ctx.fillStyle=customTextColor||'#40352E';ctx.font='36px '+serif;
+    const fallbackLines=wrapText(ctx,fallbackQuote,fw*.76).slice(0,8);
+    const startY=fy+fh*.51-(fallbackLines.length-1)*58/2;
+    fallbackLines.forEach((line,i)=>ctx.fillText(line,sx,startY+i*58));
+    const fallbackMeta=[creator,role].filter(Boolean).join('  ·  ');
+    if(fallbackMeta){ctx.fillStyle='#80695A';ctx.font='italic 20px '+serif;ctx.fillText(fallbackMeta,sx,fy+fh*.84)}
+    if(date){ctx.fillStyle='#9B8977';ctx.font='15px Georgia';ctx.fillText(date.replace(/-/g,' / '),sx,fy+fh*.89)}
+    ctx.textAlign='left';ctx.textBaseline='alphabetic';
+   }catch(fallbackError){console.error('[Anyee] 火漆藏笺备用渲染也失败：',fallbackError)}
+   return;
+  }
  }
  // 复古文学纸页：独立的文学书页版式，六种可切换纸张材质。
  if(classicPaper){
