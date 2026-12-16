@@ -344,6 +344,7 @@ function drawWaxSealCard(ctx,W,H){
   paper=document.createElement('canvas');paper.width=W;paper.height=H;
   const p=paper.getContext('2d');
   if(!p){ctx.restore();return}
+  p.lineJoin='round';
   const shape=(seed,offsetX=0,offsetY=0,rough=1)=>{
    const r=randOf(seed),sides=[
     {len:pw,point:t=>[px+pw*t,py],nx:0,ny:-1},
@@ -385,6 +386,16 @@ function drawWaxSealCard(ctx,W,H){
   const tex=document.createElement('canvas');tex.width=512;tex.height=512;
   const tx=tex.getContext('2d'),tr=randOf(450271);
   tx.fillStyle='#B9A17B';tx.fillRect(0,0,512,512);
+  // 多个尺度的云状纸浆噪声叠加，模拟分形颗粒而不依赖SVG滤镜。
+  for(let octave=0;octave<4;octave++){
+   const cell=[92,48,24,12][octave],amount=[18,34,58,92][octave];
+   for(let n=0;n<amount;n++){
+    const x=tr()*512,y=tr()*512,rad=cell*(.35+tr()*.8),alpha=[.035,.026,.018,.012][octave];
+    const g=tx.createRadialGradient(x,y,rad*.04,x,y,rad);
+    g.addColorStop(0,'rgba(116,83,48,'+alpha+')');g.addColorStop(.62,'rgba(155,123,82,'+(alpha*.45)+')');g.addColorStop(1,'rgba(155,123,82,0)');
+    tx.fillStyle=g;tx.beginPath();tx.arc(x,y,rad,0,Math.PI*2);tx.fill();
+   }
+  }
   for(let i=0;i<26000;i++){
    const x=tr()*512,y=tr()*512,a=.025+tr()*.105;
    tx.fillStyle=tr()>.48?'rgba(255,250,235,'+a+')':'rgba(92,65,35,'+(a*.7)+')';
