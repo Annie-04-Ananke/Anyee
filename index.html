@@ -471,7 +471,7 @@ function drawWaxSealCard(ctx,W,H){
   // 印章与纸张接触处的轻微受压暗影。
   ctx.fillStyle='rgba('+hexRgb(mix(sealTone,paperDeep,.30)).join(',')+',.16)';
   ctx.shadowColor='rgba(85,55,25,.30)';ctx.shadowBlur=W*.018;ctx.shadowOffsetY=H*.006;
-  ctx.beginPath();ctx.ellipse(cx,py+sealH*.19,sealW*.43,Math.max(3,sealH*.075),0,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.ellipse(cx,py+sealH*.035,sealW*.52,Math.max(3,sealH*.06),0,0,Math.PI*2);ctx.fill();
   ctx.restore();
   ctx.drawImage(sealImage,cx-sealW/2,py-sealH/2,sealW,sealH);
   ctx.restore();
