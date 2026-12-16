@@ -340,7 +340,8 @@ function drawWaxSealCard(ctx,W,H){
  const px=W*.10,py=H*.129,pw=W*.815,ph=H*.642,cx=W*.5;
  const cache=drawWaxSealCard.__paperCache||(drawWaxSealCard.__paperCache=new Map());
  const cacheKey=W+'x'+H;
- let paperImage=cache.get(cacheKey),paperClipPath=null;
+ const clipCache=drawWaxSealCard.__clipCache||(drawWaxSealCard.__clipCache=new Map());
+ let paperImage=cache.get(cacheKey),paperClipPath=clipCache.get(cacheKey)||null;
  if(!paperImage){
   const randFor=seed=>()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
   function roughPaperPath(seed,inset=0){
@@ -361,7 +362,7 @@ function drawWaxSealCard(ctx,W,H){
    }});
    return 'M '+pts.map(p=>p[0].toFixed(2)+' '+p[1].toFixed(2)).join(' L ')+' Z';
   }
-  const topPath=roughPaperPath(38171,0),midPath=roughPaperPath(92741,1.5),basePath=roughPaperPath(164053,3);\n  paperClipPath=new Path2D(topPath);
+  const topPath=roughPaperPath(38171,0),midPath=roughPaperPath(92741,1.5),basePath=roughPaperPath(164053,3);\n  paperClipPath=new Path2D(topPath);clipCache.set(cacheKey,paperClipPath);
   const rnd=randFor(77123),fibers=[];
   // 短而断续的纸浆纤维：只贴着轮廓分布，不做整圈柔光。
   const sample=(seed)=>{const rr=randFor(seed),arr=[];for(let i=0;i<Math.ceil((pw+ph)*.32);i++){
