@@ -261,8 +261,10 @@ function applyTextColorPatch(ctx){
  ctx.__anyeeTextColorPatch=true;
 }
 const aniseolRibbon=new Image();
-aniseolRibbon.src='./assets/aniseol-lace-ribbon.png?v=20261217-original-art';
-aniseolRibbon.onload=()=>{if(activeSeries&&activeSeries.id==='vintageVelvet')renderCore()};
+aniseolRibbon.decoding='sync';
+aniseolRibbon.onload=()=>{console.info('[Anyee] Aniseol ribbon loaded',aniseolRibbon.naturalWidth,aniseolRibbon.naturalHeight);renderCore()};
+aniseolRibbon.onerror=()=>{console.error('[Anyee] Aniseol ribbon failed to load:',aniseolRibbon.src)};
+aniseolRibbon.src='/Anyee/assets/aniseol-lace-ribbon.png?v=20261217-original-art-fix2';
 const ivoryRelief=new Image();
 ivoryRelief.src='./assets/classic-paper-3d-relief.svg?v=20261211-relief-reset-2';
 ivoryRelief.onload=()=>{if(activeSeries&&activeSeries.id==='classicPaper'&&variant===0)renderCore()};
@@ -328,7 +330,7 @@ function renderCore(){
   ctx.save();ctx.shadowColor='rgba(70,48,25,.22)';ctx.shadowBlur=14;ctx.shadowOffsetY=5;const pg=ctx.createLinearGradient(px,py,px+pw,py+ph);pg.addColorStop(0,'#f2ead9');pg.addColorStop(.5,'#f8f2e5');pg.addColorStop(1,'#eee5d3');ctx.fillStyle=pg;ctx.fillRect(px,py,pw,ph);ctx.restore();
   for(let i=0;i<1000;i++){const x=px+rand()*pw,y=py+rand()*ph;ctx.fillStyle=rand()>.5?'rgba(255,255,255,.08)':'rgba(145,119,83,.035)';ctx.fillRect(x,y,.6,.6)}
   // Aniseol 欧根纱蕾丝字样：取代原有顶部蝴蝶结，保留透明织物质感。
-  if(aniseolRibbon.complete&&aniseolRibbon.naturalWidth){ctx.save();ctx.globalAlpha=1;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(aniseolRibbon,95,t-38,710,200);ctx.restore()}
+  if(aniseolRibbon.complete&&aniseolRibbon.naturalWidth>0){ctx.save();ctx.globalAlpha=1;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';const ribbonW=760,ribbonH=ribbonW*aniseolRibbon.naturalHeight/aniseolRibbon.naturalWidth;ctx.drawImage(aniseolRibbon,(W-ribbonW)/2,t-42,ribbonW,ribbonH);ctx.restore()}
   ctx.strokeStyle=sh;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(250,b-68);ctx.bezierCurveTo(290,b-135,350,b-30,450,b-78);ctx.bezierCurveTo(550,b-30,610,b-135,650,b-68);ctx.stroke();for(let x=290;x<=610;x+=38){leaf(x,b-75,x%76?-.5:.5);leaf(x,b-48,x%76?.5:-.5)}
   ctx.save();ctx.shadowColor='rgba(100,76,48,.18)';ctx.shadowBlur=5;ctx.fillStyle='#e8ddc8';ctx.beginPath();ctx.moveTo(350,b-58);ctx.quadraticCurveTo(450,b-5,550,b-58);ctx.quadraticCurveTo(525,b-15,450,b-22);ctx.quadraticCurveTo(375,b-15,350,b-58);ctx.fill();ctx.restore();
   const fs=Math.max(27,Math.min(43,42-(String(quote).length>100?7:String(quote).length>65?4:0)));ctx.fillStyle=customTextColor||'#514238';ctx.font='400 '+fs+'px '+serif;ctx.textAlign='center';const parts=String(quote).split(/\n+/),lines=[];parts.forEach((p,i)=>{lines.push.apply(lines,wrapText(ctx,p,460));if(i<parts.length-1)lines.push('')});const lh=fs*1.72,total=Math.max(1,lines.length)*lh;let yy=py+ph*.46-total/2+fs;lines.forEach(line=>{if(line)ctx.fillText(line,W/2,yy);yy+=lh});
