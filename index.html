@@ -381,9 +381,9 @@ function drawWaxSealCard(ctx,W,H){
   const main=shape(164053,0),pad1=shape(55739,1),pad2=shape(92741,2);
   // 仅右侧、底部露出两层浅米色垫纸，错位控制在 4–8px。
   const backing=(path,dx,dy,fill)=>{
-   p.save();p.shadowColor='rgba(92,65,35,.20)';p.shadowBlur=5*scale;p.shadowOffsetX=1.5*scale;p.shadowOffsetY=3*scale;
+   p.save();p.translate(dx,dy);p.shadowColor='rgba(92,65,35,.20)';p.shadowBlur=5*scale;p.shadowOffsetX=1.5*scale;p.shadowOffsetY=3*scale;
    p.fillStyle=fill;p.fill(path);p.restore();
-   p.save();p.translate(dx,dy);p.strokeStyle='rgba(255,249,235,.72)';p.lineWidth=2.2*scale;p.lineJoin='round';p.stroke(path);p.restore();
+   p.save();p.translate(dx,dy);p.strokeStyle='rgba(255,249,235,.72)';p.lineWidth=2.2*scale;p.lineJoin='round';p.lineCap='round';p.stroke(path);p.restore();
   };
   backing(pad2,8*scale,8*scale,'#E9D8BD');
   backing(pad1,4.5*scale,5*scale,'#F0E1C9');
