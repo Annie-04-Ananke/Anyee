@@ -260,6 +260,9 @@ function applyTextColorPatch(ctx){
  };
  ctx.__anyeeTextColorPatch=true;
 }
+const aniseolRibbon=new Image();
+aniseolRibbon.src='./assets/aniseol-lace-ribbon.svg?v=20261217-aniseol';
+aniseolRibbon.onload=()=>{if(activeSeries&&activeSeries.id==='vintageVelvet')renderCore()};
 const ivoryRelief=new Image();
 ivoryRelief.src='./assets/classic-paper-3d-relief.svg?v=20261211-relief-reset-2';
 ivoryRelief.onload=()=>{if(activeSeries&&activeSeries.id==='classicPaper'&&variant===0)renderCore()};
@@ -326,21 +329,8 @@ function renderCore(){
   for(let x=290;x<=610;x+=40){leaf(x,t+69,x%80?-.6:.6);leaf(x,t+91,x%80?.5:-.5)}flower(330,t+83,22);flower(570,t+83,22);
   ctx.save();ctx.shadowColor='rgba(70,48,25,.22)';ctx.shadowBlur=14;ctx.shadowOffsetY=5;const pg=ctx.createLinearGradient(px,py,px+pw,py+ph);pg.addColorStop(0,'#f2ead9');pg.addColorStop(.5,'#f8f2e5');pg.addColorStop(1,'#eee5d3');ctx.fillStyle=pg;ctx.fillRect(px,py,pw,ph);ctx.restore();
   for(let i=0;i<1000;i++){const x=px+rand()*pw,y=py+rand()*ph;ctx.fillStyle=rand()>.5?'rgba(255,255,255,.08)':'rgba(145,119,83,.035)';ctx.fillRect(x,y,.6,.6)}
-  // 半透明欧根纱蕾丝蝴蝶结：浅米白花纹织带、细密网纱与刺绣花朵。
-  const lace='rgba(250,242,224,.48)',laceEdge='rgba(255,250,237,.88)',laceShade='rgba(167,145,117,.48)';
-  const lacePath=(draw)=>{ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.shadowColor='rgba(35,12,8,.22)';ctx.shadowBlur=3;ctx.shadowOffsetY=2;ctx.strokeStyle=lace;ctx.lineWidth=25;ctx.beginPath();draw();ctx.stroke();ctx.shadowColor='transparent';ctx.lineWidth=1.35;ctx.strokeStyle=laceEdge;ctx.beginPath();draw();ctx.stroke();ctx.lineWidth=1;ctx.strokeStyle=laceShade;ctx.setLineDash([2,3]);ctx.beginPath();draw();ctx.stroke();ctx.setLineDash([]);ctx.restore()};
-  const laceFlower=(x,y,r)=>{ctx.save();ctx.translate(x,y);for(let k=0;k<6;k++){ctx.rotate(Math.PI/3);ctx.beginPath();ctx.ellipse(0,-r*.52,r*.27,r*.5,0,0,Math.PI*2);ctx.fillStyle='rgba(255,249,235,.72)';ctx.fill();ctx.strokeStyle='rgba(177,153,122,.7)';ctx.lineWidth=.8;ctx.stroke()}ctx.beginPath();ctx.arc(0,0,r*.19,0,Math.PI*2);ctx.fillStyle='rgba(199,177,146,.85)';ctx.fill();ctx.restore()};
-  // 左右两只柔软的纱质环形袢，交叠处收束成蝴蝶结。
-  lacePath(()=>{ctx.moveTo(450,t+88);ctx.bezierCurveTo(405,t+53,352,t+23,360,t+66);ctx.bezierCurveTo(365,t+94,414,t+105,450,t+91)});
-  lacePath(()=>{ctx.moveTo(450,t+88);ctx.bezierCurveTo(489,t+48,548,t+24,542,t+65);ctx.bezierCurveTo(537,t+94,490,t+105,450,t+91)});
-  // 两条飘逸的长尾带，左侧向下卷曲，右侧斜向外舒展。
-  lacePath(()=>{ctx.moveTo(444,t+91);ctx.bezierCurveTo(420,t+119,386,t+141,389,t+180);ctx.bezierCurveTo(391,t+193,399,t+196,405,t+183)});
-  lacePath(()=>{ctx.moveTo(458,t+91);ctx.bezierCurveTo(490,t+113,529,t+129,566,t+151);ctx.bezierCurveTo(578,t+158,581,t+151,571,t+143)});
-  // 蝴蝶结中央缠绕结，使用多层半透明纱带形成柔软厚度。
-  ctx.save();ctx.shadowColor='rgba(50,24,12,.2)';ctx.shadowBlur=4;ctx.fillStyle='rgba(241,231,211,.86)';ctx.beginPath();ctx.ellipse(451,t+89,12,9,-.25,0,Math.PI*2);ctx.fill();ctx.strokeStyle=laceEdge;ctx.lineWidth=2;ctx.stroke();ctx.restore();
-  // 沿纱带分布的细小刺绣花朵与花蕾，保留透明网纱可见度。
-  [[374,t+60,5],[391,t+76,4],[414,t+83,4],[385,t+151,4],[394,t+174,4],[397,t+53,4],[423,t+65,4],[493,t+67,4],[519,t+56,5],[530,t+78,4],[502,t+91,4],[478,t+82,4],[486,t+108,4],[522,t+127,4],[547,t+140,4]].forEach(p=>laceFlower(p[0],p[1],p[2]));
-  [[405,t+59],[433,t+75],[470,t+66],[510,t+45],[380,t+97],[400,t+130],[536,t+104],[554,t+133]].forEach(p=>{ctx.save();ctx.fillStyle='rgba(255,250,239,.8)';ctx.beginPath();ctx.arc(p[0],p[1],1.8,0,Math.PI*2);ctx.fill();ctx.restore()});
+  // Aniseol 欧根纱蕾丝字样：取代原有顶部蝴蝶结，保留透明织物质感。
+  if(aniseolRibbon.complete&&aniseolRibbon.naturalWidth){ctx.save();ctx.globalAlpha=.98;ctx.drawImage(aniseolRibbon,95,t-32,710,200);ctx.restore()}
   ctx.strokeStyle=sh;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(250,b-68);ctx.bezierCurveTo(290,b-135,350,b-30,450,b-78);ctx.bezierCurveTo(550,b-30,610,b-135,650,b-68);ctx.stroke();for(let x=290;x<=610;x+=38){leaf(x,b-75,x%76?-.5:.5);leaf(x,b-48,x%76?.5:-.5)}
   ctx.save();ctx.shadowColor='rgba(100,76,48,.18)';ctx.shadowBlur=5;ctx.fillStyle='#e8ddc8';ctx.beginPath();ctx.moveTo(350,b-58);ctx.quadraticCurveTo(450,b-5,550,b-58);ctx.quadraticCurveTo(525,b-15,450,b-22);ctx.quadraticCurveTo(375,b-15,350,b-58);ctx.fill();ctx.restore();
   const fs=Math.max(27,Math.min(43,42-(String(quote).length>100?7:String(quote).length>65?4:0)));ctx.fillStyle=customTextColor||'#514238';ctx.font='400 '+fs+'px '+serif;ctx.textAlign='center';const parts=String(quote).split(/\n+/),lines=[];parts.forEach((p,i)=>{lines.push.apply(lines,wrapText(ctx,p,460));if(i<parts.length-1)lines.push('')});const lh=fs*1.72,total=Math.max(1,lines.length)*lh;let yy=py+ph*.46-total/2+fs;lines.forEach(line=>{if(line)ctx.fillText(line,W/2,yy);yy+=lh});
