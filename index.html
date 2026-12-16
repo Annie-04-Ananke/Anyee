@@ -409,7 +409,7 @@ function drawWaxSealCard(ctx,W,H){
  }
  if(sealImage.complete&&sealImage.naturalWidth>0){
   const sealW=W*.32,sealH=sealW*(sealImage.naturalHeight/sealImage.naturalWidth);
-  ctx.save();ctx.shadowColor='rgba(110,72,38,.25)';ctx.shadowBlur=W*.018;ctx.shadowOffsetX=W*.004;ctx.shadowOffsetY=H*.009;
+  ctx.save();ctx.shadowColor='rgba(120,78,38,.28)';ctx.shadowBlur=W*.018;ctx.shadowOffsetX=W*.004;ctx.shadowOffsetY=H*.009;
   ctx.drawImage(sealImage,cx-sealW/2,py-sealH/2,sealW,sealH);
   ctx.restore();
  }
