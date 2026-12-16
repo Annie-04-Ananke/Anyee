@@ -261,7 +261,7 @@ function applyTextColorPatch(ctx){
  ctx.__anyeeTextColorPatch=true;
 }
 const aniseolRibbon=new Image();
-aniseolRibbon.src='./assets/aniseol-lace-ribbon.svg?v=20261217-aniseol-v2';
+aniseolRibbon.src='./assets/aniseol-lace-ribbon.png?v=20261217-original-art';
 aniseolRibbon.onload=()=>{if(activeSeries&&activeSeries.id==='vintageVelvet')renderCore()};
 const ivoryRelief=new Image();
 ivoryRelief.src='./assets/classic-paper-3d-relief.svg?v=20261211-relief-reset-2';
@@ -324,13 +324,11 @@ function renderCore(){
   for(let y=py+8;y<py+ph-8;y+=13){for(let x=L+17;x<px-8;x+=13)dot(x,y,2,'#fff9ed',sh);for(let x=px+pw+8;x<R-10;x+=13)dot(x,y,2,'#fff9ed',sh)}
   const flower=(x,y,r)=>{for(let i=0;i<8;i++){ctx.save();ctx.translate(x,y);ctx.rotate(i*Math.PI/4);ctx.beginPath();ctx.ellipse(0,-r*.52,r*.22,r*.48,0,0,Math.PI*2);ctx.fillStyle='#f8f0df';ctx.fill();ctx.strokeStyle=sh;ctx.stroke();ctx.restore()}dot(x,y,r*.2,'#c9b99b',hi)};
   for(let x=L+42;x<R-35;x+=132){flower(x,t+42,18);flower(x,b-38,17)}for(let y=t+125;y<b-90;y+=132){flower(L+40,y,17);flower(R-40,y,17)}
-  ctx.strokeStyle=sh;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(225,t+83);ctx.bezierCurveTo(300,t+25,365,t+116,450,t+72);ctx.bezierCurveTo(535,t+28,600,t+116,675,t+82);ctx.stroke();
   const leaf=(x,y,a)=>{ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.beginPath();ctx.ellipse(0,0,18,7,0,0,Math.PI*2);ctx.fillStyle='#f8f0df';ctx.fill();ctx.strokeStyle=sh;ctx.stroke();ctx.restore()};
-  for(let x=290;x<=610;x+=40){leaf(x,t+69,x%80?-.6:.6);leaf(x,t+91,x%80?.5:-.5)}flower(330,t+83,22);flower(570,t+83,22);
   ctx.save();ctx.shadowColor='rgba(70,48,25,.22)';ctx.shadowBlur=14;ctx.shadowOffsetY=5;const pg=ctx.createLinearGradient(px,py,px+pw,py+ph);pg.addColorStop(0,'#f2ead9');pg.addColorStop(.5,'#f8f2e5');pg.addColorStop(1,'#eee5d3');ctx.fillStyle=pg;ctx.fillRect(px,py,pw,ph);ctx.restore();
   for(let i=0;i<1000;i++){const x=px+rand()*pw,y=py+rand()*ph;ctx.fillStyle=rand()>.5?'rgba(255,255,255,.08)':'rgba(145,119,83,.035)';ctx.fillRect(x,y,.6,.6)}
   // Aniseol 欧根纱蕾丝字样：取代原有顶部蝴蝶结，保留透明织物质感。
-  if(aniseolRibbon.complete&&aniseolRibbon.naturalWidth){ctx.save();ctx.globalAlpha=.98;ctx.drawImage(aniseolRibbon,95,t-32,710,200);ctx.restore()}
+  if(aniseolRibbon.complete&&aniseolRibbon.naturalWidth){ctx.save();ctx.globalAlpha=1;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(aniseolRibbon,95,t-38,710,200);ctx.restore()}
   ctx.strokeStyle=sh;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(250,b-68);ctx.bezierCurveTo(290,b-135,350,b-30,450,b-78);ctx.bezierCurveTo(550,b-30,610,b-135,650,b-68);ctx.stroke();for(let x=290;x<=610;x+=38){leaf(x,b-75,x%76?-.5:.5);leaf(x,b-48,x%76?.5:-.5)}
   ctx.save();ctx.shadowColor='rgba(100,76,48,.18)';ctx.shadowBlur=5;ctx.fillStyle='#e8ddc8';ctx.beginPath();ctx.moveTo(350,b-58);ctx.quadraticCurveTo(450,b-5,550,b-58);ctx.quadraticCurveTo(525,b-15,450,b-22);ctx.quadraticCurveTo(375,b-15,350,b-58);ctx.fill();ctx.restore();
   const fs=Math.max(27,Math.min(43,42-(String(quote).length>100?7:String(quote).length>65?4:0)));ctx.fillStyle=customTextColor||'#514238';ctx.font='400 '+fs+'px '+serif;ctx.textAlign='center';const parts=String(quote).split(/\n+/),lines=[];parts.forEach((p,i)=>{lines.push.apply(lines,wrapText(ctx,p,460));if(i<parts.length-1)lines.push('')});const lh=fs*1.72,total=Math.max(1,lines.length)*lh;let yy=py+ph*.46-total/2+fs;lines.forEach(line=>{if(line)ctx.fillText(line,W/2,yy);yy+=lh});
