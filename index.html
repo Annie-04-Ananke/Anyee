@@ -394,7 +394,7 @@ function drawWaxSealCard(ctx,W,H){
   p.save();p.strokeStyle=bronze;p.globalAlpha=.55;p.lineWidth=.85*scale;p.beginPath();p.moveTo(px+45*scale,py+34*scale);p.lineTo(px+pw*.22,py+34*scale);p.moveTo(px+pw*.78,py+34*scale);p.lineTo(px+pw-45*scale,py+34*scale);p.moveTo(px+45*scale,py+ph-34*scale);p.lineTo(px+pw*.22,py+ph-34*scale);p.moveTo(px+pw*.78,py+ph-34*scale);p.lineTo(px+pw-45*scale,py+ph-34*scale);p.stroke();p.restore();
   corner(px+18*scale,py+18*scale,1,1);corner(px+pw-18*scale,py+18*scale,-1,1);corner(px+18*scale,py+ph-18*scale,1,-1);corner(px+pw-18*scale,py+ph-18*scale,-1,-1);
   p.save();p.fillStyle=bronze;p.globalAlpha=.6;[[cx,py+28*scale],[px+pw*.25,py+34*scale],[px+pw*.75,py+34*scale]].forEach(q=>{p.beginPath();p.arc(q[0],q[1],1.35*scale,0,7);p.fill()});p.restore();
-  if(paletteOverride&&selectedColor){p.save();p.globalCompositeOperation='color';p.globalAlpha=.58;p.fillStyle=selectedColor;p.fillRect(0,0,W,H);p.restore()}
+  if(paletteOverride&&selectedColor){p.save();p.globalCompositeOperation='source-atop';p.globalAlpha=.24;p.fillStyle=selectedColor;p.fillRect(0,0,W,H);p.restore()}
   cache.set(key,paper);
  }
  ctx.drawImage(paper,0,0,W,H);
