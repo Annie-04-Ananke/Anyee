@@ -347,6 +347,8 @@ function drawWaxSealCard(ctx,W,H){
  const paper=ctx.createLinearGradient(px,py,px+pw*.08,py+ph);
  paper.addColorStop(0,'#fffdf8');paper.addColorStop(.34,'#faf6ee');paper.addColorStop(.72,'#f5efe5');paper.addColorStop(1,'#eee5d8');
  ctx.fillStyle=paper;ctx.fillRect(px,py,pw,ph);
+ // 复古丝绒系列配色：只给纸张区域着色，透明画布仍保持透明，印章原色不受影响。
+ if(paletteOverride){ctx.save();ctx.beginPath();ctx.rect(px,py,pw,ph);ctx.clip();ctx.globalCompositeOperation='color';ctx.globalAlpha=.82;ctx.fillStyle=selectedColor;ctx.fillRect(px,py,pw,ph);ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=.28;ctx.fillStyle=selectedColor;ctx.fillRect(px,py,pw,ph);ctx.restore()}
  // 纸面厚度渐层：右侧与下缘略沉，左上受光，形成自然的纸面弧度。
  const edgeShade=ctx.createLinearGradient(px,py,px+pw,py+ph*.15);
  edgeShade.addColorStop(0,'rgba(255,255,255,.16)');edgeShade.addColorStop(.62,'rgba(255,255,255,0)');edgeShade.addColorStop(1,'rgba(105,78,52,.11)');
@@ -470,7 +472,7 @@ function renderCore(){
  if(s==='vintageVelvet' && v===0){
   const rand=(function(z){return function(){z=(z*9301+49297)%233280;return z/233280}})(4817);
   const bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#300309');bg.addColorStop(.3,'#650812');bg.addColorStop(.65,'#780d19');bg.addColorStop(1,'#35040a');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
-  if(paletteOverride){ctx.save();ctx.globalAlpha=.42;ctx.globalCompositeOperation='color';ctx.fillStyle=selectedColor;ctx.fillRect(0,0,W,H);ctx.restore()}
+  if(paletteOverride){ctx.save();ctx.globalAlpha=.78;ctx.globalCompositeOperation='color';ctx.fillStyle=selectedColor;ctx.fillRect(0,0,W,H);ctx.restore()}
   for(let i=0;i<3800;i++){const x=rand()*W,y=rand()*H;ctx.fillStyle=rand()>.5?'rgba(255,210,195,.06)':'rgba(5,0,0,.09)';ctx.fillRect(x,y,.5+rand(),.5+rand())}
   for(let i=0;i<65;i++){const x=rand()*W,y=rand()*H,l=20+rand()*95;ctx.strokeStyle='rgba(255,190,177,.05)';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(x,y);ctx.bezierCurveTo(x+l*.3,y-4,x+l*.7,y+5,x+l,y+3);ctx.stroke()}
   const t=H*.125,b=H*.885,L=105,R=795,px=174,py=H*.245,pw=552,ph=H*.555,iv='#eee5d1',hi='#fff9e9',sh='#b9a98d';
@@ -485,6 +487,8 @@ function renderCore(){
   for(let x=L+42;x<R-35;x+=132){flower(x,t+42,18);flower(x,b-38,17)}for(let y=t+125;y<b-90;y+=132){flower(L+40,y,17);flower(R-40,y,17)}
   const leaf=(x,y,a)=>{ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.beginPath();ctx.ellipse(0,0,18,7,0,0,Math.PI*2);ctx.fillStyle='#f8f0df';ctx.fill();ctx.strokeStyle=sh;ctx.stroke();ctx.restore()};
   ctx.save();ctx.shadowColor='rgba(70,48,25,.22)';ctx.shadowBlur=14;ctx.shadowOffsetY=5;const pg=ctx.createLinearGradient(px,py,px+pw,py+ph);pg.addColorStop(0,'#f2ead9');pg.addColorStop(.5,'#f8f2e5');pg.addColorStop(1,'#eee5d3');ctx.fillStyle=pg;ctx.fillRect(px,py,pw,ph);ctx.restore();
+  // 配色方案同时作用于信笺纸面：保留纸张明暗与纹理，但让选色呈现清晰、柔和的综合色调。
+  if(paletteOverride){ctx.save();ctx.beginPath();ctx.rect(px,py,pw,ph);ctx.clip();ctx.globalCompositeOperation='color';ctx.globalAlpha=.72;ctx.fillStyle=selectedColor;ctx.fillRect(px,py,pw,ph);ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=.24;ctx.fillStyle=selectedColor;ctx.fillRect(px,py,pw,ph);ctx.restore()}
   for(let i=0;i<1000;i++){const x=px+rand()*pw,y=py+rand()*ph;ctx.fillStyle=rand()>.5?'rgba(255,255,255,.08)':'rgba(145,119,83,.035)';ctx.fillRect(x,y,.6,.6)}
   // Aniseol：柔和复古香槟米金欧根纱，保留厚度、压边阴影与织物高光。
   if(aniseolRibbon.complete&&aniseolRibbon.naturalWidth>0){
@@ -510,8 +514,7 @@ function renderCore(){
    ctx.drawImage(aniseolRibbon,ribbonX-.6,ribbonY-1.4,ribbonW,ribbonH);ctx.restore();
    ctx.restore();
   }
-  ctx.strokeStyle=sh;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(250,b-68);ctx.bezierCurveTo(290,b-135,350,b-30,450,b-78);ctx.bezierCurveTo(550,b-30,610,b-135,650,b-68);ctx.stroke();for(let x=290;x<=610;x+=38){leaf(x,b-75,x%76?-.5:.5);leaf(x,b-48,x%76?.5:-.5)}
-  ctx.save();ctx.shadowColor='rgba(100,76,48,.18)';ctx.shadowBlur=5;ctx.fillStyle='#e8ddc8';ctx.beginPath();ctx.moveTo(350,b-58);ctx.quadraticCurveTo(450,b-5,550,b-58);ctx.quadraticCurveTo(525,b-15,450,b-22);ctx.quadraticCurveTo(375,b-15,350,b-58);ctx.fill();ctx.restore();
+  // 已按要求移除模板一底部的藤蔓叶片与卷叶装饰，保留信笺底部留白。
   const fs=Math.max(27,Math.min(43,42-(String(quote).length>100?7:String(quote).length>65?4:0)));ctx.fillStyle=customTextColor||'#514238';ctx.font='400 '+fs+'px '+serif;ctx.textAlign='center';const parts=String(quote).split(/\n+/),lines=[];parts.forEach((p,i)=>{lines.push.apply(lines,wrapText(ctx,p,460));if(i<parts.length-1)lines.push('')});const lh=fs*1.72,total=Math.max(1,lines.length)*lh;let yy=py+ph*.46-total/2+fs;lines.forEach(line=>{if(line)ctx.fillText(line,W/2,yy);yy+=lh});
   const meta=[work,creator].filter(Boolean).join('  ·  ');if(meta){ctx.fillStyle='#8a594d';ctx.font='italic 20px '+serif;ctx.fillText(meta,W/2,py+ph-64)}if(date){ctx.fillStyle='#a08d78';ctx.font='15px Georgia';ctx.fillText(date.replace(/-/g,' / '),W/2,py+ph-34)}if(extra){ctx.fillStyle='#8a7765';ctx.font='16px '+serif;ctx.fillText(extra,W/2,py+ph-12)}
   ctx.textAlign='left';return;
