@@ -38,7 +38,7 @@
 .large-color-input{height:43px;padding:4px!important}.add-field-button,.upload-shortcut{border:1px solid #ddd5ca;background:#fffdf9;border-radius:9px;padding:9px 11px;color:#6d665b;font-size:11px;width:100%;margin-top:8px}.custom-field-list{display:grid;gap:8px}.custom-field{border:1px solid #e5dfd5;border-radius:10px;padding:8px;background:#faf8f2}.custom-field-top{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:4px;align-items:center}.custom-field-top input{min-width:0}.custom-field textarea{min-height:48px;margin-top:7px}.mini-btn{border:1px solid #ddd5c9;background:#fff;border-radius:7px;padding:6px 8px;color:#6e675d;font-size:11px}.mini-btn:disabled{opacity:.35}.mini-btn.danger{color:#a35a4c}.custom-empty{font-size:10px;color:#aaa49a;padding:4px 0;line-height:1.6}
 .editor-bottom{display:flex;align-items:center;gap:8px;padding:11px 15px 14px;border-top:1px solid #eee8df;background:#fffdf9}.reset-button{border:1px solid #ded7cc;background:#fffdfa;color:#81786d;border-radius:9px;padding:11px 12px;font-size:11px}.generate-button{flex:1;border:0;border-radius:11px;background:#348a6b;color:#fff;padding:13px 12px;font-size:13px;font-weight:600;box-shadow:0 5px 14px rgba(49,130,101,.18)}.generate-button:hover{background:#28785d}
 .preview-column{min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;padding:18px 11px 8px}.preview-topline{width:100%;display:flex;align-items:end;justify-content:space-between;gap:8px;padding:0 6px 11px}.preview-topline h2{font:600 22px "Songti SC",STSong,serif;margin:3px 0 0;color:#39332c}.preview-counter{font-size:10px;color:#a49a8e;white-space:nowrap}.live-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#60a17f;margin:0 5px 1px 8px}
-.preview-stage{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;padding:7px 12px 13px}#preview{display:block;max-height:100%;max-width:100%;width:auto;height:auto;object-fit:contain;box-shadow:0 11px 27px rgba(44,35,25,.19);border-radius:10px;background:#fff}
+.preview-stage{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;padding:7px 12px 13px}#preview{display:block;max-height:100%;max-width:100%;width:auto;height:auto;object-fit:contain;transform:scale(var(--preview-scale,1));transform-origin:center center;box-shadow:0 11px 27px rgba(44,35,25,.19);border-radius:10px;background:#fff}
 .preview-column,.preview-stage{background:transparent!important;overflow:visible!important}.preview-column.wax-seal-column{min-height:680px}.preview-stage.wax-seal-stage{flex:0 0 auto;min-height:470px}#preview{background:transparent!important}#preview.wax-seal-preview{display:block;visibility:visible;opacity:1;flex:none;width:min(100%,300px);height:auto;max-width:100%;max-height:450px;aspect-ratio:2/3;object-fit:contain;box-shadow:none!important;border:0!important;border-radius:0!important;}
 .preview-actions{width:100%;display:flex;justify-content:center;gap:12px;padding:10px 0 7px}.download-button,.save-button{min-width:145px;border:1px solid #d8d0c5;border-radius:28px;padding:12px 18px;background:#fbf9f4;color:#675f55;font-size:12px}.save-button{border-color:#4b967a;color:#317b61;background:#fbfffb}.download-button span,.save-button span{font-size:15px;margin-right:7px}.preview-footnote{font-size:9px;color:#aaa196;text-align:center;margin:4px 0 0;line-height:1.5}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,15px);opacity:0;pointer-events:none;padding:10px 17px;border-radius:24px;background:#36352f;color:#fff;font-size:12px;box-shadow:0 7px 22px #0002;transition:.2s;z-index:30}.toast.show{opacity:1;transform:translate(-50%,0)}
@@ -72,6 +72,7 @@ body.theme-dark{--paper:#232720;--ink:#eee9df;--muted:#aaa398;--line:#44483f;bac
       <section class="editor-page active" id="page-template">
         <div class="setting-block"><h3>配色方案</h3><div id="colors" class="color-row"></div><p class="setting-hint">莫兰迪 · 马卡龙 · 复古 · 极简 · 自定义</p></div>
         <div class="setting-block"><label for="font">字体选择</label><div class="font-select-row"><select id="font"><option value="serif">思源宋体 / 衬线体</option><option value="huiwen">汇文明朝体</option><option value="dongguan">上图东观体</option><option value="hand">手写体</option><option value="jinghua">京华老宋体</option><option value="sans">现代黑体 / 无衬线</option><option value="mono">打字机字体</option></select><button class="font-preview" type="button" id="fontManageShortcut" title="上传字体">Aa</button></div><p class="setting-hint">新字体优先调用设备已安装字体；若设备未安装，可在「样式」中上传对应字体文件。</p></div>
+        <div class="setting-block"><label for="previewScale">卡片显示尺寸 <span id="previewScaleValue" style="float:right;color:#93897d">100%</span></label><input id="previewScale" type="range" min="65" max="130" step="5" value="100" style="width:100%;accent-color:#4a9678"><p class="setting-hint">调整编辑区中的卡片预览大小；不改变画布比例与导出清晰度。</p></div>
         <div class="setting-block"><label>卡片比例</label><div class="ratio-options" id="ratioOptions"><button class="ratio-chip active" data-ratio="3:4" type="button">3:4</button><button class="ratio-chip" data-ratio="4:5" type="button">4:5</button><button class="ratio-chip" data-ratio="1:1" type="button">1:1</button><button class="ratio-chip" data-ratio="4:3" type="button">4:3</button><button class="ratio-chip" data-ratio="16:9" type="button">16:9</button><button class="ratio-chip" data-ratio="2:3" type="button">2:3</button><button class="ratio-chip" data-ratio="custom" type="button">自定义</button></div><div class="custom-size hidden" id="customSizeFields"><input id="customWidth" type="number" min="240" max="2400" value="900" aria-label="自定义宽度"><span>×</span><input id="customHeight" type="number" min="240" max="3200" value="1200" aria-label="自定义高度"></div><select id="ratio" class="sr-only" aria-label="画布比例"><option value="3:4">3:4</option><option value="4:5">4:5</option><option value="1:1">1:1</option><option value="4:3">4:3</option><option value="16:9">16:9</option><option value="9:16">9:16</option><option value="2:3">2:3</option><option value="custom">自定义</option></select></div>
         <div class="setting-block"><div class="setting-heading-row"><h3>更多设置</h3><span>控制卡片显示内容</span></div><div id="fieldChecks" class="field-toggles"></div></div>
         <div class="setting-block hidden" id="waxSealSettings"><h3>火漆印章 · 可替换款式</h3><div id="waxSealPicker" class="wax-seal-picker" aria-label="选择火漆印章"></div><p class="setting-hint">仅作用于第二款「火漆藏笺」。前三枚可分别上传 PNG、JPG、WEBP 替换；替换图经压缩后保存在当前浏览器，不会改动其他模板或上传到 GitHub。酒红玫瑰为原版固定素材。</p></div>
@@ -503,7 +504,19 @@ function drawWaxSealCard(ctx,W,H){
 }
 function renderCore(){
  const c=$('preview'),ctx=c.getContext('2d');
- let W=900,H=1200;const ratioValue=$('ratio').value;if(ratioValue==='custom'){const cw=Math.max(240,Math.min(2400,Number($('customWidth').value)||900));const ch=Math.max(240,Math.min(3200,Number($('customHeight').value)||1200));H=Math.round(900*ch/cw)}else{const ratio=String(ratioValue||'3:4').split(':').map(Number);const validRatio=ratio.length===2&&ratio.every(Number.isFinite)&&ratio[0]>0&&ratio[1]>0;H=validRatio?Math.round(900*ratio[1]/ratio[0]):1200}if(!Number.isFinite(H)||H<1)H=1200;c.width=W;c.height=H;
+ const ratioValue=$('ratio').value;let W=900,H=1200,drawScale=1;
+ if(ratioValue==='custom'){
+  const pixelW=Math.max(240,Math.min(2400,Number($('customWidth').value)||900));
+  const pixelH=Math.max(240,Math.min(3200,Number($('customHeight').value)||1200));
+  drawScale=pixelW/900;W=900;H=pixelH/drawScale;c.width=pixelW;c.height=pixelH;
+ }else{
+  const ratio=String(ratioValue||'3:4').split(':').map(Number);
+  const validRatio=ratio.length===2&&ratio.every(Number.isFinite)&&ratio[0]>0&&ratio[1]>0;
+  H=validRatio?Math.round(900*ratio[1]/ratio[0]):1200;c.width=W;c.height=H;
+ }
+ if(!Number.isFinite(H)||H<1)H=1200;
+ ctx.setTransform(drawScale,0,0,drawScale,0,0);
+ c.style.setProperty('--preview-scale',String((Number($('previewScale')?.value)||100)/100));
  const waxSealSelected=activeSeries.id==='vintageVelvet'&&variant===1;drawWaxSealPicker();c.classList.toggle('wax-seal-preview',waxSealSelected);document.querySelector('.preview-stage')?.classList.toggle('wax-seal-stage',waxSealSelected);document.querySelector('.preview-column')?.classList.toggle('wax-seal-column',waxSealSelected);if(waxSealSelected){drawWaxSealCard(ctx,W,H);return;}
  // 统一拦截模板的整画布纯色底层：只替换不透明整张底色，不碰照片、文字、局部色块和半透明纹理。
  installPaletteFillRectPatch(ctx,W,H);
@@ -1102,6 +1115,9 @@ if(localStorage.getItem('anyee-theme')==='dark'){document.body.classList.add('th
 $('resetBtn').onclick=()=>{['thought','work','creator','role','extra'].forEach(id=>$(id).value='');$('quote').value='如果爱一个人，那就爱整个的他，实事求是地照他本来的面目去爱他，而不是脱离实际希望他变成你想要的样子。';$('date').value='2026-12-09';selectedWaxSeal='burgundy';try{localStorage.setItem(waxSealChoiceKey,selectedWaxSeal)}catch(e){}drawWaxSealPicker();uploadedImage=null;$('imageUpload').value='';uploadedImageDataUrl=null;paletteOverride=false;selectedColor=palettes[0].colors[0];customTextColor=null;$('textColor').value='#38352f';try{localStorage.removeItem('anyee-text-color')}catch(e){}$('customColor').value=selectedColor;render();showToast('已恢复当前模板默认内容')};
 drawSeries();drawTemplates();drawColors();drawCustomFieldControls();
 $('addCustomField').onclick=()=>{customFields.push({label:'新字段',value:''});saveCustomFields();drawCustomFieldControls();render()};
-updateRatioButtons();render();
+updateRatioButtons();
+const previewScale=$('previewScale');
+previewScale?.addEventListener('input',()=>{$('previewScaleValue').textContent=previewScale.value+'%';$('preview').style.setProperty('--preview-scale',String(Number(previewScale.value)/100))});
+$('previewScaleValue').textContent=(previewScale?.value||100)+'%';render();
 </script>
 </body></html>
