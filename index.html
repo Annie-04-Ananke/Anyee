@@ -1119,7 +1119,7 @@ drawSeries();drawTemplates();drawColors();drawCustomFieldControls();
 $('addCustomField').onclick=()=>{customFields.push({label:'新字段',value:''});saveCustomFields();drawCustomFieldControls();render()};
 updateRatioButtons();
 const previewScale=$('previewScale');
-previewScale?.addEventListener('input',()=>{$('previewScaleValue').textContent=previewScale.value+'%';$('preview').style.setProperty('--preview-scale',String(Number(previewScale.value)/100))});
+previewScale?.addEventListener('input',()=>{$('previewScaleValue').textContent=previewScale.value+'%';render()});
 $('previewScaleValue').textContent=(previewScale?.value||100)+'%';render();
 </script>
 </body></html>
