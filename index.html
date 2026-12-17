@@ -79,7 +79,7 @@ body.theme-dark{--paper:#232720;--ink:#eee9df;--muted:#aaa398;--line:#44483f;bac
         <div class="setting-block hidden" id="waxSealSettings"><h3>火漆印章 · 可替换款式</h3><div id="waxSealPicker" class="wax-seal-picker" aria-label="选择火漆印章"></div><p class="setting-hint">仅作用于第二款「火漆藏笺」。前三枚可分别上传 PNG、JPG、WEBP 替换；替换图经压缩后保存在当前浏览器，不会改动其他模板或上传到 GitHub。酒红玫瑰为原版固定素材。</p></div>
       </section>
       <section class="editor-page" id="page-content">
-        <div class="setting-block"><h3>摘录内容</h3><div class="field"><label for="quote">摘录 / 台词正文</label><div class="font-size-control"><input id="quoteFontSize" type="range" min="70" max="140" step="5" value="100" aria-label="正文大小"><span id="quoteFontSizeValue">100%</span></div><p class="setting-hint">只调整卡片正文大小，不影响书名、作者、日期等信息。</p><textarea id="quote">如果爱一个人，那就爱整个的他，实事求是地照他本来的面目去爱他，而不是脱离实际希望他变成你想要的样子。</textarea></div><div class="field"><label for="thought">个人感想</label><textarea id="thought" placeholder="写下此刻的感受（选填）"></textarea></div></div>
+        <div class="setting-block"><h3>摘录内容</h3><div class="field"><label for="quote">摘录 / 台词正文</label><div class="font-size-control"><input id="quoteFontSize" type="range" min="18" max="60" step="1" value="42" aria-label="正文基准字号"><span id="quoteFontSizeValue">42px</span></div><p class="setting-hint">以 px 设置正文基准字号；不同模板会按原有排版比例调整正文，书名、作者、日期等信息保持不变。</p><textarea id="quote">如果爱一个人，那就爱整个的他，实事求是地照他本来的面目去爱他，而不是脱离实际希望他变成你想要的样子。</textarea></div><div class="field"><label for="thought">个人感想</label><textarea id="thought" placeholder="写下此刻的感受（选填）"></textarea></div></div>
         <div class="setting-block"><h3>作品信息</h3><div class="field"><label id="nameLabel" for="work">书籍名称</label><input id="work" type="text" placeholder="例如：安娜·卡列尼娜"></div><div class="field"><label id="creatorLabel" for="creator">作者</label><input id="creator" type="text" placeholder="例如：列夫·托尔斯泰"></div><div class="field"><label for="role">角色 / 页码</label><input id="role" type="text" placeholder="选填"></div><div class="field"><label for="date">日期</label><input id="date" type="date" value="2026-12-09"></div><div class="field"><label for="extra">出处 / 其他文字</label><input id="extra" type="text" placeholder="地点、译者、章节或备注"></div></div>
         <div class="setting-block"><div class="setting-heading-row"><h3>自由字段</h3><span>名称和内容都可以自定义</span></div><div id="customFieldList" class="custom-field-list"></div><button class="add-field-button" id="addCustomField" type="button">＋ 添加字段</button></div>
       </section>
@@ -1018,7 +1018,7 @@ function drawCustomFieldOverlay(){
  ctx.restore();
 }
 function render(){
- quoteFontScale=Math.max(.7,Math.min(1.4,(Number($('quoteFontSize')?.value)||100)/100));
+ quoteFontScale=Math.max(.43,Math.min(1.43,(Number($('quoteFontSize')?.value)||42)/42));
  renderCore();
  // 模板底色已在 renderCore 绘制阶段统一替换；这里不再覆盖整张卡片，避免污染照片和文字。
  drawCustomFieldOverlay();
@@ -1122,8 +1122,8 @@ drawSeries();drawTemplates();drawColors();drawCustomFieldControls();
 $('addCustomField').onclick=()=>{customFields.push({label:'新字段',value:''});saveCustomFields();drawCustomFieldControls();render()};
 updateRatioButtons();
 const quoteFontSize=$('quoteFontSize');
-quoteFontSize?.addEventListener('input',()=>{$('quoteFontSizeValue').textContent=quoteFontSize.value+'%';render()});
-$('quoteFontSizeValue').textContent=(quoteFontSize?.value||100)+'%';
+quoteFontSize?.addEventListener('input',()=>{$('quoteFontSizeValue').textContent=quoteFontSize.value+'px';render()});
+$('quoteFontSizeValue').textContent=(quoteFontSize?.value||42)+'px';
 const previewScale=$('previewScale');
 previewScale?.addEventListener('input',()=>{$('previewScaleValue').textContent=previewScale.value+'%';render()});
 $('previewScaleValue').textContent=(previewScale?.value||100)+'%';render();
