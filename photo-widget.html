@@ -40,8 +40,8 @@ body{padding:7px}
 .setting.wide{grid-column:1/-1}
 .note{margin-top:9px;color:var(--theme-accent);font-size:10px}
 .stage{position:relative;width:100%;height:var(--photo-height);min-height:160px;display:grid;place-items:center;perspective:1400px;overflow:hidden;transition:height .28s ease}
-  .stage.fixed-frame{height:auto;min-height:0;aspect-ratio:var(--frame-ratio,1/1)}
-  .stage.fixed-frame .flip-card{height:100%;min-height:0;max-height:none}
+  .stage.fixed-frame{display:block;height:min(var(--photo-height),68vh);min-height:160px;aspect-ratio:auto;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+  .stage.fixed-frame .flip-card{height:auto;min-height:0;max-height:none;width:100%}
   .stage.fixed-frame .handout-scene{height:100%;min-height:0}
   .front img.fit-adaptive{object-fit:contain}
   .handout-polaroid img.fit-adaptive{object-fit:contain;background:rgba(255,255,255,.25)}
@@ -258,14 +258,17 @@ body{padding:7px}
   }
   function applyImageFit(){
     const adaptive=adaptiveImage.checked;
-    stage.classList.toggle("fixed-frame",adaptive);
+    const scrollPhoto=adaptive&&mode.value!=="handout";
+    stage.classList.toggle("fixed-frame",scrollPhoto);
     const img=stage.querySelector("img");
-    if(img){img.classList.toggle("fit-adaptive",adaptive);}
-    if(adaptive){
-      const w=Math.max(180,Number(widthInput.value)||420),h=Math.max(160,Number(heightInput.value)||420);
-      stage.style.setProperty("--frame-ratio",w+"/"+h);
-      stage.style.height="";
-    }else{stage.style.height="";}
+    const card=stage.querySelector(".flip-card");
+    if(img){
+      img.classList.toggle("fit-adaptive",adaptive);
+      if(card&&img.naturalWidth&&img.naturalHeight){
+        card.style.aspectRatio=img.naturalWidth+"/"+img.naturalHeight;
+      }
+    }
+    stage.style.height="";
   }
   function backTone(img,card){
     const t=themes[themeSelect.value]||themes["morandi-oat"];
@@ -280,6 +283,7 @@ body{padding:7px}
     stage.innerHTML='<div class="flip-card" id="flipCard" role="button" tabindex="0" aria-label="点击旋转翻页查看札记"><div class="face front"><img id="photo" crossorigin="anonymous" src="'+safe(item.image)+'" alt=""></div><div class="face back" id="back"><div class="back-inner"><div class="back-title">'+safe(item.alt||item.title||"")+'</div><span class="back-caption">'+(item.alt?"PHOTO NOTE":"FROM READING LIBRARY")+'</span></div></div></div>';
     const card=document.getElementById("flipCard"),img=document.getElementById("photo");
     applyImageFit();
+    img.addEventListener("load",applyImageFit,{once:true});
     const flip=()=>{flipped=!flipped;card.classList.toggle("flipped",flipped);card.setAttribute("aria-pressed",String(flipped))};
     card.addEventListener("click",flip);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();flip()}});
     if(img.complete&&img.naturalWidth)backTone(img,document.getElementById("back"));else img.addEventListener("load",()=>backTone(img,document.getElementById("back")),{once:true});
