@@ -52,11 +52,11 @@ body{padding:7px}
 .widget.pure .top-rule{display:none}
 .widget.pure .stage{height:var(--photo-height);overflow:hidden}
 .widget.pure .stage.fixed-frame{height:min(var(--photo-height),68vh);min-height:160px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
-.stage.fixed-frame{scrollbar-width:thin;scrollbar-color:rgba(151,140,127,.38) transparent}
+.stage.fixed-frame{scrollbar-width:thin;scrollbar-color:rgba(169,159,148,.23) transparent}
 .stage.fixed-frame::-webkit-scrollbar{width:8px}
 .stage.fixed-frame::-webkit-scrollbar-track{background:transparent}
-.stage.fixed-frame::-webkit-scrollbar-thumb{background:rgba(151,140,127,.38);border-radius:10px;border:2px solid transparent;background-clip:content-box}
-.stage.fixed-frame::-webkit-scrollbar-thumb:hover{background:rgba(128,116,103,.52);background-clip:content-box}
+.stage.fixed-frame::-webkit-scrollbar-thumb{background:rgba(169,159,148,.23);border-radius:10px;border:2px solid transparent;background-clip:content-box}
+.stage.fixed-frame::-webkit-scrollbar-thumb:hover{background:rgba(151,140,127,.32);background-clip:content-box}
 .flip-card{position:relative;width:100%;height:100%;max-height:var(--photo-height);transform-style:preserve-3d;transition:transform .82s cubic-bezier(.2,.72,.18,1);cursor:pointer;outline:none}
 .flip-card.flipped{transform:rotateY(180deg)}
 .face{position:absolute;inset:0;display:grid;place-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;border-radius:5px}
@@ -64,8 +64,8 @@ body{padding:7px}
 .front{background:transparent}
 .front img{display:block;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
 .back{transform:rotateY(180deg);padding:26px;background-color:var(--back-color,#ded5c8);background-image:var(--wrinkle),linear-gradient(var(--back-color,#ded5c8),var(--back-color,#ded5c8));background-size:cover;background-position:center;background-blend-mode:multiply,normal;color:var(--back-ink,#51483e);text-align:center}
-.back-inner{width:100%;max-width:none;min-width:0;max-height:none;box-sizing:border-box;overflow:visible;padding:12px}
-.back-title{font-size:clamp(17px,3vw,25px);line-height:1.75;font-family:var(--alt-font-family,Georgia,"Songti SC","Noto Serif SC",serif);letter-spacing:.06em;overflow-wrap:anywhere;white-space:pre-wrap}
+.back-inner{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;max-width:none;min-width:0;max-height:100%;box-sizing:border-box;overflow:hidden;padding:12px}
+.back-title{width:100%;min-width:0;flex:0 1 auto;font-size:var(--back-font-size,25px);line-height:1.62;font-family:var(--alt-font-family,Georgia,"Songti SC","Noto Serif SC",serif);letter-spacing:.04em;overflow-wrap:anywhere;word-break:normal;white-space:pre-wrap}
 .back-caption{display:block;margin-top:10px;font:10px/1.5 Arial,sans-serif;letter-spacing:.15em;opacity:.58}
 .widget.paper .face{border-radius:4px}
 .widget.paper .front img{filter:drop-shadow(0 3px 7px rgba(61,48,33,.14))}
@@ -289,11 +289,25 @@ body{padding:7px}
     dots.innerHTML="";
     for(let i=0;i<3;i++){const dot=document.createElement("span");if(i===index%3)dot.className="active";dots.appendChild(dot)}
   }
+  function fitBackText(){
+    const inner=stage.querySelector(".back-inner"),title=stage.querySelector(".back-title");
+    if(!inner||!title)return;
+    let low=9,high=25,best=9;
+    for(let i=0;i<14;i++){
+      const size=(low+high)/2;
+      title.style.fontSize=size+"px";
+      if(inner.scrollHeight<=inner.clientHeight+1&&inner.scrollWidth<=inner.clientWidth+1){best=size;low=size;}
+      else{high=size;}
+    }
+    title.style.fontSize=best+"px";
+  }
   function renderFlip(item){
     stage.innerHTML='<div class="flip-card" id="flipCard" role="button" tabindex="0" aria-label="点击旋转翻页查看札记"><div class="face front"><img id="photo" crossorigin="anonymous" src="'+safe(item.image)+'" alt=""></div><div class="face back" id="back"><div class="back-inner"><div class="back-title">'+safe(item.alt||item.title||"")+'</div><span class="back-caption">'+(item.alt?"PHOTO NOTE":"FROM READING LIBRARY")+'</span></div></div></div>';
     const card=document.getElementById("flipCard"),img=document.getElementById("photo");
     applyImageFit();
     img.addEventListener("load",applyImageFit,{once:true});
+    const fit=()=>{requestAnimationFrame(fitBackText);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitBackText);};
+    fit();
     const flip=()=>{flipped=!flipped;card.classList.toggle("flipped",flipped);card.setAttribute("aria-pressed",String(flipped))};
     card.addEventListener("click",flip);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();flip()}});
     if(img.complete&&img.naturalWidth)backTone(img,document.getElementById("back"));else img.addEventListener("load",()=>backTone(img,document.getElementById("back")),{once:true});
