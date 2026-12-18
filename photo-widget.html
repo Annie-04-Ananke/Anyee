@@ -64,7 +64,7 @@ body{padding:7px}
 .front{background:transparent}
 .front img{display:block;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
 .back{transform:rotateY(180deg);padding:26px;background-color:var(--back-color,#ded5c8);background-image:var(--wrinkle),linear-gradient(var(--back-color,#ded5c8),var(--back-color,#ded5c8));background-size:cover;background-position:center;background-blend-mode:multiply,normal;color:var(--back-ink,#51483e);text-align:center}
-.back-inner{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;max-width:none;min-width:0;max-height:100%;box-sizing:border-box;overflow:hidden;padding:12px}
+.back-inner{position:absolute;inset:38px;display:flex;flex-direction:column;align-items:center;justify-content:center;width:auto;height:auto;max-width:none;min-width:0;max-height:none;box-sizing:border-box;overflow:hidden;padding:0}
 .back-title{width:100%;min-width:0;flex:0 1 auto;font-size:var(--back-font-size,25px);line-height:1.62;font-family:var(--alt-font-family,Georgia,"Songti SC","Noto Serif SC",serif);letter-spacing:.04em;overflow-wrap:anywhere;word-break:normal;white-space:pre-wrap}
 .back-caption{display:block;margin-top:10px;font:10px/1.5 Arial,sans-serif;letter-spacing:.15em;opacity:.58}
 .widget.paper .face{border-radius:4px}
@@ -290,10 +290,13 @@ body{padding:7px}
     for(let i=0;i<3;i++){const dot=document.createElement("span");if(i===index%3)dot.className="active";dots.appendChild(dot)}
   }
   function fitBackText(){
-    const inner=stage.querySelector(".back-inner"),title=stage.querySelector(".back-title");
-    if(!inner||!title)return;
-    let low=9,high=25,best=9;
-    for(let i=0;i<14;i++){
+    const back=stage.querySelector(".back"),inner=stage.querySelector(".back-inner"),title=stage.querySelector(".back-title");
+    if(!back||!inner||!title)return;
+    // 背面可用区域直接按照片/卡片的实际宽高计算，文字始终限制在原图边界内。
+    const inset=Math.max(18,Math.min(38,back.clientWidth*.055));
+    inner.style.inset=inset+"px";
+    let low=9,high=Math.min(25,Math.max(12,back.clientWidth*.055)),best=9;
+    for(let i=0;i<16;i++){
       const size=(low+high)/2;
       title.style.fontSize=size+"px";
       if(inner.scrollHeight<=inner.clientHeight+1&&inner.scrollWidth<=inner.clientWidth+1){best=size;low=size;}
