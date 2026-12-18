@@ -50,7 +50,7 @@ body{padding:7px}
 .widget.pure .top{margin-bottom:3px;height:20px}
 .widget.pure .brand{color:#a79c90;font-size:14px}
 .widget.pure .top-rule{display:none}
-.widget.pure .stage{overflow:visible}
+.widget.pure .stage{height:var(--photo-height);overflow:hidden}
 .flip-card{position:relative;width:100%;height:100%;max-height:var(--photo-height);transform-style:preserve-3d;transition:transform .82s cubic-bezier(.2,.72,.18,1);cursor:pointer;outline:none}
 .flip-card.flipped{transform:rotateY(180deg)}
 .face{position:absolute;inset:0;display:grid;place-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;border-radius:5px}
@@ -258,14 +258,19 @@ body{padding:7px}
   }
   function applyImageFit(){
     const adaptive=adaptiveImage.checked;
-    const scrollPhoto=adaptive&&mode.value!=="handout";
+    // 札记照片模式允许在画框内纵向滚动；纯照片模式始终固定在画框尺寸内。
+    const scrollPhoto=adaptive&&mode.value==="paper";
     stage.classList.toggle("fixed-frame",scrollPhoto);
     const img=stage.querySelector("img");
     const card=stage.querySelector(".flip-card");
     if(img){
       img.classList.toggle("fit-adaptive",adaptive);
-      if(card&&img.naturalWidth&&img.naturalHeight){
-        card.style.aspectRatio=img.naturalWidth+"/"+img.naturalHeight;
+      if(card){
+        if(mode.value==="paper"&&adaptive&&img.naturalWidth&&img.naturalHeight){
+          card.style.aspectRatio=img.naturalWidth+"/"+img.naturalHeight;
+        }else{
+          card.style.removeProperty("aspect-ratio");
+        }
       }
     }
     stage.style.height="";
