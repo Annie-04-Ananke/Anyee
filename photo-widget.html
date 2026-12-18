@@ -52,14 +52,19 @@ body{padding:7px}
 .widget.pure .top-rule{display:none}
 .widget.pure .stage{height:var(--photo-height);overflow:hidden}
 .widget.pure .stage.fixed-frame{height:min(var(--photo-height),68vh);min-height:160px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
-.stage.fixed-frame.back-showing{overflow-y:hidden;scrollbar-gutter:auto}
+.stage.fixed-frame{scrollbar-width:thin;scrollbar-color:rgba(151,140,127,.38) transparent}
+.stage.fixed-frame::-webkit-scrollbar{width:8px}
+.stage.fixed-frame::-webkit-scrollbar-track{background:transparent}
+.stage.fixed-frame::-webkit-scrollbar-thumb{background:rgba(151,140,127,.38);border-radius:10px;border:2px solid transparent;background-clip:content-box}
+.stage.fixed-frame::-webkit-scrollbar-thumb:hover{background:rgba(128,116,103,.52);background-clip:content-box}
 .flip-card{position:relative;width:100%;height:100%;max-height:var(--photo-height);transform-style:preserve-3d;transition:transform .82s cubic-bezier(.2,.72,.18,1);cursor:pointer;outline:none}
 .flip-card.flipped{transform:rotateY(180deg)}
 .face{position:absolute;inset:0;display:grid;place-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;border-radius:5px}
+.flip-card.flipped .back{overflow:visible}
 .front{background:transparent}
 .front img{display:block;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
 .back{transform:rotateY(180deg);padding:26px;background-color:var(--back-color,#ded5c8);background-image:var(--wrinkle),linear-gradient(var(--back-color,#ded5c8),var(--back-color,#ded5c8));background-size:cover;background-position:center;background-blend-mode:multiply,normal;color:var(--back-ink,#51483e);text-align:center}
-.back-inner{width:100%;max-width:none;min-width:0;max-height:100%;box-sizing:border-box;overflow:auto;padding:12px}
+.back-inner{width:100%;max-width:none;min-width:0;max-height:none;box-sizing:border-box;overflow:visible;padding:12px}
 .back-title{font-size:clamp(17px,3vw,25px);line-height:1.75;font-family:var(--alt-font-family,Georgia,"Songti SC","Noto Serif SC",serif);letter-spacing:.06em;overflow-wrap:anywhere;white-space:pre-wrap}
 .back-caption{display:block;margin-top:10px;font:10px/1.5 Arial,sans-serif;letter-spacing:.15em;opacity:.58}
 .widget.paper .face{border-radius:4px}
@@ -289,7 +294,7 @@ body{padding:7px}
     const card=document.getElementById("flipCard"),img=document.getElementById("photo");
     applyImageFit();
     img.addEventListener("load",applyImageFit,{once:true});
-    const flip=()=>{flipped=!flipped;card.classList.toggle("flipped",flipped);stage.classList.toggle("back-showing",flipped);card.setAttribute("aria-pressed",String(flipped))};
+    const flip=()=>{flipped=!flipped;card.classList.toggle("flipped",flipped);card.setAttribute("aria-pressed",String(flipped))};
     card.addEventListener("click",flip);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();flip()}});
     if(img.complete&&img.naturalWidth)backTone(img,document.getElementById("back"));else img.addEventListener("load",()=>backTone(img,document.getElementById("back")),{once:true});
   }
