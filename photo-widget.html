@@ -65,7 +65,7 @@ body{padding:7px}
 .front img{display:block;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
 .back{transform:rotateY(180deg);padding:26px;background-color:var(--back-color,#ded5c8);background-image:var(--wrinkle),linear-gradient(var(--back-color,#ded5c8),var(--back-color,#ded5c8));background-size:cover;background-position:center;background-blend-mode:multiply,normal;color:var(--back-ink,#51483e);text-align:center}
 .back-inner{position:absolute;inset:38px;display:flex;flex-direction:column;align-items:center;justify-content:center;width:auto;height:auto;max-width:none;min-width:0;max-height:none;box-sizing:border-box;overflow:hidden;padding:0}
-.back-title{width:100%;min-width:0;flex:0 1 auto;font-size:var(--back-font-size,25px);line-height:1.62;font-family:var(--alt-font-family,Georgia,"Songti SC","Noto Serif SC",serif);letter-spacing:.04em;overflow-wrap:anywhere;word-break:normal;white-space:pre-wrap}
+.back-title{width:100%;min-width:0;flex:0 0 auto;font-size:var(--back-font-size,24px);line-height:1.55;font-family:var(--alt-font-family,Georgia,"Songti SC","Noto Serif SC",serif);letter-spacing:.04em;overflow-wrap:anywhere;word-break:normal;white-space:pre-wrap}
 .back-caption{display:block;margin-top:10px;font:10px/1.5 Arial,sans-serif;letter-spacing:.15em;opacity:.58}
 .widget.paper .face{border-radius:4px}
 .widget.paper .front img{filter:drop-shadow(0 3px 7px rgba(61,48,33,.14))}
@@ -290,26 +290,34 @@ body{padding:7px}
     for(let i=0;i<3;i++){const dot=document.createElement("span");if(i===index%3)dot.className="active";dots.appendChild(dot)}
   }
   function fitBackText(){
-    const back=stage.querySelector(".back"),inner=stage.querySelector(".back-inner"),title=stage.querySelector(".back-title");
+    const back=stage.querySelector(".back"),inner=stage.querySelector(".back-inner"),title=stage.querySelector(".back-title"),caption=stage.querySelector(".back-caption");
     if(!back||!inner||!title)return;
-    // 背面可用区域直接按照片/卡片的实际宽高计算，文字始终限制在原图边界内。
-    const inset=Math.max(18,Math.min(38,back.clientWidth*.055));
+    // 字号先按照片实际显示尺寸设为舒适大小；只有文字确实超出照片内侧安全区时才逐步缩小。
+    const inset=Math.max(18,Math.min(34,Math.min(back.clientWidth,back.clientHeight)*.055));
     inner.style.inset=inset+"px";
-    let low=9,high=Math.min(25,Math.max(12,back.clientWidth*.055)),best=9;
-    for(let i=0;i<16;i++){
-      const size=(low+high)/2;
+    title.style.flex="0 0 auto";
+    const captionSpace=caption?caption.offsetHeight+12:0;
+    const availableHeight=Math.max(40,inner.clientHeight-captionSpace);
+    const photoScale=Math.min(back.clientWidth,back.clientHeight);
+    const preferred=Math.max(15,Math.min(32,photoScale*.058));
+    let size=preferred;
+    title.style.fontSize=size+"px";
+    while(size>15&&(title.scrollHeight>availableHeight+1||title.scrollWidth>inner.clientWidth+1)){
+      size=Math.max(15,size-.5);
       title.style.fontSize=size+"px";
-      if(inner.scrollHeight<=inner.clientHeight+1&&inner.scrollWidth<=inner.clientWidth+1){best=size;low=size;}
-      else{high=size;}
     }
-    title.style.fontSize=best+"px";
+    // 极长说明才继续少量缩小；普通长度不会被压到很小。
+    while(size>13&&(title.scrollHeight>availableHeight+1||title.scrollWidth>inner.clientWidth+1)){
+      size=Math.max(13,size-.5);
+      title.style.fontSize=size+"px";
+    }
   }
   function renderFlip(item){
     stage.innerHTML='<div class="flip-card" id="flipCard" role="button" tabindex="0" aria-label="点击旋转翻页查看札记"><div class="face front"><img id="photo" crossorigin="anonymous" src="'+safe(item.image)+'" alt=""></div><div class="face back" id="back"><div class="back-inner"><div class="back-title">'+safe(item.alt||item.title||"")+'</div><span class="back-caption">'+(item.alt?"PHOTO NOTE":"FROM READING LIBRARY")+'</span></div></div></div>';
     const card=document.getElementById("flipCard"),img=document.getElementById("photo");
     applyImageFit();
-    img.addEventListener("load",applyImageFit,{once:true});
     const fit=()=>{requestAnimationFrame(fitBackText);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitBackText);};
+    img.addEventListener("load",()=>{applyImageFit();fit();},{once:true});
     fit();
     const flip=()=>{flipped=!flipped;card.classList.toggle("flipped",flipped);card.setAttribute("aria-pressed",String(flipped))};
     card.addEventListener("click",flip);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();flip()}});
