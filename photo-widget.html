@@ -59,7 +59,7 @@ body{padding:7px}
 .front{background:transparent}
 .front img{display:block;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
 .back{transform:rotateY(180deg);padding:26px;background-color:var(--back-color,#ded5c8);background-image:var(--wrinkle),linear-gradient(var(--back-color,#ded5c8),var(--back-color,#ded5c8));background-size:cover;background-position:center;background-blend-mode:multiply,normal;color:var(--back-ink,#51483e);text-align:center}
-.back-inner{max-width:92%;max-height:100%;overflow:auto;padding:12px}
+.back-inner{width:100%;max-width:none;min-width:0;max-height:100%;box-sizing:border-box;overflow:auto;padding:12px}
 .back-title{font-size:clamp(17px,3vw,25px);line-height:1.75;font-family:var(--alt-font-family,Georgia,"Songti SC","Noto Serif SC",serif);letter-spacing:.06em;overflow-wrap:anywhere;white-space:pre-wrap}
 .back-caption{display:block;margin-top:10px;font:10px/1.5 Arial,sans-serif;letter-spacing:.15em;opacity:.58}
 .widget.paper .face{border-radius:4px}
