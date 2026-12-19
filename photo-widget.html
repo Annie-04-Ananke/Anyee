@@ -276,11 +276,10 @@ body{height:auto;min-height:0;padding:7px}
       if(card&&scrollPhoto&&img.naturalWidth&&img.naturalHeight){
         card.style.aspectRatio=img.naturalWidth+"/"+img.naturalHeight;
         const availableWidth=stage.clientWidth||card.clientWidth;
-        const naturalHeight=availableWidth*img.naturalHeight/img.naturalWidth;
-        const configuredHeight=Math.max(160,Number(heightInput.value)||520);
-        const viewportLimit=Math.max(160,Math.floor(window.innerHeight*.68));
-        const maxHeight=Math.min(configuredHeight,viewportLimit);
-        stage.style.height=Math.max(160,Math.min(naturalHeight,maxHeight))+"px";
+        // 展示窗口严格采用用户设置的高度；照片本身仍按原始比例显示，
+        // 超出窗口的部分在照片区域内部滚动，不再用照片比例反向覆盖自定义高度。
+        const configuredHeight=Math.max(160,Math.min(900,Number(heightInput.value)||520));
+        stage.style.height=configuredHeight+"px";
       }else if(card){
         card.style.removeProperty("aspect-ratio");
         stage.style.height="";
