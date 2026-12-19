@@ -265,7 +265,7 @@ body{padding:7px}
   }
   function applyImageFit(){
     const adaptive=adaptiveImage.checked;
-    // 札记照片与纯照片均在固定画框内按原图比例展开，并由画框内部纵向滚动查看。
+    // 普通照片按原图比例决定展示区高度；只有长图超过上限时才在照片区域内部滚动。
     const scrollPhoto=mode.value!=="handout";
     stage.classList.toggle("fixed-frame",scrollPhoto);
     const img=stage.querySelector("img");
@@ -274,12 +274,21 @@ body{padding:7px}
       img.classList.toggle("fit-adaptive",adaptive);
       if(card&&scrollPhoto&&img.naturalWidth&&img.naturalHeight){
         card.style.aspectRatio=img.naturalWidth+"/"+img.naturalHeight;
+        const availableWidth=stage.clientWidth||card.clientWidth;
+        const naturalHeight=availableWidth*img.naturalHeight/img.naturalWidth;
+        const configuredHeight=Math.max(160,Number(heightInput.value)||520);
+        const viewportLimit=Math.max(160,Math.floor(window.innerHeight*.68));
+        const maxHeight=Math.min(configuredHeight,viewportLimit);
+        stage.style.height=Math.max(160,Math.min(naturalHeight,maxHeight))+"px";
       }else if(card){
         card.style.removeProperty("aspect-ratio");
+        stage.style.height="";
       }
+    }else{
+      stage.style.height="";
     }
-    stage.style.height="";
   }
+  window.addEventListener("resize",()=>{if(items.length&&mode.value!=="handout")applyImageFit()});
   function backTone(img,card){
     const t=themes[themeSelect.value]||themes["morandi-oat"];
     card.style.setProperty("--back-color",t.panel);
