@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>书摘 PDF 生成器</title>
 <meta name="claude:search" content="把 txt 书摘排成 PDF 读书笔记的工具。可导入 txt、添加书籍封面、选择留白、手帐、极简模板，替换字体、调节字号，再下载 PDF。">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;500&family=LXGW+WenKai+TC&family=ZCOOL+XiaoWei&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;500&family=LXGW+WenKai+TC&family=ZCOOL+XiaoWei&family=Ma+Shan+Zheng&family=Noto+Sans+Tagbanwa&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#e9e6df;--ui:#fbfaf6;--fg:#34322d;--mut:#8d887b;--line:#d3cec1;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1c1d1b;--ui:#282926;--fg:#e8e5dc;--mut:#9b978b;--line:#43443e;color-scheme:dark}}
@@ -24,25 +24,41 @@ button.on,#save{background:var(--fg);color:var(--bg)}
 #msg{color:var(--mut);min-height:1.6em}
 #view{overflow:hidden}
 #pages{width:595px;transform-origin:0 0}
+.m-oat{--paper:#f4efe6;--ink:#4a4238;--sub:#6f6456;--acc:#a8957b;--rule:#ddd2c0;--soft:#e9e0d0;--tape:#cbb89b;--head:#7c6648}
+.m-mauve{--paper:#f0edf1;--ink:#463f4b;--sub:#6a6171;--acc:#958aa0;--rule:#d5ced9;--soft:#e4dfe7;--tape:#bcb0c4;--head:#685a76}
+.r-lilac{--paper:#f6f1fa;--ink:#46385a;--sub:#6b5c80;--acc:#b0925c;--rule:#ddd0e8;--soft:#ebe2f3;--tape:#cdb9e0;--head:#7a5c9c}
+.r-mint{--paper:#f0f8f3;--ink:#2f4a40;--sub:#557066;--acc:#c0848c;--rule:#c8e2d4;--soft:#dff0e6;--tape:#f0c4c8;--head:#3f7a63}
+.c-moon{--paper:#f1f5f2;--ink:#2e3d3d;--sub:#536565;--acc:#6f928d;--rule:#ccdbd5;--soft:#e0eae5;--tape:#a9c4bc;--head:#2f5d5c}
+.c-rouge{--paper:#f8f1e4;--ink:#3d302b;--sub:#66544b;--acc:#a8483f;--rule:#e0cfb8;--soft:#eee2cc;--tape:#d59a8c;--head:#8e2f2b}
+.v-green{--paper:#f3efdf;--ink:#2c3a2e;--sub:#4f5e4e;--acc:#9a7b3f;--rule:#d6ceb0;--soft:#e6e1c8;--tape:#9fb093;--head:#2f5137}
 /* 纸张固定为浅色 */
-.page{width:595px;height:842px;background:#fdfcf8;color:#2f2d29;padding:56px 58px;position:relative;overflow:hidden;margin-bottom:18px}
+.m-blue{--paper:#eef0f1;--ink:#3d474f;--sub:#66727b;--acc:#7f95a5;--rule:#c9d2d8;--soft:#dfe5e8;--tape:#a9bac6;--head:#52697b}
+.m-bean{--paper:#f3ece9;--ink:#4e403f;--sub:#75625f;--acc:#ab8581;--rule:#dccbc7;--soft:#eaddd9;--tape:#c9a7a2;--head:#8a5f5c}
+.m-sage{--paper:#eeefe8;--ink:#41463c;--sub:#666c5e;--acc:#8b9880;--rule:#d0d5c7;--soft:#e1e4d8;--tape:#b3bda6;--head:#5d6b50}
+.r-rose{--paper:#fcf0f0;--ink:#55393f;--sub:#80595f;--acc:#c57f8c;--rule:#efd0d3;--soft:#f7e0e2;--tape:#e9b4bc;--head:#a84f63}
+.r-sky{--paper:#eef6f7;--ink:#2f4a55;--sub:#56727c;--acc:#b89a5e;--rule:#c6dfe2;--soft:#dcedee;--tape:#a8d3d8;--head:#3f7785}
+.r-gold{--paper:#fbf5e6;--ink:#4f412c;--sub:#786648;--acc:#b8924a;--rule:#e8d9b4;--soft:#f3e8cb;--tape:#e6c9b8;--head:#8f6b2b}
+
+.page{width:595px;height:842px;background:var(--paper,#fdfcf8);color:var(--ink,#2f2d29);padding:56px 58px;position:relative;overflow:hidden;margin-bottom:18px}
 .body{height:100%;overflow:hidden;display:flow-root}
-.no{position:absolute;bottom:24px;right:58px;font-size:10px;color:#a29d8f}
+.no{position:absolute;bottom:24px;right:58px;font-size:10px;color:var(--acc,#a29d8f)}
 .cover{display:block;margin:40px auto 30px;max-width:230px;max-height:330px;box-shadow:0 10px 24px #0003}
 .info{text-align:center}
 .info h2{font-size:32px;font-weight:500;margin:20px 0 6px}
-.meta{margin:34px auto 0;border-top:1px solid #ddd8ca;padding-top:20px;line-height:2.2;color:#5c584f}
-.ch{font-family:var(--qf);font-size:var(--ts);line-height:1.4;font-weight:500;padding:6px 0 12px;border-bottom:1px solid #ddd8ca;margin-bottom:6px}
+.meta{margin:34px auto 0;border-top:1px solid var(--rule,#ddd8ca);padding-top:20px;line-height:2.2;color:var(--sub,#5c584f)}
+.ch{font-family:var(--qf);font-size:var(--ts);line-height:1.4;font-weight:500;padding:6px 0 12px;border-bottom:1px solid var(--rule,#ddd8ca);margin-bottom:6px}
 .q{font-family:var(--qf);font-size:var(--qs);line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 0 0 34px;position:relative}
-.q b{position:absolute;left:0;font-weight:300;color:#999384}
-.time{font-size:10px;color:#a29d8f;padding:6px 0 0 34px}
-.note{font-family:var(--nf);font-size:var(--ns);line-height:1.8;color:#69655b;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0 34px;padding-left:12px;border-left:2px solid #d8d2c0}
-.end{border-bottom:1px solid #e8e4d9;height:16px;margin-bottom:6px}
-.journal .page{background:#f8f2e4}
-.journal .page:before{content:"";position:absolute;inset:22px;border:1px dashed #b7a98a}
-.journal .page:after{content:"";position:absolute;top:10px;left:240px;width:115px;height:25px;background:#b9c7ae;opacity:.75;transform:rotate(-2deg)}
-.journal .note{background:#eee5cf;border:0;padding:6px 12px}
-.minimal .page{background:#fff}
+.q b{position:absolute;left:0;font-weight:300;color:var(--acc,#999384)}
+.time{font-size:10px;color:var(--acc,#a29d8f);padding:6px 0 0 34px}
+.note{font-family:var(--nf);font-size:var(--ns);line-height:1.8;color:var(--sub,#69655b);white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0 34px;padding-left:12px;border-left:2px solid var(--acc,#d8d2c0)}
+.end{border-bottom:1px solid var(--rule,#e8e4d9);height:16px;margin-bottom:6px}
+.journal .page{background:var(--paper,#f8f2e4)}
+.journal .page:before{content:"";position:absolute;inset:22px;border:1px dashed var(--acc,#b7a98a)}
+.journal .page:after{content:"";position:absolute;top:10px;left:240px;width:115px;height:25px;background:var(--tape,#b9c7ae);opacity:.75;transform:rotate(-2deg)}
+.journal .note{background:var(--soft,#eee5cf);border:0;padding:6px 12px}
+.minimal .page{background:var(--paper,#fff)}
+.minimal .note:not(.cont):before{content:"ᝰ✍︎ ";font-family:'Noto Sans Tagbanwa',var(--nf);color:var(--acc,#999384)}
+.ch{color:var(--head,inherit)}
 .minimal .ch,.minimal .end,.minimal .meta{border-color:transparent}
 .minimal .note{border:0;padding-left:0}
 .minimal .cover{box-shadow:none}
@@ -50,6 +66,11 @@ button.on,#save{background:var(--fg);color:var(--bg)}
 <h1>书摘 PDF 生成器</h1>
 <label>书摘 txt <input type="file" id="txt" accept=".txt,text/plain"></label>
 <label>书籍封面 <input type="file" id="cov" accept="image/*"></label>
+<p><button id="learn">学习txt格式</button> <button id="forget" hidden>清除学过的格式</button></p>
+<details><summary>手动指定（自动识别不准时用）</summary>
+<div>从书摘文字里复制整行作示例，再点“学习txt格式”。</div>
+<label>摘录开头行 <input id="x-item" placeholder="如 ◆ 第一句"></label><label>批注开头行 <input id="x-note" placeholder="如 想法：很喜欢"></label><label>时间行 <input id="x-time" placeholder="如 时间：2026-01-01"></label><label>章节行 <input id="x-chapter" placeholder="如 ## 第一章"></label><label>分隔行 <input id="x-separator" placeholder="如 ******"></label>
+</details>
 <details><summary>查看 / 修改书摘文字</summary>
 <div>支持带“[红色 波浪线]”“【我的笔记】”的导出、带“时间：”“笔记:”的导出，以及“1.”编号格式。重复的摘录会自动合并。</div>
 <textarea id="src">书名：示例书名
@@ -70,35 +91,66 @@ button.on,#save{background:var(--fg);color:var(--bg)}
 <details><summary>书籍信息</summary><label>书名 <input id="title"></label><label>作者 <input id="author"></label><label>阅读日期 <input id="date"></label><label>阅读时长 <input id="dur"></label></details>
 <details open><summary>版式与字体</summary>
 <div id="tpl"><button data-t="blank" class="on">留白</button> <button data-t="journal">手帐</button> <button data-t="minimal">极简</button></div>
+<label>配色 <select id="color"><option value="">素纸原色</option><optgroup label="莫兰迪"><option value="m-blue">雾霾蓝</option><option value="m-bean">豆沙粉</option><option value="m-sage">鼠尾草绿</option><option value="m-oat">燕麦奶茶</option><option value="m-mauve">藕荷灰紫</option></optgroup><optgroup label="洛可可"><option value="r-rose">蔷薇粉</option><option value="r-sky">天青描金</option><option value="r-gold">奶油鎏金</option><option value="r-lilac">鸢尾紫金</option><option value="r-mint">薄荷蔷薇</option></optgroup><optgroup label="新中式与复古"><option value="c-moon">月白黛青</option><option value="c-rouge">宣纸胭脂</option><option value="v-green">复古墨绿</option></optgroup></select></label><br>
 <label>书摘字体 <select id="qf"></select></label><label>字号 <input type="range" id="qs" min="11" max="24" value="15"><output></output></label>
 <label>批注字体 <select id="nf"></select></label><label>字号 <input type="range" id="ns" min="10" max="22" value="13"><output></output></label>
 <label>上传字体文件 <input type="file" id="font" multiple accept=".ttf,.otf,.woff,.woff2"></label>
-<div>标“需导入”的字体：先下载字体文件，再在上面上传（可多选）。没认出名字时，先在下拉框选中它，再单独上传。</div>
+<div>常用字体按需在线加载，不会在打开页面时一次性下载。方正欧蝶正楷、仓耳玄三05、方正聚珍新仿体需上传你已获授权的字体文件；上传后会记忆并可正常用于预览与 PDF 导出。</div>
+<div id="saved"></div>
 <label>本机字体名 <input id="local" placeholder="如 KaiTi"></label><button id="addLocal">添加</button>
 <div id="opts"><label><input type="checkbox" id="oc" checked>封面图</label><label><input type="checkbox" id="oi" checked>书籍扉页</label><label><input type="checkbox" id="og" checked>章节分组</label><label><input type="checkbox" id="ot" checked>时间戳</label><label><input type="checkbox" id="on" checked>个人批注</label></div>
 </details>
 <p><button id="save">下载 PDF</button></p><div id="msg" role="status"></div>
 <div id="view"><div id="pages"></div></div>
 </main>
+<style data-f="hs"></style>
+<style data-f="od"></style>
+<style data-f="xs"></style>
+<style data-f="jz"></style>
+<style data-f="mc"></style>
+<style data-f="ck"></style>
+<style data-f="hk"></style>
 <style id="ff"></style>
+<!-- 内置字体按需在线加载；需授权字体由用户自行上传。 -->
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 const $=id=>document.getElementById(id),msg=t=>$('msg').textContent=t;
 let cover='',tpl='blank',book={},seq=0;
 function addFont(name,value,pick){for(const s of[$('qf'),$('nf')]){s.add(new Option(name,value))}if(pick){$('qf').value=$('nf').value=value}}
-[['思源宋体',"'Noto Serif SC'"],['霞鹜文楷',"'LXGW WenKai TC'"],['小薇体',"'ZCOOL XiaoWei'"],['毛笔楷书',"'Ma Shan Zheng'"]].forEach(f=>addFont(...f));
+[['思源宋体',"'Noto Serif SC'"],['霞鹜文楷',"'LXGW WenKai TC'"],['小薇体',"'ZCOOL XiaoWei'"],['毛笔楷书',"'Ma Shan Zheng'"],['寒蝉活宋体','ChillHuoSong_F'],['方正欧蝶正楷（需上传字体）','f0'],['仓耳玄三05（需上传字体）','f1'],['方正聚珍新仿体（需上传字体）','f2'],['汇文明朝体','Huiwen-MinchoGBK'],['寒蝉正楷体','ChillKai'],['汇文正楷','Huiwen-ZhengKai']].forEach(f=>addFont(...f));
 const CH=/^(chapter\s*\d+.{0,40}|第.{1,8}[章节卷回].{0,30}|序章.{0,20}|番外.{0,20}|尾声.{0,20})$/i;
 const MARK=/^\[[^\]]{0,12}(?:线|高亮|划线|标注)\]\s*(.*)/;
 function parse(t){
  const L=t.replace(/[\u200b-\u200d\ufeff]/g,'').replace(/\r/g,'').split('\n').map(x=>x.trim());
  const b={title:'',author:'',date:'',dur:'',items:[]};
- if(L.some(l=>MARK.test(l)))marked(L,b);else if(L.some(l=>/^时间[:：]/.test(l)))timed(L,b);else numbered(L,b);
+ const rule=(typeof RULES==='undefined'?[]:RULES).find(r=>{const d=rx(r.detect);return d&&L.some(l=>d.test(l))});
+ if(rule)custom(L,b,rule);else if(L.some(l=>MARK.test(l)))marked(L,b);else if(L.some(l=>/^时间[:：]/.test(l)))timed(L,b);else numbered(L,b);
  const seen=new Map();
  b.items=b.items.filter(x=>{x.q=x.q.trim();x.n=x.n.trim();if(!x.q)return false;
   const k=x.ch+'|'+x.q,o=seen.get(k);if(!o){seen.set(k,x);return true}
   if(x.n&&!o.n.includes(x.n))o.n=(o.n+'\n'+x.n).trim();o.time=o.time||x.time;return false});
  return b;
+}
+const rx=x=>{try{return x?new RegExp(x,'i'):null}catch(_){return null}};
+/* Claude 归纳出的新格式规则 */
+function custom(L,b,r){
+ const R={};for(const k of['title','author','item','time','note','chapter','skip','separator'])R[k]=rx(r[k]);
+ let it=null,note=false,ch='',m;
+ const open=()=>{it={ch,q:'',n:'',time:''};b.items.push(it);note=false};
+ for(const l of L){
+  if(!l){if(r.blank)it=null;continue}
+  if(R.skip&&R.skip.test(l))continue;
+  if(!b.items.length&&!it){if(R.title&&(m=l.match(R.title))){b.title=m[1]||m[0];continue}if(R.author&&(m=l.match(R.author))){b.author=m[1]||m[0];continue}}
+  if(R.chapter&&(m=l.match(R.chapter))){ch=m[1]||m[0];it=null;continue}
+  if(R.separator&&R.separator.test(l)){it=null;continue}
+  if(R.item&&(m=l.match(R.item))){open();if(m[1])it.q=m[1]+'\n';continue}
+  if(R.time&&(m=l.match(R.time))){const x=it||b.items[b.items.length-1];if(x)x.time=m[1]||m[0];if(!R.item&&!R.separator)it=null;continue}
+  if(R.note&&(m=l.match(R.note))){if(!it)it=b.items[b.items.length-1]||null;if(it){note=true;if(m[1])it.n+=m[1]+'\n';continue}}
+  if(!it){if(R.item)continue;open()}
+  it[note?'n':'q']+=l+'\n';
+ }
 }
 function head(l,b){let m;
  if(m=l.match(/^书名[:：]\s*(.*)/))b.title=m[1];else if(m=l.match(/^作者[:：]\s*(.*)/))b.author=m[1];
@@ -160,18 +212,50 @@ function place(body,node){
  const set=s=>{node.textContent=s;if(head)node.prepend(head)};
  let lo=0,hi=text.length;while(lo<hi){const m=(lo+hi+1)>>1;set(text.slice(0,m));over(body)?hi=m-1:lo=m}
  if(lo<12){set(text);node.remove();if(!body.children.length){body.append(node);return body}const prev=body.lastElementChild,b=newPage();if(prev.matches('.ch'))b.append(prev);return place(b,node)}
- set(text.slice(0,lo));const rest=el(node.className,text.slice(lo));return place(newPage(),rest);
+ set(text.slice(0,lo));const rest=el(node.className+' cont',text.slice(lo));return place(newPage(),rest);
 }
+const REMOTE_FONTS={
+ 'ChillHuoSong_F':'https://fontsapi.zeoseven.com/875/main/result.css',
+ 'Huiwen-MinchoGBK':'https://fontsapi.zeoseven.com/437/main/result.css',
+ 'ChillKai':'https://fontsapi.zeoseven.com/5/main/result.css',
+ 'Huiwen-ZhengKai':'https://fontsapi.zeoseven.com/438/main/result.css'
+};
+const remoteLoaded=new Map();
+async function ensureFont(value, sample='书摘字体预览'){
+ const family=String(value||'').split(',')[0].trim().replace(/^['\"]|['\"]$/g,'');
+ const url=REMOTE_FONTS[family];
+ if(url){
+  if(!remoteLoaded.has(family))remoteLoaded.set(family,new Promise((resolve,reject)=>{
+   const link=document.createElement('link');link.rel='stylesheet';link.href=url;
+   link.onload=()=>resolve(true);link.onerror=()=>{remoteLoaded.delete(family);reject(new Error('字体服务暂时无法连接：'+family))};
+   document.head.appendChild(link);
+  }));
+  await remoteLoaded.get(family);
+  const faces=await document.fonts.load('16px "'+family+'"',sample);
+  if(!faces.length)throw new Error('字体没有成功载入：'+family);
+  return true;
+ }
+ if(/^f[0-2]$/.test(family)&&!loaded.has(Number(family.slice(1)))){
+  throw new Error('请先上传「'+(['方正欧蝶正楷','仓耳玄三05','方正聚珍新仿体'][Number(family.slice(1))])+'」字体文件，再使用该字体。');
+ }
+ await document.fonts.load('16px '+value,sample);
+ return true;
+}
+const SET=['qf','nf','qs','ns','color'];let ready=false;
+function keep(){if(!ready)return;try{localStorage.setItem('set',JSON.stringify({tpl,...Object.fromEntries(SET.map(i=>[i,$(i).value]))}))}catch(_){}}
+function restore(){try{const v=JSON.parse(localStorage.getItem('set'))||{};for(const i of SET)if(v[i]!=null){$(i).value=v[i];if($(i).selectedIndex===-1)$(i).selectedIndex=0}
+ if(v.tpl){tpl=v.tpl;for(const b of $('tpl').children)b.classList.toggle('on',b.dataset.t===tpl)}}catch(_){}ready=true;render()}
 async function render(){
+ keep();
  const id=++seq,box=$('pages'),root=document.documentElement;
  const qs=+$('qs').value,ns=+$('ns').value;
  $('qs').nextElementSibling.value=qs;$('ns').nextElementSibling.value=ns;
  box.style.setProperty('--qf',$('qf').value+",'Noto Serif SC',serif");box.style.setProperty('--nf',$('nf').value+",'Noto Serif SC',serif");
  box.style.setProperty('--qs',qs+'px');box.style.setProperty('--ns',ns+'px');box.style.setProperty('--ts',Math.max(qs,ns)+7+'px');
  const all=$('src').value+$('title').value+$('author').value+'阅读日期时长书摘数量条批注0123456789';
- try{await Promise.all([$('qf').value,$('nf').value,"'Noto Serif SC'"].map(f=>document.fonts.load('16px '+f,all)))}catch(e){}
+ try{await Promise.all([ensureFont($('qf').value,all),ensureFont($('nf').value,all),document.fonts.load('16px \"Noto Serif SC\"',all)])}catch(e){msg(e.message||'字体加载失败，请检查网络或上传字体文件。');return}
  if(id!==seq)return;
- box.textContent='';box.className=tpl;
+ box.textContent='';box.className=tpl+' '+$('color').value;
  const title=$('title').value||'未命名';
  if($('oi').checked||($('oc').checked&&cover)){
   const b=newPage(),info=el('info');b.append(info);
@@ -179,10 +263,10 @@ async function render(){
   if($('oi').checked){info.append(el('',title,'h2'),el('',$('author').value));
    const meta=el('meta');[['阅读日期',$('date').value],['阅读时长',$('dur').value],['书摘数量',book.items.length+' 条']].forEach(([k,v])=>v&&meta.append(el('',k+'　'+v)));info.append(meta)}
  }
- let body=newPage(),last=null,c=0;
+ let body=newPage(),last=null;
  book.items.forEach((x,i)=>{
-  const ch=$('og').checked?(x.ch||title):title;
-  if(ch!==last){last=ch;body=place(body,el('ch',String(++c).padStart(2,'0')+' '+ch))}
+  const ch=$('og').checked&&x.ch?x.ch:'《'+title.replace(/^《|》$/g,'')+'》';
+  if(ch!==last){last=ch;body=place(body,el('ch',ch))}
   const q=el('q',x.q);q.prepend(el('',i+1+'.','b'));body=place(body,q);
   if($('on').checked&&x.n)body=place(body,el('note',x.n));
   if($('ot').checked&&x.time)body=place(body,el('time',x.time));
@@ -196,23 +280,39 @@ const read=(file,how)=>new Promise((ok,no)=>{const r=new FileReader();r.onload=(
 $('txt').onchange=async e=>{const f=e.target.files[0];if(!f)return;const buf=await read(f,'readAsArrayBuffer');let t;
  const u=new Uint8Array(buf);const enc=u[0]===255&&u[1]===254?'utf-16le':'utf-8';
  try{t=new TextDecoder(enc,{fatal:true}).decode(buf)}catch(_){t=new TextDecoder('gb18030').decode(buf)}
- $('src').value=t;load()};
+ $('src').value=t;load();
+ if(!known(t)&&!RULES.some(r=>{const d=rx(r.detect);return !r.blank&&d&&linesOf(t).some(l=>d.test(l))}))learn(guess(t))};
 $('cov').onchange=async e=>{const f=e.target.files[0];if(f){cover=await read(f,'readAsDataURL');render()}};
-const SLOTS=[['汇文明朝体',/明朝|mincho/i],['寒蝉活宋体',/活宋|huosong/i],['方正欧蝶正楷',/欧蝶|oudie/i],['仓耳玄三05',/玄三|xuansan/i],['寒蝉正楷体',/寒蝉.*楷|chill.*kai/i],['方正聚珍新仿体',/聚珍|juzhen/i],['汇文正楷',/汇文.*楷|huiwen.*(kai|zheng)/i]];
+const SLOTS=[
+ ['方正欧蝶正楷',/欧蝶|oudie|FZSJ-ODZKJW/i],
+ ['仓耳玄三05',/玄三|xuansan|TsangerXuanSan/i],
+ ['方正聚珍新仿体',/聚珍|juzhen|FZSJ-JUZXFJT/i]
+];
 const loaded=new Set();
-SLOTS.forEach(([n],i)=>addFont(n+'（需导入）',`f${i},'${n}'`));
 const db=new Promise((ok,no)=>{try{const r=indexedDB.open('fonts',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=no}catch(e){no(e)}});
 db.catch(()=>{});
 async function useFont(key,name,data){
  const i=SLOTS.findIndex(x=>x[0]===key),fam=i<0?'u'+key.replace(/\W/g,c=>c.charCodeAt(0)):'f'+i;
- $('ff').textContent+=`@font-face{font-family:${fam};src:url(${data})}`;
+ $('ff').textContent+=`@font-face{font-family:${fam};src:url(${data.startsWith('data:')?URL.createObjectURL(toBlob(data)):data})}`;
  await document.fonts.load('16px '+fam);
  if(i>=0){loaded.add(i);for(const s of[$('qf'),$('nf')])for(const o of s.options)if(o.value.startsWith(fam+','))o.text=key}
  else if(![...$('qf').options].some(o=>o.value===fam))addFont(name,fam);
  return i<0?fam:`${fam},'${key}'`;
 }
+const cloud=(async()=>{try{const[assets,d,user]=await Promise.all(['assets','db','user'].map(n=>window.claude.use(n)));
+ if(!assets||!d||!user)return null;return{assets,col:d.collection('data/users/'+await user.id())}}catch(_){return null}})();
+async function toCloud(key,name,file){
+ const c=await cloud;if(!c)return false;
+ const ext=(file.fileName||file.name||'').split('.').pop().toLowerCase();
+ const type={ttf:'font/ttf',otf:'font/otf',woff:'font/woff',woff2:'font/woff2'}[ext]||file.type;
+ try{const a=await c.assets.upload(new Blob([file],{type}));
+  await c.col.doc(encodeURIComponent(key).replace(/[^\w]/g,'_')).set({key,name,asset:a.id});return true}catch(_){return false}
+}
+function toBlob(url){const[h,d]=url.split(','),bin=atob(d),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+ let type=h.slice(5).split(';')[0];const sig=String.fromCharCode(...u.slice(0,4));
+ type=sig==='wOF2'?'font/woff2':sig==='wOFF'?'font/woff':sig==='OTTO'?'font/otf':'font/ttf';return new Blob([u],{type})}
 $('font').onchange=async e=>{
- const files=[...e.target.files];let ok=0,saved=true;
+ const files=[...e.target.files];let ok=0,saved=true,up=0;
  for(const f of files){
   const stem=f.name.replace(/\.\w+$/,'');let slot=SLOTS.find(x=>x[1].test(stem));
   const picked=[$('qf'),$('nf')].map(s=>s.selectedOptions[0].text).find(t=>t.endsWith('（需导入）'));
@@ -220,32 +320,108 @@ $('font').onchange=async e=>{
   const key=slot?slot[0]:stem;
   try{const data=await read(f,'readAsDataURL'),v=await useFont(key,stem,data);ok++;
    if(!slot)$('qf').value=$('nf').value=v;
+   msg(`正在同步字体到云端…`);if(await toCloud(key,stem,f))up++;
    try{const t=(await db).transaction('f','readwrite');t.objectStore('f').put({name:stem,data},key);await new Promise((y,n)=>{t.oncomplete=y;t.onabort=n})}catch(_){saved=false}
   }catch(_){}
  }
  e.target.value='';await render();
- msg(`已导入 ${ok} / ${files.length} 个字体`+(saved?'':'（本次可用，但没能记住，下次需重新导入）'));
+ try{await navigator.storage.persist()}catch(_){}
+ if(ok)$('saved').textContent=!window.claude?(saved?'字体已记在本机浏览器。':'字体本次可用，但没能记住。'):up===ok?'本次导入的字体已存到云端，换设备不用重传。':`${ok-up} 个字体没能存到云端，`+(saved?'只保存在本机。':'也没能保存在本机。');
+ msg(`已导入 ${ok} / ${files.length} 个字体`+'');
 };
-(async()=>{try{const st=(await db).transaction('f').objectStore('f'),c=st.openCursor(),all=[];
- c.onsuccess=async()=>{const x=c.result;if(x){all.push([x.key,x.value]);x.continue();return}
-  for(const[k,v]of all)if(!/京华|kinghwa|jinghua/i.test(k))try{await useFont(k,v.name,v.data)}catch(_){}
-  if(all.length)render()}}catch(_){}})();
+(async()=>{const good=new Map(),bad=[],local=[];const skip=k=>/京华|kinghwa|jinghua/i.test(k);
+ const c=await cloud;
+ if(c)try{$('saved').textContent='正在读取云端字体…';
+  for(const doc of(await c.col.get()).docs){const v=doc.data();if(skip(v.key))continue;
+   try{await useFont(v.key,v.name,'/_blob/'+v.asset);good.set(v.key,true)}catch(_){bad.push(v.key)}}
+ }catch(_){}
+ try{const d=await db;await new Promise((ok,no)=>{const r=d.transaction('f').objectStore('f').openCursor();
+   r.onsuccess=()=>{const x=r.result;if(x){local.push([x.key,x.value]);x.continue()}else ok()};r.onerror=no})}catch(_){}
+ for(const[k,v]of local){if(skip(k)||good.has(k))continue;
+  try{await useFont(k,v.name,v.data);$('saved').textContent='正在把本机字体同步到云端：'+k;
+   const b=toBlob(v.data);b.fileName='x.'+b.type.split('/')[1];good.set(k,await toCloud(k,v.name,b))}catch(_){bad.push(k)}}
+ const up=[...good].filter(x=>x[1]).map(x=>x[0]),only=[...good].filter(x=>!x[1]).map(x=>x[0]);
+ $('saved').textContent=[up.length&&'云端已保存：'+up.join('、'),only.length&&(window.claude?'仅本机保存：':'已记住的字体：')+only.join('、'),bad.join('')&&'未能载入：'+bad.join('、')].filter(Boolean).join('。');
+ restore()})();
 $('addLocal').onclick=()=>{const n=$('local').value.replace(/['"\\;{}]/g,'').trim();if(n){addFont(n,`'${n}'`,true);render()}};
 $('src').onchange=load;
-for(const i of['title','author','date','dur','qf','nf','qs','ns','oc','oi','og','ot','on'])$(i).onchange=render;
+for(const i of['title','author','date','dur','color','qf','nf','qs','ns','oc','oi','og','ot','on'])$(i).onchange=render;
 $('tpl').onclick=e=>{if(!e.target.dataset.t)return;tpl=e.target.dataset.t;[...$('tpl').children].forEach(b=>b.classList.toggle('on',b===e.target));render()};
+let RULES=[];try{RULES=JSON.parse(localStorage.getItem('rules'))||[]}catch(_){}
+/* 由示例行推出规则，全部在本页完成 */
+const esc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const loose=x=>esc(x.trim()).replace(/\d+/g,'\\d+').replace(/\s+/g,'\\s*');
+function marker(line){const l=line.trim();let m;
+ if(m=l.match(/^([\[【（(<《])[^\]】）)>》]*([\]】）)>》])/))return '^'+esc(m[1])+'[^'+esc(m[2])+']*'+esc(m[2]);
+ if(m=l.match(/^\d+\s*[.、．)）:：]/))return '^'+loose(m[0]);
+ if(m=l.match(/^[^:：\d]{1,10}[:：]/))return '^'+loose(m[0]);
+ if(m=l.match(/^[^\p{L}\p{N}\s“”‘’"'「」『』]+/u))return '^'+esc(m[0]);
+ return '';
+}
+function build(k,line){
+ const l=line.trim();if(!l)return '';
+ if(k==='separator')return '^'+loose(l)+'$';
+ if(k==='time'){const i=l.search(/\d{1,4}\s*[-\/.年:：]\s*\d/);return i<0?'':'^'+loose(l.slice(0,i))+'\\s*(\\d{1,4}\\s*[-/.年:：]\\s*\\d.*)$'}
+ if(k==='chapter'){const m=l.match(/^第[\d一二三四五六七八九十百零两]+([章节卷回])/);if(m)return '^(第[\\d一二三四五六七八九十百零两]+'+m[1]+'.*)$';
+  if(/^chapter\s*\d+/i.test(l))return '^(chapter\\s*\\d+.*)$'}
+ const p=marker(l);return p?p+'\\s*(.*)$':'';
+}
+$('forget').hidden=!RULES.length;
+$('forget').onclick=()=>{RULES=[];try{localStorage.removeItem('rules')}catch(_){}$('forget').hidden=true;load()};
+/* 不需要示例：自己统计行首标记、时间、批注、章节和分隔行 */
+const linesOf=t=>t.replace(/[\u200b-\u200d\ufeff]/g,'').replace(/\r/g,'').split('\n').map(x=>x.trim());
+const known=t=>{const L=linesOf(t);return L.some(l=>MARK.test(l))||(L.includes('划线和笔记')&&L.some(l=>/^时间[:：]/.test(l)))||L.filter(l=>/^\d{1,4}\s*[.、．](?!\d)/.test(l)).length>1};
+function guess(t){
+ const L=linesOf(t).filter(Boolean),r={title:'^书名[:：]\\s*(.*)',author:'^作者[:：]\\s*(.*)'};
+ const top=list=>{const c={};list.forEach(x=>x&&(c[x]=(c[x]||0)+1));return Object.entries(c).sort((a,b)=>b[1]-a[1])[0]||['',0]};
+ const DATE=/(\d{4}\s*[-\/.年]\s*\d{1,2}\s*[-\/.月]\s*\d{1,2}|\d{1,2}\/\d{1,2}\/\d{4})/;
+ const times=L.filter(l=>l.length<50&&DATE.test(l)&&!/^(导出|阅读日期)/.test(l));
+ if(times.length>1){const p=top(times.map(l=>'^'+loose(l.slice(0,l.search(DATE))||'')))[0];r.time=p+'\\s*((?:\\d{4}\\s*[-/.年]|\\d{1,2}/\\d{1,2}/).*)$'}
+ const NOTE=/^[\[【（(]?\s*(?:我的|个人)?(?:笔记|批注|想法|感想|评论|心得|notes?)\s*[\]】）)]?\s*[:：]?/i;
+ const note=top(L.map(l=>{const m=l.match(NOTE);return m&&/[\]】）):：]/.test(m[0])?'^'+loose(m[0]):''}))[0];
+ if(note)r.note=note+'\\s*(.*)$';
+ const sep=top(L.map(l=>/^([-=*_~·—─◇◆※])\1{2,}$/.test(l)?l[0]:''));
+ if(sep[1]>1)r.separator='^'+esc(sep[0])+'{3,}$';
+ if(L.some(l=>/^#+\s/.test(l)))r.chapter='^#+\\s*(.*)$';else r.chapter='^(chapter\\s*\\d+.*|第[\\d一二三四五六七八九十百零两]+[章节卷回].*)$';
+ const item=top(L.map(l=>{if(NOTE.test(l)||/^#/.test(l)||/^(.)\1{2,}$/.test(l)||(DATE.test(l)&&l.length<50))return '';
+  if(/^(?:摘录|原文|划线|标注|书摘)\s*\d*\s*[:：]/.test(l))return '^'+loose(l.match(/^[^:：]*[:：]/)[0]);
+  const p=marker(l);return /[:：]$|^\^[（(《“]|…|—/.test(p)?'':p}));
+ if(item[1]>1&&item[1]>=times.length/2)r.item=item[0]+'\\s*(.*)$';
+ r.detect=r.item||r.time||r.separator||'';
+ if(!r.detect){r.blank=true;r.detect='.'}
+ return r;
+}
+function learn(r){
+ const before=RULES;RULES=[r,...RULES.filter(x=>!x.blank&&x.detect!==r.detect)].slice(0,8);
+ const n=parse($('src').value).items.length;
+ if(!n){RULES=before;msg('没能识别出书摘，可以展开“手动指定”填几行示例。');return}
+ let kept=!r.blank;if(kept)try{localStorage.setItem('rules',JSON.stringify(RULES))}catch(_){kept=false}
+ $('forget').hidden=false;load();
+ setTimeout(()=>msg((r.blank?'没找到固定标记，已按空行分段，':'已自动识别格式，')+`共 ${n} 条，请核对预览。`+(kept?'格式已记住。':'')),600);
+}
+$('learn').onclick=()=>{
+ if(!['item','note','time','chapter','separator'].some(k=>$('x-'+k).value.trim())){
+  if(known($('src').value))msg('这个格式已经能识别，不需要学习。');else learn(guess($('src').value));return}
+ const r={},failed=[],names={item:'摘录开头行',note:'批注开头行',time:'时间行',chapter:'章节行',separator:'分隔行'};
+ for(const k in names){const v=$('x-'+k).value;r[k]=build(k,v);if(v.trim()&&!r[k])failed.push(names[k])}
+ r.detect=r.item||r.time;r.title='^书名[:：]\\s*(.*)';r.author='^作者[:：]\\s*(.*)';
+ if(failed.length){msg('这几行找不到可识别的标记：'+failed.join('、'));return}
+ if(!r.detect){msg('请至少填写“摘录开头行”或“时间行”。');return}
+ learn(r);
+};
 let dl=null;(async()=>{try{dl=await window.claude?.use('downloads')}catch(_){}})();
 $('save').onclick=async()=>{
  const btn=$('save');btn.disabled=true;
  const host=el(tpl);host.style.cssText=$('pages').style.cssText+';position:absolute;left:-9999px;top:0;width:595px;transform:none';
  document.body.append(host);
  try{
-  await render();host.className=tpl;host.style.cssText=$('pages').style.cssText+';position:absolute;left:-9999px;top:0;width:595px;transform:none';
+  await render();host.className=$('pages').className;host.style.cssText=$('pages').style.cssText+';position:absolute;left:-9999px;top:0;width:595px;transform:none';
   const pdf=new jspdf.jsPDF({unit:'pt',format:[595,842]}),list=[...$('pages').children];
+  const used=[$('qf').value,$('nf').value].map(v=>v.split(',')[0]);
   for(let i=0;i<list.length;i++){
    msg(`正在生成第 ${i+1} / ${list.length} 页…`);
    const p=list[i].cloneNode(true);p.style.margin=0;host.replaceChildren(p);
-   const c=await html2canvas(p,{scale:2,logging:false,ignoreElements:e=>e.id==='view'});
+   const c=await html2canvas(p,{scale:2,logging:false,ignoreElements:e=>e.id==='view'||e.tagName==='SCRIPT'||(e.dataset&&e.dataset.f&&!used.includes(e.dataset.f))});
    if(i)pdf.addPage([595,842]);pdf.addImage(c.toDataURL('image/jpeg',.85),'JPEG',0,0,595,842);
   }
   const filename=($('title').value||'书摘').replace(/[\\/:*?"<>|]/g,'')+'.pdf';
